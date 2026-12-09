@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Tajmul Sim" />
   <meta name="theme-color" content="#0b1220" />
-  <meta name="app-version" content="1.4.1" />
+  <meta name="app-version" content="1.4.2" />
   <title>Tajmul Sim</title>
   <style>
     /* =========================================================================
@@ -47,8 +47,6 @@
       padding: 0;
       width: 100%;
       height: 100%;
-      min-height: 100vh;
-      min-height: 100dvh;
       background-color: #0b1220;
       overflow: hidden;
       overscroll-behavior: none;
@@ -59,8 +57,6 @@
       padding: 0;
       width: 100%;
       height: 100%;
-      min-height: 100vh;
-      min-height: 100dvh;
       overflow: hidden;
       overscroll-behavior: none;
       background-color: #0b1220;
@@ -98,7 +94,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      padding: calc(var(--safe-top) + 20px) 10px 10px 10px;
+      padding: calc(var(--safe-top) + 36px) 10px 10px 10px;
       background: #0d1526;
       border-bottom: 1px solid var(--border-subtle);
       z-index: 20;
@@ -252,7 +248,7 @@
 
     @media (min-width: 720px) {
       .topbar {
-        padding: calc(var(--safe-top) + 14px) 18px 12px 18px;
+        padding: calc(var(--safe-top) + 18px) 18px 12px 18px;
         gap: 10px;
       }
       .brand-badge {
@@ -619,12 +615,14 @@
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       touch-action: pan-y;
-      padding: 12px 12px 14px 12px;
+      padding: 16px 12px 14px 12px;
       display: flex;
       flex-direction: column;
       gap: 10px;
       scrollbar-width: none;
       -ms-overflow-style: none;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18px, #000 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 18px, #000 100%);
     }
 
     .chat-messages::-webkit-scrollbar {
@@ -1201,7 +1199,7 @@
 
     .toast {
       position: fixed;
-      top: calc(var(--safe-top) + 74px);
+      top: calc(var(--safe-top) + 92px);
       left: 50%;
       transform: translate(-50%, -12px);
       padding: 9px 16px;
@@ -1290,7 +1288,7 @@
           </svg>
         </button>
 
-        <button id="btnUpdate" class="icon-btn" type="button" title="Check for Updates (v1.4.1)" aria-label="Check for Updates">
+        <button id="btnUpdate" class="icon-btn" type="button" title="Check for Updates (v1.4.2)" aria-label="Check for Updates">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
             <polyline points="21 3 21 9 15 9"/>
@@ -1373,7 +1371,7 @@
         <div class="rank-banner">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <strong id="rankTitle" style="font-size:14px; color:#fff;">👋 New Acquaintance</strong>
-            <span id="loreCountText" style="font-size:12px; font-weight:700; color:#93c5fd;">0 / 19</span>
+            <span id="loreCountText" style="font-size:12px; font-weight:700; color:#93c5fd;">0 / 20</span>
           </div>
           <div class="progress-bar-bg">
             <div id="loreProgressBar" class="progress-bar-fill" style="width:0%;"></div>
@@ -1406,7 +1404,7 @@
       </div>
       <div class="modal-footer">
         <span style="font-size:12px; color:var(--text-secondary);">
-          High Score: <strong id="highScoreDisplay" style="color:#fcd34d;">0</strong> &bull; v<span id="versionDisplay">1.4.1</span>
+          High Score: <strong id="highScoreDisplay" style="color:#fcd34d;">0</strong> &bull; v<span id="versionDisplay">1.4.2</span>
         </span>
         <button class="btn-secondary" type="button" data-close="savesModal">Close</button>
       </div>
@@ -1461,9 +1459,9 @@
 
   <script>
     /* =========================================================================
-       TAJMUL SIM — COMPLETE SELF-CONTAINED WEB GAME ENGINE (v1.4.1)
+       TAJMUL SIM — COMPLETE SELF-CONTAINED WEB GAME ENGINE (v1.4.2)
        ========================================================================= */
-    const APP_VERSION = '1.4.1';
+    const APP_VERSION = '1.4.2';
     const STORAGE_KEY = 'tajmul_sim_store_v1';
     const LEGACY_STORAGE_KEY = 'tajmul_sim_save_v1';
     const AI_CONFIG_KEY = 'tajmul_sim_ai_cfg_v1';
@@ -1869,6 +1867,7 @@
       { id: 'henrik_remote', icon: '💻', name: 'Remote Backup', desc: 'Learned how Henrik helps Tajmul from a distance.' },
       { id: 'gigidi_moment', icon: '😏', name: 'Gigidi!', desc: 'Caught Tajmul dropping a sneaky "Gigidi!"' },
       { id: 'nervous_hihihi', icon: '🤭', name: 'Nervous Hihihi', desc: 'Heard Tajmul\'s signature nervous "hihihi" giggle.' },
+      { id: 'classified_work', icon: '🕵️', name: 'Classified Workplace', desc: 'Asked Tajmul about his company or boss—he dodged it immediately!' },
       { id: 'dont_touch_glasses', icon: '👓', name: 'Don\'t Touch the Glasses', desc: 'Poked Tajmul\'s glasses and spiked his paranoia.' },
       { id: 'max_paranoia', icon: '👀', name: 'Full Paranoia Mode', desc: 'Pushed Tajmul\'s paranoia to 80%+.' },
       { id: 'paranoia_defused', icon: '🛡️', name: 'Paranoia Defused', desc: 'Calmed Tajmul down from 80%+ paranoia (+45 bonus!).' }
@@ -2190,6 +2189,8 @@ TAJMUL'S WORLD & COLLEAGUES:
 - Tajmul's favorite food is egg fried rice with shrimp (shrimp egg fried rice), and he prefers going to Spicy Hot with the rest of the gang!
 - Killer Darts: Tajmul loves playing darts with the Koios gang during fika (coffee breaks), specifically the game "Killer". Tajmul's ONLY goal in Killer darts is to eliminate/kill Long! Tajmul always insists on going right AFTER Long in the turn order so he can place himself right next to Long's position—making it impossible for Long to kill him first!
 - Prayer breaks: Occasionally, if prayer comes up, Tajmul politely mentions he sometimes has to step away briefly to pray and will be right back.
+- STRICT WORKPLACE SECRECY: Tajmul NEVER reveals which company he works for! If asked where he works, what company, or who his employer is, he gets playfully paranoid/evasive and refuses to name any company ("Classified!", "Nice try!", "My paranoia won't let me say!"). Note: "Koios" is ONLY his colleague team/gang, NEVER say it is the company name.
+- BOSS / MANAGER DEFLECTION: If the user asks about Tajmul's boss or manager, Tajmul gets nervously giggly ("hihihi") and IMMEDIATELY tries to change the subject to something completely unrelated (like NVIDIA stocks, Killer darts, Spicy Hot shrimp fried rice, pike fishing, or asking if they have a Tesla)!
 - Henrik is Tajmul's colleague who helps him remotely.
 - Tajmul loves fishing with Nazmul and Long, and ALWAYS catches a pike on his hook.
 - Tajmul gyms a lot on his own, but NEVER wants to go to the office gym with Long—he always invents funny excuses.
@@ -2453,6 +2454,8 @@ TAJMUL'S WORLD & COLLEAGUES:
 
       // 2) Natural topic matching (including identity, hobbies, how are you, etc.)
       if (!reply) {
+        const isBoss = /\b(boss|manager|chef|chefen|supervisor|lead|vp|ceo)\b/.test(lower);
+        const isCompany = /\b(where do you work|what company|which company|your company|company name|employer|företag|jobbar du|vart jobbar|var jobbar|workplace|who do you work for)\b/.test(lower);
         const isWhoAreYou = /\b(who are you|about yourself|introduce yourself|tell me about you|what is your name|what's your name)\b/.test(lower);
         const isSpareTime = /\b(spare time|free time|hobbies|hobby|for fun|on weekends|after work|what do you like to do|what do you do)\b/.test(lower);
         const isHowAreYou = /\b(how are you|how's it going|how are things|how do you feel|what's up|whats up)\b/.test(lower);
@@ -2468,49 +2471,47 @@ TAJMUL'S WORLD & COLLEAGUES:
         const isMoney = /\b(money|rich|cash|dollar|euro|sek|die|death|will|crypto|free|salary|pay|bank)\b/.test(lower);
         const isPrompt = /\b(prompt|app|webapp|web app|game|website|build|built|create|ai|gpt|gemini|code|coding|chatgpt|bot|llm|html|script)\b/.test(lower);
         const isWhyHeMean = /\b(why does he|why is he|why long|that is just mean|that's mean|so mean|rude|do you like long|like long|honest)\b/.test(lower);
-        const isSheWhy = /\b(she|her|wife|girlfriend|boss|make you)\b/.test(lower) || /\bwhy (do you|are you|did you)\b/.test(lower);
+        const isSheWhy = /\b(she|her|wife|girlfriend|make you)\b/.test(lower) || /\bwhy (do you|are you|did you)\b/.test(lower);
         const isParanoidTrigger = /\b(behind you|watching|camera|spy|police|tax|government|hack|track|suspicious|secret|whisper|someone|look)\b/.test(lower);
         const isNice = /\b(cute|nice|funny|cool|friend|love|chill|relax|safe|awesome|good|haha|hehe|lol|calm|fine)\b/.test(lower);
         const isHello = /^(hi|hey|hello|yo|sup|tjena|hej)\b/.test(lower);
 
-        if (isParanoidTrigger) {
-          slot.memory.lastTopic = 'paranoia';
-          mood = slot.paranoia >= 50 ? 'extreme_paranoid' : 'paranoid';
-          dParanoia = 24;
-          dTrust = -4;
-          points = 20;
-          particle = '👀';
+        if (isBoss) {
+          slot.memory.lastTopic = 'boss_deflect';
+          mood = 'paranoid';
+          dParanoia = 14;
+          dTrust = 2;
+          points = 25;
+          particle = '🤐';
           sound = 'paranoid';
+          unlockAchievement('classified_work');
+          const pivotRoll = Math.random();
+          if (pivotRoll < 0.34) {
+            slot.stockArc = 'asked_nvidia';
+            reply = "My boss?! Hihihi, oh look at the time—ANYWAY! Did you see the stock market today?! Everything is RED, especially NVIDIA! Should we buy or sell..and so on.";
+          } else if (pivotRoll < 0.67) {
+            slot.aiQuickReplies = ['Let\'s play Killer darts!', 'Where are we eating lunch?', 'Why are you dodging the question?'];
+            reply = "Whoa, hey, my boss? Hihihi... totally normal, nothing to see there! Hey, speaking of way better topics—wanna play Killer darts or grab shrimp egg fried rice at Spicy Hot?!";
+          } else {
+            if (slot.carArc === 'none') slot.carArc = 'asked_tesla';
+            reply = "Hihihi, whoa, nice weather we're having, right?! Quick subject change—do you happen to have a Tesla? Or how about pike fishing with Nazmul and Long..and so on.";
+          }
+        } else if (isCompany) {
+          slot.memory.lastTopic = 'company_secret';
+          mood = 'paranoid';
+          dParanoia = 16;
+          dTrust = 2;
+          points = 25;
+          particle = '🕵️';
+          sound = 'paranoid';
+          unlockAchievement('classified_work');
+          slot.aiQuickReplies = ['Come on, tell me the company!', 'Okay, what about Spicy Hot?', 'How is NVIDIA doing today?'];
           reply = pickFresh([
-            "WAIT A SECOND! Is iiiit?! Why did you say that?! Hihihi... let me check behind my chair right now, I swear someone walked past..and so on.",
-            "Hold on, hold on... are they listening through the microphone? Hihihi, I didn't do anything suspicious..and so on.",
-            "Shhh! Lower your voice! Is it really safe to talk about this here? My glasses are fogging up from stress."
+            "WHOA! Which company I work at?! Hihihi, nice try! That's top secret—my paranoia says NEVER reveal the company name on the internet..and so on.",
+            "Is iiiit?! You're trying to find out where I work?! Hihihi, classified information! Let's just say I hang out with Long, Josefin, Iheb, Ullah, and Nazmul..and so on.",
+            "Shhh! I can't tell you what company I work for—what if someone is reading this chat?! Anyway, have you tried the shrimp egg fried rice at Spicy Hot?"
           ], slot);
-        } else if (isWhoAreYou) {
-          slot.memory.lastTopic = 'intro';
-          mood = 'happy';
-          dTrust = 7;
-          dParanoia = -4;
-          points = 20;
-          particle = '👋';
-          sound = 'laugh';
-          reply = pickFresh([
-            "Hihihi, I'm Tajmul! I work with the Koios gang—Long, Josefin, Iheb, plus Ullah, Nazmul, and Henrik remotely. I love pike fishing, solo gym sessions, Spicy Hot shrimp fried rice, and annoying Long about NVIDIA..and so on.",
-            "Hehehe, I'm Tajmul! Just a friendly guy in a navy zip jacket who never brings a lunchbox, always catches pike, and still dreams of test-driving Long's Tesla!"
-          ], slot);
-        } else if (isSpareTime) {
-          slot.memory.lastTopic = 'hobbies';
-          mood = 'laughing';
-          dTrust = 8;
-          dParanoia = -6;
-          points = 24;
-          particle = '🎣';
-          sound = 'laugh';
-          unlockAchievement('big_fish');
-          reply = pickFresh([
-            "Hahahaha, in my spare time I love going fishing with Nazmul and Long—I ALWAYS hook a pike! I also hit the gym a lot on my own, and during fika breaks we play Killer darts..and so on.",
-            "Hehehe, mostly solo gym workouts, fishing for pike with Nazmul and Long, and planning how to annoy Long about the stock market! Plus eating shrimp egg fried rice at Spicy Hot."
-          ], slot);
+        } else if (isParanoidTrigger) {
         } else if (isHowAreYou) {
           slot.memory.lastTopic = 'status';
           mood = 'happy';
@@ -2990,6 +2991,9 @@ TAJMUL'S WORLD & COLLEAGUES:
       if (rl.includes('gigidi')) unlockAchievement('gigidi_moment');
       if (rl.includes('hihihi')) unlockAchievement('nervous_hihihi');
       if (rl.includes('test-drive') || rl.includes('test drive')) unlockAchievement('test_drive');
+      if (/\b(boss|manager|chef|company|employer|where do you work|företag)\b/i.test(clean) || rl.includes('classified') || rl.includes('top secret')) {
+        unlockAchievement('classified_work');
+      }
       if (Array.isArray(result.unlocks)) {
         result.unlocks.forEach((u) => unlockAchievement(u));
       }
@@ -3209,6 +3213,10 @@ TAJMUL'S WORLD & COLLEAGUES:
         moodLabel = '🕌 Praying';
         statusLabel = 'Away — back soon';
         dotClass = 'away';
+      } else if (slot.memory?.lastTopic === 'boss_deflect' || slot.memory?.lastTopic === 'company_secret') {
+        moodLabel = '🤐 Classified!';
+        statusLabel = 'Changing subject...';
+        dotClass = 'paranoid';
       } else if (slot.paranoia >= 75) {
         moodLabel = '😱 Extreme Paranoia';
         statusLabel = 'Checking over shoulder...';
