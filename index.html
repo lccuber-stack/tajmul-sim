@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Tajmul Sim" />
   <meta name="theme-color" content="#0b1220" />
-  <meta name="app-version" content="1.4.2" />
+  <meta name="app-version" content="1.4.3" />
   <title>Tajmul Sim</title>
   <style>
     /* =========================================================================
@@ -1189,6 +1189,7 @@
       font-size: 12px;
       color: var(--text-secondary);
       line-height: 1.45;
+      word-break: break-word;
     }
 
     .ai-status-box.live {
@@ -1288,7 +1289,7 @@
           </svg>
         </button>
 
-        <button id="btnUpdate" class="icon-btn" type="button" title="Check for Updates (v1.4.2)" aria-label="Check for Updates">
+        <button id="btnUpdate" class="icon-btn" type="button" title="Check for Updates (v1.4.3)" aria-label="Check for Updates">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
             <polyline points="21 3 21 9 15 9"/>
@@ -1364,7 +1365,7 @@
   <div id="loreModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Tajmul Lore and Unlocks">
     <div class="modal-card">
       <div class="modal-header">
-        <div class="modal-title">🏆 Tajmul Lore & Unlocks</div>
+        <div class="modal-title">🏆 Tajmul Lore &amp; Unlocks</div>
         <button class="modal-close" type="button" data-close="loreModal" aria-label="Close">×</button>
       </div>
       <div class="modal-body">
@@ -1404,7 +1405,7 @@
       </div>
       <div class="modal-footer">
         <span style="font-size:12px; color:var(--text-secondary);">
-          High Score: <strong id="highScoreDisplay" style="color:#fcd34d;">0</strong> &bull; v<span id="versionDisplay">1.4.2</span>
+          High Score: <strong id="highScoreDisplay" style="color:#fcd34d;">0</strong> &bull; v<span id="versionDisplay">1.4.3</span>
         </span>
         <button class="btn-secondary" type="button" data-close="savesModal">Close</button>
       </div>
@@ -1422,7 +1423,7 @@
         <div class="toggle-row">
           <div>
             <div style="font-size:13.5px; font-weight:700; color:#fff;">Enable Live AI Mode</div>
-            <div style="font-size:11.5px; color:var(--text-secondary);">Free & Private — falls back to Classic Mode offline.</div>
+            <div style="font-size:11.5px; color:var(--text-secondary);">Free &amp; Private — auto-discovers active Gemini models.</div>
           </div>
           <label class="switch">
             <input id="aiEnabledToggle" type="checkbox" checked />
@@ -1459,14 +1460,28 @@
 
   <script>
     /* =========================================================================
-       TAJMUL SIM — COMPLETE SELF-CONTAINED WEB GAME ENGINE (v1.4.2)
+       TAJMUL SIM — COMPLETE SELF-CONTAINED WEB GAME ENGINE (v1.4.3)
        ========================================================================= */
-    const APP_VERSION = '1.4.2';
+    const APP_VERSION = '1.4.3';
     const STORAGE_KEY = 'tajmul_sim_store_v1';
     const LEGACY_STORAGE_KEY = 'tajmul_sim_save_v1';
     const AI_CONFIG_KEY = 'tajmul_sim_ai_cfg_v1';
     const LEGACY_AI_CONFIG_KEY = 'tajmul_sim_ai_local_v1';
-    const GEMINI_MODELS = ['gemini-3-flash-preview', 'gemini-2.5-flash'];
+
+    // Current active 2026 Gemini models (with automatic /v1beta/models discovery fallback!)
+    const GEMINI_KEY_MODELS = [
+      'gemini-3.5-flash-lite',
+      'gemini-3.8-flash',
+      'gemini-3.1-flash-lite',
+      'gemini-3-flash-preview',
+      'gemini-4-hydrogen',
+      'gemini-2.5-flash-lite'
+    ];
+    const GEMINI_PREVIEW_MODELS = [
+      'gemini-3-flash-preview',
+      'gemini-3.5-flash-lite',
+      'gemini-3.8-flash'
+    ];
 
     // Canvas roundRect polyfill for older iOS / iPadOS versions
     if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
@@ -1909,6 +1924,7 @@
     };
 
     let aiLastModeLive = false;
+    let aiWorkingModel = '';
     let aiLastError = '';
     let aiKeyHintShown = false;
 
@@ -1984,7 +2000,7 @@
         if (!Array.isArray(s.aiQuickReplies)) s.aiQuickReplies = null;
       });
 
-      // Load AI config & migrate seamlessly from older key name if user had saved an API key earlier
+      // Load AI config & migrate seamlessly from older key name
       try {
         const rawNew = localStorage.getItem(AI_CONFIG_KEY);
         const rawOld = localStorage.getItem(LEGACY_AI_CONFIG_KEY);
@@ -2161,7 +2177,7 @@
     }
 
     /* =========================================================================
-       LIVE GEMINI AI BRAIN (WITH MULTI-MODEL FALLBACK & STRICT JSON SCHEMA)
+       LIVE GEMINI AI BRAIN (2026 MODELS + AUTOMATIC DYNAMIC DISCOVERY)
        ========================================================================= */
     const TAJMUL_SYSTEM_PROMPT = `You are Tajmul, a lovable, giggly, slightly paranoid colleague in a web game called "Tajmul Sim".
 CONVERSATION INTELLIGENCE & NATURALNESS:
@@ -2214,6 +2230,16 @@ TAJMUL'S WORLD & COLLEAGUES:
       required: ['reply', 'mood', 'trustDelta', 'paranoiaDelta', 'points', 'particle', 'sound']
     };
 
+    function extractCleanApiError(status, errText) {
+      try {
+        const parsed = JSON.parse(errText);
+        if (parsed?.error?.message) {
+          return `HTTP ${status}: ${parsed.error.message.slice(0, 110)}`;
+        }
+      } catch (_) {}
+      return `HTTP ${status}`;
+    }
+
     async function fetchWithBackoff(url, options, maxRetries = 1) {
       let attempt = 0;
       while (attempt <= maxRetries) {
@@ -2230,6 +2256,44 @@ TAJMUL'S WORLD & COLLEAGUES:
         await new Promise((r) => setTimeout(r, 400 * Math.pow(2, attempt)));
       }
       throw new Error('Network request failed');
+    }
+
+    // Dynamic model discovery fallback if all preset models return 404
+    async function discoverActiveGeminiModels(apiKey) {
+      if (!apiKey) return [];
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+        if (!res.ok) return [];
+        const data = await res.json();
+        const models = Array.isArray(data?.models) ? data.models : [];
+        const usable = models
+          .filter((m) =>
+            Array.isArray(m.supportedGenerationMethods) &&
+            m.supportedGenerationMethods.includes('generateContent') &&
+            /gemini/i.test(m.name || '') &&
+            !/tts|image|live|audio|embedding|transcribe|robotics|omni|vision/i.test(m.name || '')
+          )
+          .map((m) => String(m.name).replace(/^models\//, ''));
+
+        // Prefer flash-lite / flash / hydrogen models first for speed & free tier
+        usable.sort((a, b) => {
+          const score = (id) => {
+            let s = 0;
+            if (/flash-lite/i.test(id)) s += 40;
+            else if (/flash/i.test(id)) s += 30;
+            else if (/hydrogen/i.test(id)) s += 25;
+            if (/gemini-4/i.test(id)) s += 12;
+            else if (/gemini-3\.8|gemini-3\.6|gemini-3\.5/i.test(id)) s += 15;
+            else if (/gemini-3/i.test(id)) s += 10;
+            if (/2\.0|1\.5/i.test(id)) s -= 20;
+            return s;
+          };
+          return score(b) - score(a);
+        });
+        return usable.slice(0, 4);
+      } catch (_) {
+        return [];
+      }
     }
 
     async function callTajmulAI(userText, slot) {
@@ -2273,38 +2337,76 @@ TAJMUL'S WORLD & COLLEAGUES:
         }
       };
 
-      const endpoints = proxyUrl
-        ? [proxyUrl]
-        : GEMINI_MODELS.map((m) => `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`);
+      const baseModels = apiKey ? GEMINI_KEY_MODELS : GEMINI_PREVIEW_MODELS;
+      const modelQueue = aiWorkingModel
+        ? [aiWorkingModel, ...baseModels.filter((m) => m !== aiWorkingModel)]
+        : [...baseModels];
+
+      const tryEndpoint = async (endpoint, modelLabel) => {
+        const res = await fetchWithBackoff(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const errText = await res.text().catch(() => '');
+          return { ok: false, status: res.status, error: extractCleanApiError(res.status, errText) };
+        }
+
+        const data = await res.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+        const parsed = JSON.parse(cleaned);
+        if (!parsed || typeof parsed.reply !== 'string') {
+          return { ok: false, status: 500, error: 'Invalid AI JSON' };
+        }
+        aiWorkingModel = modelLabel;
+        aiLastModeLive = true;
+        aiLastError = '';
+        return { ok: true, parsed };
+      };
 
       let lastErr = '';
-      for (const endpoint of endpoints) {
+      let sawOnly404 = true;
+
+      if (proxyUrl) {
         try {
-          const res = await fetchWithBackoff(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-
-          if (!res.ok) {
-            const errText = await res.text().catch(() => '');
-            lastErr = `HTTP ${res.status}${errText ? ': ' + errText.slice(0, 80) : ''}`;
-            // If 403/401 invalid/missing key, don't waste a second request
-            if (res.status === 401 || res.status === 403) break;
-            continue;
-          }
-
-          const data = await res.json();
-          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-          const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
-          const parsed = JSON.parse(cleaned);
-          if (!parsed || typeof parsed.reply !== 'string') continue;
-
-          aiLastModeLive = true;
-          aiLastError = '';
-          return parsed;
+          const r = await tryEndpoint(proxyUrl, 'custom-proxy');
+          if (r.ok) return r.parsed;
+          lastErr = r.error;
         } catch (err) {
-          lastErr = err?.message || 'Offline / unavailable';
+          lastErr = err?.message || 'Proxy unavailable';
+        }
+      } else {
+        for (const modelId of modelQueue) {
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          try {
+            const r = await tryEndpoint(endpoint, modelId);
+            if (r.ok) return r.parsed;
+            lastErr = r.error;
+            if (r.status !== 404) sawOnly404 = false;
+            if (r.status === 401 || r.status === 403) break;
+          } catch (err) {
+            sawOnly404 = false;
+            lastErr = err?.message || 'Offline / unavailable';
+          }
+        }
+
+        // Auto-discover active models from Google if preset models returned 404
+        if (sawOnly404 && apiKey) {
+          const discovered = await discoverActiveGeminiModels(apiKey);
+          for (const modelId of discovered) {
+            if (modelQueue.includes(modelId)) continue;
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            try {
+              const r = await tryEndpoint(endpoint, modelId);
+              if (r.ok) return r.parsed;
+              lastErr = r.error;
+            } catch (err) {
+              lastErr = err?.message || 'Discovery call failed';
+            }
+          }
         }
       }
 
@@ -2452,11 +2554,11 @@ TAJMUL'S WORLD & COLLEAGUES:
         }
       }
 
-      // 2) Natural topic matching (including identity, hobbies, how are you, etc.)
+      // 2) Natural topic matching
       if (!reply) {
         const isBoss = /\b(boss|manager|chef|chefen|supervisor|lead|vp|ceo)\b/.test(lower);
         const isCompany = /\b(where do you work|what company|which company|your company|company name|employer|företag|jobbar du|vart jobbar|var jobbar|workplace|who do you work for)\b/.test(lower);
-        const isWhoAreYou = /\b(who are you|about yourself|introduce yourself|tell me about you|what is your name|what's your name)\b/.test(lower);
+        const isWhoAreYou = /\b(who are you|about yourself|introduce yourself|tell me about you|what is your name|what's your name|called|respected sir|sir)\b/.test(lower);
         const isSpareTime = /\b(spare time|free time|hobbies|hobby|for fun|on weekends|after work|what do you like to do|what do you do)\b/.test(lower);
         const isHowAreYou = /\b(how are you|how's it going|how are things|how do you feel|what's up|whats up)\b/.test(lower);
         const isDarts = /\b(dart|darts|killer|fika|coffee break|bullseye|board|throw|target|eliminate|kill long)\b/.test(lower);
@@ -2490,7 +2592,7 @@ TAJMUL'S WORLD & COLLEAGUES:
             slot.stockArc = 'asked_nvidia';
             reply = "My boss?! Hihihi, oh look at the time—ANYWAY! Did you see the stock market today?! Everything is RED, especially NVIDIA! Should we buy or sell..and so on.";
           } else if (pivotRoll < 0.67) {
-            slot.aiQuickReplies = ['Let\'s play Killer darts!', 'Where are we eating lunch?', 'Why are you dodging the question?'];
+            slot.aiQuickReplies = ['Let\'s play Killer darts!', 'Where are we eating lunch?', 'Why are you dodging that?'];
             reply = "Whoa, hey, my boss? Hihihi... totally normal, nothing to see there! Hey, speaking of way better topics—wanna play Killer darts or grab shrimp egg fried rice at Spicy Hot?!";
           } else {
             if (slot.carArc === 'none') slot.carArc = 'asked_tesla';
@@ -2505,15 +2607,47 @@ TAJMUL'S WORLD & COLLEAGUES:
           particle = '🕵️';
           sound = 'paranoid';
           unlockAchievement('classified_work');
-          slot.aiQuickReplies = ['Come on, tell me the company!', 'Okay, what about Spicy Hot?', 'How is NVIDIA doing today?'];
+          slot.aiQuickReplies = ['Tell me the company!', 'Okay, what about Spicy Hot?', 'How is NVIDIA doing?'];
           reply = pickFresh([
             "WHOA! Which company I work at?! Hihihi, nice try! That's top secret—my paranoia says NEVER reveal the company name on the internet..and so on.",
             "Is iiiit?! You're trying to find out where I work?! Hihihi, classified information! Let's just say I hang out with Long, Josefin, Iheb, Ullah, and Nazmul..and so on.",
             "Shhh! I can't tell you what company I work for—what if someone is reading this chat?! Anyway, have you tried the shrimp egg fried rice at Spicy Hot?"
           ], slot);
         } else if (isParanoidTrigger) {
+          mood = slot.paranoia >= 50 ? 'extreme_paranoid' : 'paranoid';
+          dParanoia = 22;
+          dTrust = -4;
+          points = 20;
+          particle = '👀';
+          sound = 'paranoid';
+          reply = pickFresh([
+            "WAIT A SECOND! Is iiiit?! Why did you say that?! Hihihi... let me check behind my chair right now, I swear someone walked past..and so on.",
+            "Hold on, hold on... are they listening through the microphone? Hihihi, I didn't do anything suspicious..and so on.",
+            "Shhh! Lower your voice! Is it really safe to talk about this here? My glasses are fogging up from stress."
+          ], slot);
+        } else if (isWhoAreYou) {
+          mood = 'laughing';
+          dTrust = 7;
+          dParanoia = -4;
+          points = 20;
+          particle = '😄';
+          sound = 'laugh';
+          reply = pickFresh([
+            "Hahahaha, I'm Tajmul! Respected sir? Hihihi, I'll take it! I love pike fishing with Nazmul and Long, eating Spicy Hot with Ullah, and annoying Long about NVIDIA..and so on.",
+            "Hehehe, just Tajmul! Your friendly colleague who never brings a lunchbox, always targets Long in Killer darts, and still wants to test-drive a Tesla!"
+          ], slot);
+        } else if (isSpareTime) {
+          mood = 'happy';
+          dTrust = 7;
+          dParanoia = -5;
+          points = 20;
+          particle = '🎣';
+          sound = 'laugh';
+          reply = pickFresh([
+            "Hehehe, in my spare time I love going to the gym on my own—never with Long at work!—and catching pike with Nazmul and Long by the lake..and so on.",
+            "Hihihi, solo gym sessions, fishing for pike with Nazmul and Long, and checking if NVIDIA is red so I can tease Long on Monday!"
+          ], slot);
         } else if (isHowAreYou) {
-          slot.memory.lastTopic = 'status';
           mood = 'happy';
           dTrust = 6;
           dParanoia = -5;
@@ -2915,6 +3049,7 @@ TAJMUL'S WORLD & COLLEAGUES:
       setControlsBusy(true);
       clearTimeout(idleTimer);
 
+      if (slot.memory) slot.memory.lastTopic = '';
       extractUserMemory(clean, slot);
       const userMsg = { sender: 'user', text: clean, ts: Date.now() };
       slot.messages.push(userMsg);
@@ -2992,6 +3127,7 @@ TAJMUL'S WORLD & COLLEAGUES:
       if (rl.includes('hihihi')) unlockAchievement('nervous_hihihi');
       if (rl.includes('test-drive') || rl.includes('test drive')) unlockAchievement('test_drive');
       if (/\b(boss|manager|chef|company|employer|where do you work|företag)\b/i.test(clean) || rl.includes('classified') || rl.includes('top secret')) {
+        slot.memory.lastTopic = 'company_secret';
         unlockAchievement('classified_work');
       }
       if (Array.isArray(result.unlocks)) {
@@ -3153,16 +3289,16 @@ TAJMUL'S WORLD & COLLEAGUES:
       }
       if (slot.paranoia >= 60) {
         return [
-          'Relax Tajmul, nobody is watching!',
-          'Want to grab Spicy Hot with Ullah?',
-          'Tell me about fishing with Nazmul & Long',
-          'Ask Henrik for remote backup!'
+          'Relax, nobody is watching!',
+          'Spicy Hot with Ullah?',
+          'Pike fishing with Nazmul?',
+          'Ask Henrik for backup!'
         ];
       }
       if (slot.stockArc === 'asked_nvidia') {
         return [
-          'Buy the NVIDIA dip, Tajmul!',
-          'Sell everything! It\'s all red!',
+          'Buy the NVIDIA dip!',
+          'Sell everything, it\'s red!',
           'Go annoy Long about NVIDIA!'
         ];
       }
@@ -3170,7 +3306,7 @@ TAJMUL'S WORLD & COLLEAGUES:
         return [
           'Yes, I have a Tesla!',
           'No Tesla, sorry!',
-          'Why won\'t Long let you drive his?'
+          'Why won\'t Long share his?'
         ];
       }
       if (slot.carArc === 'asked_car_model') {
@@ -3182,17 +3318,17 @@ TAJMUL'S WORLD & COLLEAGUES:
       }
       if (slot.carArc === 'asked_test_drive') {
         return [
-          'Sure, you can test-drive it!',
+          'Sure, test-drive it!',
           'Haha no way, Tajmul!',
-          'Only if you teach me to catch pike'
+          'Teach me pike fishing first'
         ];
       }
       return [
-        'Let\'s play Killer darts!',
+        'Play Killer darts!',
         'Where are we eating lunch?',
-        'How is NVIDIA doing today?',
-        'Want to gym with Long today?',
-        'I built a new web app with AI'
+        'How is NVIDIA today?',
+        'Gym with Long today?',
+        'I built a web app with AI'
       ];
     }
 
@@ -3275,7 +3411,9 @@ TAJMUL'S WORLD & COLLEAGUES:
           });
           quickChipsEl.appendChild(btn);
         });
-        quickChipsEl.scrollLeft = 0;
+        requestAnimationFrame(() => {
+          quickChipsEl.scrollLeft = 0;
+        });
       }
     }
 
@@ -3407,9 +3545,9 @@ TAJMUL'S WORLD & COLLEAGUES:
       if (!aiConfig.enabled) {
         box.textContent = 'Status: Classic Mode (AI disabled).';
       } else if (aiLastModeLive) {
-        box.textContent = 'Status: ✨ Live AI Active! Tajmul is responding with Gemini.';
+        box.textContent = `Status: ✨ Live AI Active (${aiWorkingModel || 'Gemini'})! Tajmul is responding with live Gemini.`;
       } else if (aiLastError) {
-        box.textContent = `Status: Classic fallback (${aiLastError}). On GitHub Pages / Safari, paste your free Gemini API key from aistudio.google.com above and tap Save.`;
+        box.textContent = `Status: Classic fallback (${aiLastError}). Tap "Test AI" or verify your free Gemini key from aistudio.google.com.`;
       } else if (aiConfig.apiKey || aiConfig.proxyUrl) {
         box.textContent = 'Status: Key/Proxy configured! Tap "Test AI" or send a message to connect.';
       } else {
@@ -4211,6 +4349,7 @@ TAJMUL'S WORLD & COLLEAGUES:
       aiConfig.enabled = document.getElementById('aiEnabledToggle').checked;
       aiConfig.apiKey = document.getElementById('aiKeyInput').value.trim();
       aiConfig.proxyUrl = document.getElementById('aiProxyInput').value.trim();
+      aiWorkingModel = '';
       aiLastError = '';
       aiKeyHintShown = false;
       saveAIConfig();
@@ -4224,6 +4363,7 @@ TAJMUL'S WORLD & COLLEAGUES:
       aiConfig.enabled = document.getElementById('aiEnabledToggle').checked;
       aiConfig.apiKey = document.getElementById('aiKeyInput').value.trim();
       aiConfig.proxyUrl = document.getElementById('aiProxyInput').value.trim();
+      aiWorkingModel = '';
       saveAIConfig();
       const box = document.getElementById('aiStatusBox');
       box.classList.remove('live');
@@ -4231,13 +4371,14 @@ TAJMUL'S WORLD & COLLEAGUES:
       const testRes = await callTajmulAI('Say hi in one short sentence!', getActiveSlot());
       renderAIModal();
       updateHUD();
-      showToast(testRes ? '✨ Live AI connected!' : 'Could not connect — check API key');
+      showToast(testRes ? `✨ Live AI connected (${aiWorkingModel})!` : 'Could not connect — check API key');
     });
 
     document.getElementById('btnClearAI').addEventListener('click', () => {
       SoundFX.playClick();
       aiConfig.apiKey = '';
       aiConfig.proxyUrl = '';
+      aiWorkingModel = '';
       aiLastModeLive = false;
       aiLastError = '';
       saveAIConfig();
