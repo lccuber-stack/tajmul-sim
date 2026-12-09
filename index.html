@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Tajmul Sim" />
   <meta name="theme-color" content="#0a101e" />
-  <meta name="app-version" content="1.0.5" />
+  <meta name="app-version" content="1.3.1" />
   <title>Tajmul Sim</title>
 
   <style>
@@ -178,20 +178,20 @@
     .top-actions {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       flex-shrink: 0;
     }
 
     .score-pill {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 5px 8px;
+      gap: 3px;
+      padding: 4px 7px;
       border-radius: var(--radius-pill);
       background: rgba(245, 158, 11, 0.14);
       border: 1px solid rgba(245, 158, 11, 0.32);
       color: #fcd34d;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       white-space: nowrap;
     }
@@ -202,9 +202,9 @@
       background: var(--bg-card);
       color: var(--text-primary);
       border-radius: 10px;
-      height: 34px;
-      min-width: 34px;
-      padding: 0 8px;
+      height: 32px;
+      min-width: 30px;
+      padding: 0 6px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -213,12 +213,18 @@
       font-weight: 600;
       cursor: pointer;
       touch-action: manipulation;
-      transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease;
+      transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .icon-btn.ai-active {
+      border-color: rgba(168, 85, 247, 0.65);
+      background: rgba(139, 92, 246, 0.2);
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.28);
     }
 
     .icon-btn svg {
-      width: 17px;
-      height: 17px;
+      width: 16px;
+      height: 16px;
       display: block;
       flex-shrink: 0;
     }
@@ -425,11 +431,11 @@
     .stage-actions {
       position: absolute;
       bottom: 10px;
-      left: 10px;
-      right: 10px;
+      left: 8px;
+      right: 8px;
       display: flex;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       z-index: 6;
       pointer-events: auto;
     }
@@ -440,12 +446,13 @@
       background: rgba(15, 23, 42, 0.88);
       color: var(--text-primary);
       border-radius: var(--radius-pill);
-      padding: 7px 12px;
-      font-size: 11.5px;
+      padding: 6px 9px;
+      font-size: 11px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
+      white-space: nowrap;
       cursor: pointer;
       touch-action: manipulation;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
@@ -469,12 +476,48 @@
       50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
     }
 
+    /* Floating stat/score delta popups over the Tajmul stage */
+    .stage-float-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 8;
+    }
+
+    .float-badge {
+      position: absolute;
+      left: 50%;
+      top: 44%;
+      transform: translate(-50%, 0);
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+      white-space: nowrap;
+      animation: floatUpFade 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .float-badge.score { color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
+    .float-badge.trust { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); }
+    .float-badge.paranoia { color: #fca5a5; border-color: rgba(239, 68, 68, 0.5); }
+
+    @keyframes floatUpFade {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.88); }
+      18% { opacity: 1; transform: translate(-50%, -6px) scale(1.04); }
+      100% { opacity: 0; transform: translate(-50%, -56px) scale(0.95); }
+    }
+
     /* =========================================================================
        CHAT PANEL (MESSAGES + QUICK CHIPS + FULL-BLEED INPUT BAR)
        ========================================================================= */
     .chat-panel {
       flex: 1 1 auto;
       min-height: 0;
+      position: relative;
       display: flex;
       flex-direction: column;
       border-radius: var(--radius-lg) var(--radius-lg) 0 0;
@@ -483,6 +526,38 @@
       border-bottom: none;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
       overflow: hidden;
+    }
+
+    /* Floating scroll-to-bottom pill when reading older messages */
+    .scroll-bottom-btn {
+      position: absolute;
+      right: 14px;
+      bottom: 112px;
+      z-index: 12;
+      appearance: none;
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      background: rgba(15, 23, 42, 0.92);
+      color: #e2e8f0;
+      border-radius: var(--radius-pill);
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .scroll-bottom-btn.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
     }
 
     .chat-messages {
@@ -561,6 +636,13 @@
       border: 1px solid rgba(148, 163, 184, 0.2);
       border-bottom-left-radius: 4px;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+      transition: border-color 0.18s ease, transform 0.12s ease;
+    }
+
+    .msg-row.tajmul .msg-bubble:active {
+      transform: scale(0.985);
+      border-color: rgba(96, 165, 250, 0.55);
     }
 
     .msg-row.tajmul.paranoid .msg-bubble {
@@ -570,9 +652,10 @@
 
     .typing-dots {
       display: inline-flex;
-      align-items: center;
       gap: 4px;
+      align-items: center;
       height: 16px;
+      padding: 0 2px;
     }
 
     .typing-dots span {
@@ -580,28 +663,28 @@
       height: 6px;
       border-radius: 50%;
       background: #94a3b8;
-      animation: bounceDot 1s infinite ease-in-out;
+      animation: bounceDot 1.1s infinite ease-in-out;
     }
 
-    .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
-    .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+    .typing-dots span:nth-child(2) { animation-delay: 0.16s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.32s; }
 
     @keyframes bounceDot {
-      0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
-      40% { transform: translateY(-5px); opacity: 1; }
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+      40% { transform: translateY(-4px); opacity: 1; }
     }
 
-    /* Quick Prompt Chips */
     .quick-chips {
       flex: 0 0 auto;
       display: flex;
-      gap: 6px;
-      padding: 6px 10px;
+      gap: 7px;
       overflow-x: auto;
+      padding: 8px 10px 6px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      background: rgba(11, 18, 32, 0.7);
       touch-action: pan-x;
       -webkit-overflow-scrolling: touch;
-      border-top: 1px solid rgba(148, 163, 184, 0.1);
-      background: rgba(12, 19, 36, 0.72);
+      scrollbar-width: none;
     }
 
     .quick-chips::-webkit-scrollbar {
@@ -611,38 +694,40 @@
     .chip-btn {
       flex: 0 0 auto;
       appearance: none;
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      background: rgba(30, 41, 69, 0.82);
+      border: 1px solid rgba(96, 165, 250, 0.32);
+      background: rgba(30, 41, 69, 0.85);
       color: #e2e8f0;
       border-radius: var(--radius-pill);
       padding: 6px 12px;
       font-size: 12px;
       font-weight: 600;
+      white-space: nowrap;
       cursor: pointer;
       touch-action: manipulation;
-      white-space: nowrap;
-      transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
+      transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease;
     }
 
     .chip-btn:active {
       transform: scale(0.95);
+      background: rgba(59, 130, 246, 0.3);
       border-color: var(--accent-blue);
-      background: rgba(59, 130, 246, 0.28);
     }
 
-    /* Input Bar absorbs iOS Home Indicator safe-area cleanly */
+    .chip-btn:disabled,
+    .action-pill:disabled {
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    /* Input bar absorbs iOS safe-area-inset-bottom so the chat extends cleanly to bottom edge */
     .chat-input-bar {
       flex: 0 0 auto;
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 10px 10px max(12px, calc(8px + var(--safe-bottom)));
-      background: #0a101e;
+      padding: 8px 10px max(12px, calc(8px + var(--safe-bottom)));
+      background: #0b1220;
       border-top: 1px solid var(--border-subtle);
-    }
-
-    .app-shell.keyboard-open .chat-input-bar {
-      padding-bottom: 10px;
     }
 
     .chat-input {
@@ -651,7 +736,7 @@
       height: 42px;
       border-radius: var(--radius-pill);
       border: 1px solid var(--border-subtle);
-      background: rgba(22, 34, 60, 0.88);
+      background: rgba(24, 37, 66, 0.9);
       color: var(--text-primary);
       padding: 0 16px;
       font-size: 16px;
@@ -659,66 +744,68 @@
       outline: none;
       user-select: text;
       -webkit-user-select: text;
-      touch-action: manipulation;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    .chat-input:focus {
-      border-color: var(--accent-blue);
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .chat-input::placeholder {
       color: #64748b;
     }
 
+    .chat-input:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
+    }
+
     .send-btn {
       flex: 0 0 auto;
+      appearance: none;
+      border: none;
       height: 42px;
       padding: 0 18px;
       border-radius: var(--radius-pill);
-      border: none;
       background: linear-gradient(135deg, #2563eb, #3b82f6);
-      color: #fff;
+      color: #ffffff;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
       touch-action: manipulation;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.38);
-      transition: transform 0.12s ease, opacity 0.2s ease;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
 
     .send-btn:active {
-      transform: scale(0.94);
+      transform: scale(0.95);
     }
 
-    .send-btn:disabled,
-    .action-pill:disabled,
-    .chip-btn:disabled {
-      opacity: 0.55;
+    .send-btn:disabled {
+      opacity: 0.5;
       pointer-events: none;
     }
 
     /* =========================================================================
-       MODALS (SAVE SLOTS & LORE/ACHIEVEMENTS)
+       MODALS (SAVE SLOTS, AI BRAIN & LORE UNLOCKS)
        ========================================================================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(4, 8, 18, 0.76);
+      background: rgba(5, 10, 22, 0.78);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
-      padding-top: calc(24px + var(--safe-top));
-      padding-bottom: calc(16px + var(--safe-bottom));
+      padding: calc(18px + var(--safe-top)) 16px calc(18px + var(--safe-bottom));
       z-index: 100;
     }
 
     .modal-backdrop.open {
       display: flex;
+      animation: fadeIn 0.18s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
     }
 
     .modal-card {
@@ -727,17 +814,11 @@
       max-height: 82vh;
       display: flex;
       flex-direction: column;
-      border-radius: var(--radius-lg);
-      background: #10192d;
-      border: 1px solid rgba(148, 163, 184, 0.24);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      border-radius: 20px;
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
       overflow: hidden;
-      animation: modalPop 0.2s ease-out;
-    }
-
-    @keyframes modalPop {
-      from { opacity: 0; transform: scale(0.95) translateY(8px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
     }
 
     .modal-header {
@@ -746,24 +827,29 @@
       justify-content: space-between;
       padding: 14px 16px;
       border-bottom: 1px solid var(--border-subtle);
-      background: rgba(15, 23, 42, 0.94);
+      background: rgba(24, 37, 66, 0.65);
     }
 
     .modal-title {
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 800;
     }
 
     .modal-close {
       appearance: none;
       border: 1px solid var(--border-subtle);
-      background: rgba(30, 41, 69, 0.8);
+      background: rgba(15, 23, 42, 0.85);
       color: var(--text-primary);
       width: 32px;
       height: 32px;
       border-radius: 10px;
-      font-size: 16px;
+      font-size: 18px;
+      line-height: 1;
       cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .modal-body {
@@ -773,13 +859,14 @@
       flex-direction: column;
       gap: 10px;
       touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
     }
 
     .slot-card {
-      border: 1px solid var(--border-subtle);
-      background: rgba(24, 37, 66, 0.65);
-      border-radius: var(--radius-md);
       padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: rgba(24, 37, 66, 0.55);
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -792,13 +879,26 @@
 
     .slot-top {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
     }
 
     .slot-name {
       font-size: 14px;
+      font-weight: 700;
+    }
+
+    .rank-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: rgba(99, 102, 241, 0.2);
+      border: 1px solid rgba(129, 140, 248, 0.4);
+      color: #c7d2fe;
+      font-size: 11px;
       font-weight: 700;
     }
 
@@ -865,6 +965,7 @@
     .ach-progress-head {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       font-size: 12px;
       font-weight: 700;
       color: #e2e8f0;
@@ -906,6 +1007,120 @@
       margin: 0;
       font-size: 11.5px;
       color: var(--text-secondary);
+    }
+
+    /* AI Settings Modal Controls */
+    .ai-status-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(24, 37, 66, 0.72);
+      border: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .ai-status-banner.live {
+      border-color: rgba(168, 85, 247, 0.55);
+      background: rgba(139, 92, 246, 0.14);
+      color: #e9d5ff;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .field-input {
+      width: 100%;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-primary);
+      padding: 0 12px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .field-input:focus {
+      border-color: var(--accent-indigo);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
+    }
+
+    .field-help {
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--text-secondary);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(20, 30, 54, 0.72);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.3);
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .toggle-slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.2s ease;
+    }
+
+    .toggle-switch input:checked + .toggle-slider {
+      background: linear-gradient(135deg, #6366f1, #a855f7);
+    }
+
+    .toggle-switch input:checked + .toggle-slider::before {
+      transform: translateX(20px);
     }
 
     /* Toast Notification */
@@ -988,19 +1203,14 @@
       .meter-group {
         width: 165px;
       }
-    }
 
-    @media (max-height: 680px) and (max-width: 819px) {
-      .stage-panel {
-        height: 32%;
-        min-height: 180px;
-      }
       .stage-actions {
-        bottom: 6px;
+        gap: 7px;
       }
+
       .action-pill {
-        padding: 5px 9px;
-        font-size: 11px;
+        padding: 7px 12px;
+        font-size: 11.5px;
       }
     }
   </style>
@@ -1025,6 +1235,12 @@
           <span>★</span>
           <span id="scoreValue">0</span>
         </div>
+        <button id="btnAI" class="icon-btn" title="AI Brain Settings (Free & Private)" aria-label="AI Brain Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/>
+          </svg>
+          <span class="btn-label">AI</span>
+        </button>
         <button id="btnAchievements" class="icon-btn" title="Lore & Unlocks" aria-label="Lore and Unlocks">
           <svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
@@ -1047,7 +1263,7 @@
         <button id="btnMute" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">
           <span id="muteIcon" aria-hidden="true"></span>
         </button>
-        <button id="btnUpdate" class="icon-btn" title="Check for Updates (v1.0.5)" aria-label="Check for Updates">
+        <button id="btnUpdate" class="icon-btn" title="Check for Updates (v1.3.1)" aria-label="Check for Updates">
           <svg viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
             <polyline points="21 3 21 9 15 9"/>
@@ -1098,19 +1314,22 @@
 
         <div id="canvasWrap" class="stage-canvas-wrap">
           <canvas id="tajmulCanvas"></canvas>
+          <div id="stageFloatLayer" class="stage-float-layer" aria-hidden="true"></div>
           <div id="tapHint" class="tap-hint">Tap Tajmul!</div>
         </div>
 
         <div class="stage-actions">
-          <button id="actMoney" class="action-pill" type="button">💸 Free Money</button>
-          <button id="actFish" class="action-pill" type="button">🐟 Big Fish</button>
-          <button id="actCalm" class="action-pill" type="button">☕ Calm Down</button>
+          <button id="actFish" class="action-pill" type="button">🎣 Pike</button>
+          <button id="actGym" class="action-pill" type="button">🏋️ Gym</button>
+          <button id="actTesla" class="action-pill" type="button">🚗 Tesla?</button>
+          <button id="actCalm" class="action-pill" type="button">☕ Calm</button>
         </div>
       </section>
 
       <!-- CHAT INTERFACE -->
       <section class="chat-panel" aria-label="Chat with Tajmul">
         <div id="chatMessages" class="chat-messages"></div>
+        <button id="scrollBottomBtn" class="scroll-bottom-btn" type="button" aria-label="Scroll to latest message">↓ New messages</button>
         <div id="quickChips" class="quick-chips"></div>
         <form id="chatForm" class="chat-input-bar" autocomplete="off">
           <input
@@ -1137,7 +1356,7 @@
       <div class="modal-body">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px; flex-wrap:wrap;">
           <span style="font-size:12px; color:var(--text-secondary);">
-            High Score: <strong id="highScoreDisplay" style="color:#fcd34d;">0</strong> &bull; v<span id="versionDisplay">1.0.5</span>
+            High Score: <strong id="highScoreDisplay" style="color:#fcd34d;">0</strong> &bull; v<span id="versionDisplay">1.3.1</span>
           </span>
           <div style="display:flex; gap:6px;">
             <button id="btnCopyQuote" class="btn-sm" type="button">Copy Last Quote</button>
@@ -1145,6 +1364,59 @@
           </div>
         </div>
         <div id="slotsList" style="display:flex; flex-direction:column; gap:10px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI BRAIN SETTINGS MODAL (FREE & SAFE LOCAL CONFIG) -->
+  <div id="aiModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div id="aiModalTitle" class="modal-title">✨ Tajmul AI Brain</div>
+        <button class="modal-close" data-close="aiModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="aiStatusBanner" class="ai-status-banner">
+          <span id="aiStatusLabel">⚡ Classic Local Mode</span>
+          <span style="font-size:11px; opacity:0.85;">Free &amp; Private</span>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div style="font-size:13px; font-weight:700;">Enable Real AI Replies</div>
+            <div class="field-help">Combines Gemini AI with Tajmul's personality. Auto-falls back to local mode if offline.</div>
+          </div>
+          <label class="toggle-switch" aria-label="Enable Real AI Replies">
+            <input id="aiEnabledToggle" type="checkbox" checked />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="aiKeyInput">
+            <span>Free Gemini API Key (Local Only)</span>
+            <span style="font-size:10.5px; color:#6ee7b7;">🔒 Never shared</span>
+          </label>
+          <input id="aiKeyInput" class="field-input" type="password" placeholder="AIza... (optional in Preview)" autocomplete="off" />
+          <div class="field-help">
+            Get a free key at <strong>aistudio.google.com</strong>. Saved strictly in this device's browser storage—never uploaded or embedded in public code.
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="aiProxyInput">
+            <span>Optional Free Proxy URL (Cloudflare Worker)</span>
+          </label>
+          <input id="aiProxyInput" class="field-input" type="url" placeholder="https://your-worker.workers.dev" autocomplete="off" />
+          <div class="field-help">
+            Advanced: If you host a free Cloudflare Worker proxy, paste its URL here so friends can chat without entering a key.
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:4px; flex-wrap:wrap;">
+          <button id="btnClearAI" class="btn-sm danger" type="button">Clear Key</button>
+          <button id="btnSaveAI" class="btn-sm primary" type="button">Save &amp; Activate</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1165,10 +1437,11 @@
 
   <script>
     /* =========================================================================
-       TAJMUL SIM — COMPLETE SELF-CONTAINED WEB GAME ENGINE (v1.0.5)
+       TAJMUL SIM — COMPLETE SELF-CONTAINED WEB GAME ENGINE (v1.3.1)
        ========================================================================= */
-    const APP_VERSION = '1.0.5';
+    const APP_VERSION = '1.3.1';
     const STORAGE_KEY = 'tajmul_sim_save_v1';
+    const AI_CONFIG_KEY = 'tajmul_sim_ai_local_v1';
     const SCHEMA_VERSION = 1;
 
     // Polyfill CanvasRenderingContext2D.roundRect for older iPadOS / Safari versions
@@ -1284,48 +1557,61 @@
         g.ellipse(0, -14, 54, 64, 0, 0, Math.PI * 2);
         g.fill();
 
-        // Trimmed jawline beard
+        // Natural trimmed jawline beard
         g.fillStyle = '#1b191d';
         g.beginPath();
-        g.ellipse(0, -14, 54.5, 64.5, 0, 0.10 * Math.PI, 0.90 * Math.PI, false);
-        g.quadraticCurveTo(-38, 22, -26, 31);
-        g.quadraticCurveTo(0, 44, 26, 31);
-        g.quadraticCurveTo(38, 22, 51.8, 5.9);
+        g.ellipse(0, -14, 54.5, 64.5, 0, 0.08 * Math.PI, 0.92 * Math.PI, false);
+        g.quadraticCurveTo(-40, 20, -24, 33);
+        g.quadraticCurveTo(0, 44, 24, 33);
+        g.quadraticCurveTo(40, 20, 52.7, 2.0);
         g.closePath();
         g.fill();
 
-        // Mustache
+        // Natural upper-lip mustache with center dip
+        g.fillStyle = '#1b191d';
         g.beginPath();
-        g.moveTo(-18, 16);
-        g.quadraticCurveTo(0, 8, 18, 16);
-        g.quadraticCurveTo(0, 20, -18, 16);
-        g.fill();
-
-        // Full styled black hair (fixes bald icon bug!)
-        g.fillStyle = '#14151a';
-        g.beginPath();
-        g.moveTo(-53, -24);
-        g.quadraticCurveTo(-58, -76, -10, -82);
-        g.quadraticCurveTo(35, -86, 52, -54);
-        g.quadraticCurveTo(57, -36, 53, -22);
-        g.quadraticCurveTo(46, -48, 22, -55);
-        g.quadraticCurveTo(-10, -60, -38, -50);
-        g.quadraticCurveTo(-48, -42, -53, -24);
+        g.moveTo(-21, 21);
+        g.quadraticCurveTo(-15, 13, -3, 14.5);
+        g.lineTo(0, 16);
+        g.lineTo(3, 14.5);
+        g.quadraticCurveTo(15, 13, 21, 21);
+        g.quadraticCurveTo(11, 18.5, 0, 19.2);
+        g.quadraticCurveTo(-11, 18.5, -21, 21);
         g.closePath();
         g.fill();
 
-        // Hair sheen
-        g.strokeStyle = 'rgba(255, 255, 255, 0.15)';
-        g.lineWidth = 3;
-        g.lineCap = 'round';
+        // Full layered black hair (no grey cap-line)
+        const hairGrad = g.createLinearGradient(-40, -88, 35, -30);
+        hairGrad.addColorStop(0, '#1f222a');
+        hairGrad.addColorStop(0.5, '#13151b');
+        hairGrad.addColorStop(1, '#0d0e13');
+        g.fillStyle = hairGrad;
         g.beginPath();
-        g.moveTo(-24, -68);
-        g.quadraticCurveTo(4, -74, 26, -65);
-        g.stroke();
+        g.moveTo(-53, -18);
+        g.quadraticCurveTo(-57, -52, -46, -68);
+        g.quadraticCurveTo(-32, -88, -2, -88);
+        g.quadraticCurveTo(30, -89, 48, -68);
+        g.quadraticCurveTo(58, -50, 53, -18);
+        g.quadraticCurveTo(48, -42, 34, -50);
+        g.quadraticCurveTo(14, -56, -8, -55);
+        g.quadraticCurveTo(-32, -54, -44, -44);
+        g.quadraticCurveTo(-50, -34, -53, -18);
+        g.closePath();
+        g.fill();
+
+        // Soft top volume tuft
+        g.beginPath();
+        g.moveTo(-34, -74);
+        g.quadraticCurveTo(-14, -93, 16, -89);
+        g.quadraticCurveTo(36, -84, 44, -68);
+        g.quadraticCurveTo(16, -77, -34, -74);
+        g.closePath();
+        g.fill();
 
         // Expressive eyebrows
         g.strokeStyle = '#14151a';
         g.lineWidth = 4.4;
+        g.lineCap = 'round';
         g.beginPath();
         g.moveTo(-35, -27);
         g.quadraticCurveTo(-22, -32, -10, -27);
@@ -1373,23 +1659,26 @@
         // Nose
         g.strokeStyle = 'rgba(80, 42, 20, 0.55)';
         g.lineWidth = 2.4;
+        g.lineCap = 'round';
         g.beginPath();
         g.moveTo(0, -10);
         g.quadraticCurveTo(5, 2, -2, 6);
         g.stroke();
 
-        // Warm smile with teeth
+        // Warm smile with clipped teeth
+        g.save();
+        g.beginPath();
+        g.moveTo(-13, 22);
+        g.quadraticCurveTo(0, 23, 13, 22);
+        g.quadraticCurveTo(11, 34, 0, 34);
+        g.quadraticCurveTo(-11, 34, -13, 22);
+        g.closePath();
         g.fillStyle = '#4a1714';
-        g.beginPath();
-        g.arc(0, 21, 13, 0.08 * Math.PI, 0.92 * Math.PI, false);
-        g.closePath();
         g.fill();
+        g.clip();
         g.fillStyle = '#ffffff';
-        g.beginPath();
-        g.arc(0, 21, 11, 0.12 * Math.PI, 0.88 * Math.PI, false);
-        g.quadraticCurveTo(0, 26, -10.2, 25);
-        g.closePath();
-        g.fill();
+        g.fillRect(-13, 21.5, 26, 4.5);
+        g.restore();
 
         g.restore();
 
@@ -1417,7 +1706,7 @@
     generateAndInjectAppIcon();
 
     /* -------------------------------------------------------------------------
-       2. AUTO-UPDATE CHECKER (CACHE-BUSTING WITHOUT RE-BOOKMARKING)
+       2. AUTO-UPDATE CHECKER & CLIPBOARD HELPER
        ------------------------------------------------------------------------- */
     async function checkForAppUpdate(manual = false) {
       if (manual) showToast('Checking for updates...');
@@ -1445,7 +1734,6 @@
             }
           }, 800);
         } else {
-          // Clean up stale query params if we already reloaded to the latest version
           if (window.location.search.includes('v=') && window.history && window.history.replaceState) {
             window.history.replaceState({}, document.title, baseUrl);
           }
@@ -1453,6 +1741,25 @@
         }
       } catch (e) {
         if (manual) showToast(`Up to date (v${APP_VERSION})`);
+      }
+    }
+
+    function copyTextFallback(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(ok ? 'Copied Tajmul quote!' : 'Could not copy quote');
+      } catch (e) {
+        showToast('Could not copy quote');
       }
     }
 
@@ -1525,6 +1832,15 @@
       playCalmDefuse() {
         [440, 554, 659].forEach((n, i) => this.tone(n, 'sine', 0.18, 0.06, i * 0.07));
       },
+      playCarRev() {
+        this.tone(180, 'sawtooth', 0.12, 0.04, 0);
+        this.tone(290, 'triangle', 0.14, 0.05, 0.08);
+        this.tone(440, 'sine', 0.16, 0.05, 0.16);
+      },
+      playGymExcuse() {
+        this.tone(360, 'triangle', 0.09, 0.05, 0);
+        this.tone(280, 'sine', 0.12, 0.05, 0.08);
+      },
       playUnlock() {
         [523, 659, 784, 1046].forEach((n, i) => this.tone(n, 'triangle', 0.16, 0.06, i * 0.08));
         haptic(20);
@@ -1549,10 +1865,33 @@
       { id: 'free_money', icon: '🤑', title: 'It\'s Free Money', desc: 'Triggered Tajmul\'s iconic free money mindset.' },
       { id: 'she_wants', icon: '🤫', title: 'Because She Wants Me To', desc: 'Heard Tajmul\'s mysterious excuse.' },
       { id: 'full_paranoia', icon: '👀', title: 'Maximum Side-Eye', desc: 'Pushed Tajmul\'s paranoia to 80% or higher.' },
-      { id: 'big_fish', icon: '🐟', title: 'Lake Legend', desc: 'Talked to Tajmul about his legendary big fish.' },
+      { id: 'big_fish', icon: '🎣', title: 'Pike Magnet', desc: 'Talked about catching pike with Nazmul and Long.' },
+      { id: 'be_a_man', icon: '💪', title: '"Be a Man!"', desc: 'Heard Long\'s classic work advice for Tajmul.' },
+      { id: 'gym_excuse', icon: '🏋️', title: 'Solo Gym Excuses', desc: 'Caught Tajmul dodging the office gym with Long.' },
+      { id: 'tesla_driver', icon: '🚗', title: 'Test Drive Request', desc: 'Tajmul asked to test-drive a Tesla or your car.' },
+      { id: 'henrik_remote', icon: '💻', title: 'Remote Backup', desc: 'Mentioned Henrik helping Tajmul remotely.' },
+      { id: 'gigidi_moment', icon: '😏', title: 'Gigidi!', desc: 'Caught Tajmul dropping a cheeky "Gigidi!".' },
+      { id: 'nervous_hihihi', icon: '🤭', title: 'Nervous Hihihi', desc: 'Heard Tajmul\'s signature nervous "hihihi" giggle.' },
       { id: 'glasses_poke', icon: '👓', title: 'Don\'t Touch the Glasses', desc: 'Poked Tajmul\'s glasses and triggered instant suspicion.' },
       { id: 'crisis_averted', icon: '🛡️', title: 'Paranoia Defused', desc: 'Calmed Tajmul down from full paranoia mode.' }
     ];
+
+    const BOND_RANKS = [
+      { min: 0, title: 'New Acquaintance', icon: '👋' },
+      { min: 80, title: 'Coffee Break Pal', icon: '☕' },
+      { min: 200, title: 'Pike Fishing Buddy', icon: '🎣' },
+      { min: 380, title: 'Solo Gym Confidant', icon: '🏋️' },
+      { min: 600, title: 'Tesla Keyholder', icon: '🚗' },
+      { min: 900, title: 'Inner Circle Legend', icon: '👑' }
+    ];
+
+    function getBondRank(score) {
+      let current = BOND_RANKS[0];
+      for (const r of BOND_RANKS) {
+        if (score >= r.min) current = r;
+      }
+      return current;
+    }
 
     function createFreshSlot(id, name) {
       return {
@@ -1565,11 +1904,13 @@
         paranoia: 15,
         mood: 'happy',
         turnCount: 0,
+        turnsSinceMoney: 5,
+        carArc: 'none', // 'none' | 'asked_tesla' | 'asked_what_car' | 'asked_test_drive' | 'done'
         recentReplies: [],
         messages: [
           {
             sender: 'tajmul',
-            text: "Hehehe, hey! Welcome to Tajmul Sim! It is? You came just to talk to me? That's so nice..and so on.",
+            text: "Hihihi, hey! Welcome to Tajmul Sim! You came just to hang out and chat with me? That's so nice..and so on.",
             mood: 'happy',
             time: Date.now()
           }
@@ -1590,7 +1931,37 @@
       }
     };
 
+    // Private AI config stored strictly in local device storage (never exported or hardcoded)
+    let aiConfig = {
+      enabled: true,
+      apiKey: '',
+      proxyUrl: ''
+    };
+    let aiLastModeLive = false;
+    let aiKeyHintShown = false;
+    let lastAIError = '';
+
+    function loadAIConfig() {
+      try {
+        const raw = localStorage.getItem(AI_CONFIG_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          aiConfig.enabled = parsed.enabled !== false;
+          aiConfig.apiKey = typeof parsed.apiKey === 'string' ? parsed.apiKey.trim() : '';
+          aiConfig.proxyUrl = typeof parsed.proxyUrl === 'string' ? parsed.proxyUrl.trim() : '';
+        }
+      } catch (e) {}
+    }
+
+    function saveAIConfig() {
+      try {
+        localStorage.setItem(AI_CONFIG_KEY, JSON.stringify(aiConfig));
+      } catch (e) {}
+    }
+
     function loadStore() {
+      loadAIConfig();
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return;
@@ -1606,9 +1977,10 @@
           if (!appStore.slots[appStore.activeSlotId]) {
             appStore.activeSlotId = Object.keys(appStore.slots)[0];
           }
-          // Ensure every loaded slot has recentReplies array (migration safety)
           Object.values(appStore.slots).forEach((s) => {
             if (!Array.isArray(s.recentReplies)) s.recentReplies = [];
+            if (typeof s.turnsSinceMoney !== 'number') s.turnsSinceMoney = 5;
+            if (typeof s.carArc !== 'string') s.carArc = 'none';
           });
           if (typeof appStore.nextSessionNumber !== 'number') {
             appStore.nextSessionNumber = Object.keys(appStore.slots).length + 1;
@@ -1656,11 +2028,48 @@
     /* -------------------------------------------------------------------------
        5. TAJMUL PERSONALITY & ANTI-REPETITION DIALOGUE ENGINE
        ------------------------------------------------------------------------- */
-    function ensureAndSoOn(sentence) {
-      let s = sentence.trim();
-      if (/\.\.and so on\.?$/i.test(s)) return s;
-      s = s.replace(/[.!]+$/, '');
-      return `${s}..and so on.`;
+    function formatTajmulReply(sentence) {
+      let s = (sentence || '').trim();
+      if (!s) return 'Hihihi..and so on.';
+
+      // Draw out plain "It is?" / "Is it?" into "It iiiis?" / "Is iiiit?"
+      s = s.replace(/\bIt is\?/g, 'It iiiis?').replace(/\bit is\?/g, 'it iiiis?');
+      s = s.replace(/\bIs it\?/g, 'Is iiiit?').replace(/\bis it\?/g, 'is iiiit?');
+
+      // Enforce ~80% rate of "..and so on." (instead of 100%)
+      const hasAndSoOn = /\.\.and so on\.?$/i.test(s);
+      if (hasAndSoOn) {
+        if (Math.random() < 0.20) {
+          s = s.replace(/\s*[.!?]?\s*\.\.and so on\.?$/i, '').trim();
+          if (!/[.!?]$/.test(s)) s += '.';
+        } else {
+          s = s.replace(/\s*\.\.and so on\.?$/i, '');
+          if (/\?$/.test(s)) {
+            s = `${s} ..and so on.`;
+          } else {
+            s = `${s.replace(/[.!\s]+$/, '')}..and so on.`;
+          }
+        }
+      } else if (Math.random() < 0.80) {
+        if (/\?$/.test(s)) {
+          s = `${s} ..and so on.`;
+        } else {
+          s = `${s.replace(/[.!\s]+$/, '')}..and so on.`;
+        }
+      }
+      return s;
+    }
+
+    function updateCarArcFromReply(slot, replyText) {
+      const low = (replyText || '').toLowerCase();
+      if (/test[\s-]?drive/.test(low)) {
+        slot.carArc = 'asked_test_drive';
+        unlockAchievement('tesla_driver');
+      } else if (/what (kind of )?car|which car/.test(low)) {
+        slot.carArc = 'asked_what_car';
+      } else if (/(do you|got a|own a|have a).{0,18}tesla/.test(low)) {
+        slot.carArc = 'asked_tesla';
+      }
     }
 
     function pickFresh(arr, slot) {
@@ -1680,6 +2089,7 @@
       const prevParanoia = slot.paranoia;
       const lower = (userText || '').toLowerCase();
       slot.turnCount += 1;
+      slot.turnsSinceMoney = (slot.turnsSinceMoney || 0) + 1;
 
       let reply = '';
       let mood = 'happy';
@@ -1688,38 +2098,47 @@
       let points = 15;
       let particle = '✨';
 
-      if (forcedAction === 'money') {
-        mood = 'scheming';
-        dTrust = 7;
-        dParanoia = -5;
-        points = 25;
-        particle = '💸';
-        SoundFX.playMoney();
-        unlockAchievement('free_money');
-        if (Math.random() < 0.5) {
-          unlockAchievement('fifty_percent');
-          reply = pickFresh([
-            "Hehehe! It's free money! Wait—Is it? Seriously though, can I have 50% of your money when you die? I will invest it very safely..and so on.",
-            "Oooooh! Free money?! It is? Just to be sure, can I also have 50% of your money when you die? Purely for financial planning..and so on."
-          ], slot);
-        } else {
-          reply = pickFresh([
-            "Oooooh! It's free money! Hehe, I never say no to free money, we can buy snacks and fishing gear..and so on.",
-            "Hehehe, It's free money! Wait—nobody is going to ask for it back later, right? Is it really free..and so on."
-          ], slot);
-        }
-      } else if (forcedAction === 'fish') {
+      const isYes = /\b(yes|yeah|yep|yup|sure|of course|i do|i have|ok|okay|definitely)\b/.test(lower);
+      const isNo = /\b(no|nope|nah|don't|dont|not really|never)\b/.test(lower);
+
+      if (forcedAction === 'fish') {
         mood = 'laughing';
         dTrust = 9;
         dParanoia = -14;
         points = 25;
-        particle = '🐟';
+        particle = '🎣';
         SoundFX.playSplash();
         unlockAchievement('big_fish');
         reply = pickFresh([
-          "Hahahaha! You saw my big fish photo?! It is? That tench was SO heavy, my arm was shaking..and so on.",
-          "Hehehe, fishing by the lake is the best! No weird people watching me, just me, my navy jacket, and a giant fish..and so on.",
-          "Hahaha, yes! Best catch of the summer! Is it true people still talk about that fish? Because it was massive..and so on."
+          "Hahahaha! You know how it goes—every time I go fishing with Nazmul and Long, I ALWAYS hook a pike! They can't believe my luck..and so on.",
+          "Hihihi, fishing with Nazmul and Long by the lake is the best! I cast once and boom, another pike on the hook! Wait—is Long secretly jealous?",
+          "Hahaha, yes! Pike magnet right here! Even in my navy jacket, the pikes just jump onto my hook when Nazmul and Long are watching..and so on."
+        ], slot);
+      } else if (forcedAction === 'gym') {
+        mood = 'curious';
+        dTrust = 6;
+        dParanoia = 4;
+        points = 25;
+        particle = '🏋️';
+        SoundFX.playGymExcuse();
+        unlockAchievement('gym_excuse');
+        reply = pickFresh([
+          "Hihihi, wait—work out at the office gym with Long?! Nooo, I already trained solo! Plus my left shoelace feels slightly weird today..and so on.",
+          "Gym time already? I love training alone, you know! If I go to the work gym with Long he'll just yell 'Be a man!' while I'm warming up..and so on.",
+          "Hehehe, I would totally join Long at the work gym, except I forgot my special water bottle... and my biceps are still recovering from last Tuesday."
+        ], slot);
+        if (reply.includes('Be a man')) unlockAchievement('be_a_man');
+      } else if (forcedAction === 'tesla') {
+        mood = 'scheming';
+        dTrust = 7;
+        dParanoia = -4;
+        points = 25;
+        particle = '🚗';
+        SoundFX.playCarRev();
+        slot.carArc = 'asked_tesla';
+        reply = pickFresh([
+          "Oooooh! Speaking of cars, I keep asking Long to let me test-drive his Tesla! Wait—do YOU have a Tesla? Gigidi!",
+          "Hehehe, Long's Tesla looks so fast! Say, do you happen to have a Tesla? Just asking for a friend..and so on."
         ], slot);
       } else if (forcedAction === 'calm') {
         mood = 'happy';
@@ -1735,31 +2154,139 @@
           SoundFX.playClick();
         }
         reply = pickFresh([
-          "Hehe, okay, okay... deep breath. It is? Nobody is looking over my shoulder right now? Good, I feel much better..and so on.",
-          "Thanks for the coffee! Hehe, sometimes I overthink tiny noises, you know how it is..and so on.",
-          "Phew! Is it really all clear? Haha, my heart rate just went back to normal..and so on."
+          "Hihihi, okay, okay... deep breath. It iiiis? Nobody is looking over my shoulder right now? Good, I feel much better..and so on.",
+          "Thanks for the coffee! Hehe, if I asked Long how to relax he'd just say 'Be a man!', so I appreciate you..and so on.",
+          "Phew! Really all clear? Haha, my heart rate just went back to normal."
         ], slot);
+        if (reply.includes('Be a man')) unlockAchievement('be_a_man');
+      } else if (slot.carArc === 'asked_tesla' && (isYes || isNo)) {
+        SoundFX.playCarRev();
+        particle = '🚗';
+        points = 25;
+        dTrust = 6;
+        if (isYes) {
+          mood = 'scheming';
+          slot.carArc = 'asked_test_drive';
+          unlockAchievement('tesla_driver');
+          reply = "Oooooh! It iiiis?! You actually have a Tesla?! Gigidi! Pleeease can I test-drive it?! Just one quick lap around the block, I'll be super careful..and so on.";
+        } else {
+          mood = 'curious';
+          slot.carArc = 'asked_what_car';
+          reply = "Oh, no Tesla? That's totally fine! Hehe, then what car do you drive?";
+        }
+      } else if (slot.carArc === 'asked_what_car' && lower.length > 1) {
+        SoundFX.playCarRev();
+        mood = 'scheming';
+        particle = '🚗';
+        points = 25;
+        dTrust = 7;
+        slot.carArc = 'asked_test_drive';
+        unlockAchievement('tesla_driver');
+        reply = "Oooooh, nice choice! It iiiis? Sounds super smooth! Hehehe... so, can I test-drive your car? Just for five minutes, I promise..and so on.";
+      } else if (slot.carArc === 'asked_test_drive' && (isYes || isNo)) {
+        slot.carArc = 'done';
+        points = 25;
+        if (isYes) {
+          mood = 'laughing';
+          dTrust = 10;
+          dParanoia = -10;
+          particle = '🔑';
+          SoundFX.playLaugh();
+          reply = "Hahahaha YES!! Gigidi! You're way nicer than Long! Grab the keys, I won't scratch a single thing..and so on.";
+        } else {
+          mood = 'curious';
+          dTrust = 2;
+          dParanoia = 6;
+          particle = '😅';
+          SoundFX.playGymExcuse();
+          reply = "Aww, no test drive? You sound just like Long with his Tesla! Hihihi, fair enough, maybe next time..and so on.";
+        }
       } else {
+        const isLong = /\b(long|colleague|best friend|advice|be a man)\b/.test(lower);
+        const isHenrik = /\b(henrik|remote|distance|help|teams|slack|call)\b/.test(lower);
+        const isNazmul = /\b(nazmul)\b/.test(lower);
+        const isGym = /\b(gym|workout|work out|train|training|lift|muscle|exercise|bench|weights|excuse)\b/.test(lower);
+        const isCar = /\b(tesla|car|drive|test drive|volvo|bmw|audi|electric|vehicle)\b/.test(lower);
+        const isFish = /\b(fish|fishing|pike|gädda|lake|catch|pond|rod|hook)\b/.test(lower);
         const isMoney = /\b(money|rich|cash|dollar|euro|sek|die|death|will|crypto|free|invest|salary|pay|bank)\b/.test(lower);
         const isPrompt = /\b(prompt|app|webapp|web app|game|website|build|built|create|ai|gpt|gemini|code|coding|chatgpt|bot|llm|html|script)\b/.test(lower);
         const isWhy = /\b(why|who|she|her|wife|girlfriend|boss|doing|reason|make you)\b/.test(lower);
         const isParanoidTrigger = /\b(behind you|watching|camera|spy|police|tax|government|hack|track|suspicious|secret|whisper|someone|look)\b/.test(lower);
-        const isFish = /\b(fish|fishing|lake|catch|pond|tench|rod|boat)\b/.test(lower);
         const isNice = /\b(cute|nice|funny|cool|friend|love|chill|relax|safe|awesome|good|haha|hehe|lol)\b/.test(lower);
         const isHello = /^(hi|hey|hello|yo|sup|tjena|hej)\b/.test(lower);
-        const isQuestion = lower.includes('?');
 
         if (isParanoidTrigger) {
           mood = slot.paranoia >= 50 ? 'extreme_paranoid' : 'paranoid';
-          dParanoia = 26;
+          dParanoia = 24;
           dTrust = -4;
           points = 20;
           particle = '👀';
           SoundFX.playParanoid();
           reply = pickFresh([
-            "WAIT A SECOND! Is it?! Why did you say that?! Let me check behind my chair right now, I swear someone walked past..and so on.",
-            "Hold on, hold on... It is? Are they listening through the microphone? Because I didn't do anything suspicious..and so on.",
-            "Shhh! Lower your voice! Is it really safe to talk about this here? My glasses are fogging up from stress..and so on."
+            "WAIT A SECOND! Is iiiit?! Why did you say that?! Hihihi... let me check behind my chair right now, I swear someone walked past..and so on.",
+            "Hold on, hold on... are they listening through the microphone? Hihihi, I didn't do anything suspicious..and so on.",
+            "Shhh! Lower your voice! Is it really safe to talk about this here? My glasses are fogging up from stress."
+          ], slot);
+        } else if (isHenrik) {
+          mood = 'happy';
+          dTrust = 7;
+          dParanoia = -6;
+          points = 25;
+          particle = '💻';
+          SoundFX.playVoiceBlip('happy');
+          unlockAchievement('henrik_remote');
+          reply = pickFresh([
+            "Hehehe, Henrik! He's my colleague who always helps me out remotely! Whenever I'm stuck, Henrik jumps on a call and saves the day..and so on.",
+            "Oh, Henrik is awesome! Even from a distance he fixes things so fast! Wait—is Henrik watching my screen right now? Hihihi, just joking."
+          ], slot);
+        } else if (isLong) {
+          mood = 'laughing';
+          dTrust = 8;
+          dParanoia = -6;
+          points = 25;
+          particle = '💪';
+          SoundFX.playLaugh();
+          unlockAchievement('be_a_man');
+          reply = pickFresh([
+            "Hahahaha, Long is my best colleague at work! Every single time I ask Long for advice he just looks at me and says: 'Be a man!'..and so on.",
+            "Hehehe, Long! Great guy, great fishing partner with Nazmul, terrible for my feelings when he yells 'Be a man!' And he STILL won't let me test-drive his Tesla."
+          ], slot);
+        } else if (isGym) {
+          mood = 'curious';
+          dTrust = 6;
+          dParanoia = 4;
+          points = 25;
+          particle = '🏋️';
+          SoundFX.playGymExcuse();
+          unlockAchievement('gym_excuse');
+          reply = pickFresh([
+            "Hihihi, I actually gym a LOT on my own! I just never go to the office gym with Long—today my shoes are at home, tomorrow it's leg day, Friday it might rain..and so on.",
+            "Oh, I'm super dedicated to solo gym sessions! Going to the work gym with Long? Nooo, I have a very strict mysterious schedule... plus he'll tell me 'Be a man!'."
+          ], slot);
+          if (reply.includes('Be a man')) unlockAchievement('be_a_man');
+        } else if (isCar) {
+          mood = 'scheming';
+          dTrust = 7;
+          dParanoia = -4;
+          points = 25;
+          particle = '🚗';
+          SoundFX.playCarRev();
+          slot.carArc = 'asked_tesla';
+          reply = pickFresh([
+            "Oooooh, cars! I ask Long all the time if I can test-drive his Tesla! Wait—do you have a Tesla? Gigidi!",
+            "Hehehe, I've been dreaming about test-driving Long's Tesla! By the way, do YOU own a Tesla?"
+          ], slot);
+        } else if (isFish || isNazmul) {
+          mood = 'laughing';
+          dTrust = 10;
+          dParanoia = -12;
+          points = 28;
+          particle = '🎣';
+          SoundFX.playSplash();
+          unlockAchievement('big_fish');
+          reply = pickFresh([
+            "Hahahaha! Yes! Fishing with Nazmul and Long is my favorite thing! And somehow I ALWAYS get a pike on the hook..and so on.",
+            "Hihihi, Nazmul and Long couldn't believe it—another huge pike right on my line! Wait... is that pike following me home?"
           ], slot);
         } else if (isMoney) {
           mood = 'scheming';
@@ -1768,17 +2295,15 @@
           points = 25;
           particle = '💸';
           SoundFX.playMoney();
-          if (Math.random() < 0.65) {
+          if (slot.turnsSinceMoney >= 5 && Math.random() < 0.55) {
+            slot.turnsSinceMoney = 0;
             unlockAchievement('fifty_percent');
-            reply = pickFresh([
-              "Hehehe! Speaking of money... Can I have 50% of your money when you die? It's free money, right..and so on.",
-              "Is it?! You have money?! Hehe, just hypothetically... Can I have 50% of your money when you die? I promise to be a very good friend..and so on."
-            ], slot);
+            reply = "Hehehe! Speaking of money... Can I have 50% of your money when you die? Gigidi! Just hypothetically, for safe keeping..and so on.";
           } else {
             unlockAchievement('free_money');
             reply = pickFresh([
-              "Hehehe, It's free money! Wait—It is? No catch? No hidden fees? Because I always read the fine print..and so on.",
-              "It's free money! Hahaha, you can't beat that deal! Wait... is it taxable..and so on."
+              "Hehehe, It's free money! Wait—It iiiis? No catch? No hidden fees? Because I always read the fine print..and so on.",
+              "It's free money! Hahaha, gigidi! You can't beat that deal! Wait... is it taxable?"
             ], slot);
           }
         } else if (isPrompt) {
@@ -1790,9 +2315,8 @@
           SoundFX.playVoiceBlip('curious');
           unlockAchievement('prompt_thief');
           reply = pickFresh([
-            "Oooooh! You made a web app or game?! It is? Wait—can you share to me your prompt? I promise I won't copy everything, I just want to try building one too..and so on.",
-            "Hehehe, that sounds super cool! Can you share to me your prompt? Wait... why did you hesitate? Is it a top-secret web app prompt..and so on.",
-            "Is it really that easy to build a game with AI?! Can you share to me your prompt? Just send it over quietly..and so on."
+            "Oooooh! You made a web app or game?! It iiiis? Wait—can you share to me your prompt? I promise I won't copy everything, I just want to try building one too..and so on.",
+            "Hihihi, that sounds super cool! Can you share to me your prompt? Wait... why did you hesitate? Is it a top-secret web app prompt?"
           ], slot);
         } else if (isWhy) {
           mood = 'laughing';
@@ -1803,21 +2327,10 @@
           SoundFX.playLaugh();
           unlockAchievement('she_wants');
           reply = pickFresh([
-            "Hehehe, why am I doing it? Because she wants me to do it! It is? You don't argue with that..and so on.",
-            "Haha, honestly? Because she wants me to do it. And if I don't, I'm in trouble, you know..and so on."
+            "Hihihi, why am I doing it? Because she wants me to do it! You don't argue with that..and so on.",
+            "Haha, honestly? Because she wants me to do it. And if I ask Long about it, he just says 'Be a man!'."
           ], slot);
-        } else if (isFish) {
-          mood = 'laughing';
-          dTrust = 10;
-          dParanoia = -12;
-          points = 30;
-          particle = '🐟';
-          SoundFX.playSplash();
-          unlockAchievement('big_fish');
-          reply = pickFresh([
-            "Hahahaha! Yes! I caught a HUGE fish at the lake! It is? Everyone was amazed when I held it up on the scale..and so on.",
-            "Hehehe, you want fishing tips? Patience, a good jacket, and checking that nobody steals your spot..and so on."
-          ], slot);
+          if (reply.includes('Be a man')) unlockAchievement('be_a_man');
         } else if (isNice) {
           mood = 'laughing';
           dTrust = 9;
@@ -1826,8 +2339,8 @@
           particle = '💚';
           SoundFX.playLaugh();
           reply = pickFresh([
-            "Hahahaha, aww stop it! It is? You're making me smile so much! Wait... you're not flattering me to take my fish, right? Hehe..and so on.",
-            "Hehehe, that's really sweet! Is it? I'm glad we're hanging out, just vibing..and so on."
+            "Hahahaha, aww stop it! It iiiis? You're making me smile so much! Wait... you're not flattering me to steal my pike spot, right? Hihihi..and so on.",
+            "Hehehe, gigidi! That's really sweet! I'm glad we're hanging out, just vibing..and so on."
           ], slot);
         } else if (isHello) {
           mood = 'happy';
@@ -1837,53 +2350,71 @@
           particle = '👋';
           SoundFX.playVoiceBlip('happy');
           reply = pickFresh([
-            "Hehe, hey hey! It is? Good to see you! Everything is totally normal today, nobody is acting weird..and so on.",
-            "Hello! Hehehe, nice to see you again! Did you build any new apps or find any free money today..and so on."
+            "Hihihi, hey hey! Good to see you! Just finished a solo gym session—don't tell Long..and so on.",
+            "Hello! Hehehe, nice to see you again! Henrik just helped me remotely so I'm in a great mood."
           ], slot);
         } else {
           const roll = Math.random();
-          if (roll < 0.22) {
+          if (roll < 0.22 && slot.carArc === 'none') {
             mood = 'scheming';
-            particle = '💸';
-            SoundFX.playMoney();
-            unlockAchievement('fifty_percent');
-            reply = "Is it? Interesting, very interesting... Hehe, totally unrelated question: Can I have 50% of your money when you die? Just asking..and so on.";
+            particle = '🚗';
+            SoundFX.playCarRev();
+            slot.carArc = 'asked_tesla';
+            reply = "By the way, totally random question... do you have a Tesla? Because Long still won't let me test-drive his..and so on.";
           } else if (roll < 0.42) {
+            mood = 'laughing';
+            particle = '💪';
+            SoundFX.playLaugh();
+            unlockAchievement('be_a_man');
+            reply = "Hehehe! It iiiis? Whenever I tell Long about stuff like that, he just looks at me and says: 'Be a man!' Haha..and so on.";
+          } else if (roll < 0.60) {
             mood = 'curious';
             particle = '📋';
             SoundFX.playVoiceBlip('curious');
             unlockAchievement('prompt_thief');
-            reply = "It is? Wow, that sounds clever! By the way, if you build a web app or game, can you share to me your prompt? I'm just curious..and so on.";
-          } else if (roll < 0.60) {
-            mood = 'laughing';
-            particle = '😆';
-            SoundFX.playLaugh();
-            unlockAchievement('she_wants');
-            reply = "Hehehe! Is it? You know why I'm even thinking about that? Because she wants me to do it..and so on.";
+            reply = "Wow, that sounds clever! By the way, if you build a web app or game, can you share to me your prompt? I'm just curious..and so on.";
           } else if (roll < 0.78) {
             mood = 'paranoid';
-            dParanoia = 16;
+            dParanoia = 14;
             particle = '👀';
             SoundFX.playParanoid();
-            reply = isQuestion
-              ? "It is? Wait... why are you asking me that specifically? Did someone tell you to test me? Hehe, just checking..and so on."
-              : "Is it?! Wait a second, that sounded a tiny bit suspicious... let me glance to the left real quick..and so on.";
-          } else {
+            reply = "Is iiiit?! Wait a second, that sounded a tiny bit suspicious... hihihi, let me glance to the left real quick..and so on.";
+          } else if (slot.turnsSinceMoney >= 6) {
             mood = 'scheming';
-            particle = '🤑';
+            particle = '💸';
             SoundFX.playMoney();
-            unlockAchievement('free_money');
-            reply = "Hehehe, I like how you think! It's free money, basically! Wait—It is? Let's double check..and so on.";
+            slot.turnsSinceMoney = 0;
+            unlockAchievement('fifty_percent');
+            reply = "Interesting, very interesting... Gigidi! Totally unrelated question: Can I have 50% of your money when you die? Just asking..and so on.";
+          } else {
+            mood = 'laughing';
+            particle = '🎣';
+            SoundFX.playSplash();
+            unlockAchievement('big_fish');
+            reply = "Hihihi, I like how you think! Reminds me of fishing for pike with Nazmul and Long by the lake.";
           }
         }
       }
+
+      const finalReply = formatTajmulReply(reply);
+      const lowFinal = finalReply.toLowerCase();
+      if (lowFinal.includes('gigidi')) unlockAchievement('gigidi_moment');
+      if (lowFinal.includes('hihihi')) unlockAchievement('nervous_hihihi');
+
+      const prevRank = getBondRank(slot.score).title;
 
       // Clamp meters
       slot.trust = Math.max(0, Math.min(100, slot.trust + dTrust));
       slot.paranoia = Math.max(0, Math.min(100, slot.paranoia + dParanoia));
       slot.score += points;
 
-      // Sync mood with paranoia thresholds so HUD & face ALWAYS match!
+      const newRank = getBondRank(slot.score);
+      if (newRank.title !== prevRank) {
+        SoundFX.playUnlock();
+        showToast(`Rank Up! ${newRank.icon} ${newRank.title}`);
+      }
+
+      // Sync mood with paranoia thresholds so HUD & face ALWAYS match
       if (slot.paranoia >= 80) {
         mood = 'extreme_paranoid';
         unlockAchievement('full_paranoia');
@@ -1895,10 +2426,235 @@
       saveStore();
 
       return {
-        text: ensureAndSoOn(reply),
+        text: finalReply,
         mood,
-        particle
+        particle,
+        deltas: { score: points, trust: dTrust, paranoia: dParanoia }
       };
+    }
+
+    /* -------------------------------------------------------------------------
+       5B. REAL GEMINI AI BRAIN (FREE, PRIVATE, STRUCTURED JSON + SAFE FALLBACK)
+       ------------------------------------------------------------------------- */
+    const TAJMUL_SYSTEM_PROMPT = `You are Tajmul in an interactive web game called "Tajmul Sim".
+Personality & Lore:
+- Cute, warm, friendly, wears glasses and a navy zip jacket.
+- Sometimes laughs nervously with "hihihi" (especially when slightly awkward, shy, or paranoid) and occasionally drops a cheeky "Gigidi!" (like Family Guy) when something funny, flirty, or opportunistic comes up!
+- Easily gets hilariously paranoid over tiny things (thinks someone is behind him, watching, or plotting), though still sweet and funny.
+- Best work colleague: **Long**. Whenever Tajmul asks Long for advice, Long ALWAYS replies: "Be a man!"
+- Remote colleague: **Henrik**, who helps Tajmul remotely from a distance.
+- Fishing: Tajmul LOVES fishing with **Nazmul** and **Long**, and Tajmul ALWAYS hooks a **pike**!
+- Gym: Tajmul works out at the gym a LOT on his own, but NEVER wants to work out with Long at the office/work gym. He always invents hilarious excuses to avoid gymming with Long (e.g., forgot his special water bottle, sore pinky, mysterious solo schedule, afraid Long will yell "Be a man!").
+- Cars / Tesla: Tajmul constantly asks Long if he can test-drive Long's Tesla. Occasionally (when natural), ask the user if they have a **Tesla**.
+  * If they say YES -> enthusiastically ask if you can **test-drive it**!
+  * If they say NO -> ask **what car they drive**.
+  * Once they tell you what car they drive -> enthusiastically ask if you can **test-drive their car**!
+
+STRICT SPEECH & ANTI-SPAM RULES:
+1. Keep replies short, witty, and natural (1 to 3 sentences max). Always reply in English.
+2. When reacting with disbelief, surprise, or curiosity to something the user says (ONLY when it fits naturally—NOT in every sentence!), draw it out as "It iiiis?" or "Is iiiit?".
+3. End roughly 80% of your replies with "..and so on." (NOT every single message—leave it off ~20% of the time so it feels natural).
+4. Occasionally mix in a nervous "hihihi" giggle or a cheeky "Gigidi!" when it fits the vibe (don't overuse them).
+5. CRITICAL ANTI-REPETITION RULE: NEVER spam catchphrases! Specifically, DO NOT ask "Can I have 50% of your money when you die?" unless the [State] note says MoneyCooldown=READY AND it fits naturally (at most once every 6-8 turns!). Vary your topics across Long, Henrik, Nazmul, pike fishing, solo gym excuses, Tesla test-drives, web app prompts ("Can you share to me your prompt?"), "It's free money.", and "Because she wants me to do it."
+6. Return valid JSON matching the exact schema with mood, trustDelta (-10 to 12), paranoiaDelta (-25 to 25), and a single fitting emoji for particle.`;
+
+    async function fetchWithBackoff(url, options, maxRetries = 3) {
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const res = await fetch(url, options);
+          if (res.ok) return res;
+          if ((res.status === 429 || res.status >= 500) && attempt < maxRetries) {
+            await new Promise((r) => setTimeout(r, delay));
+            delay *= 2;
+            continue;
+          }
+          throw new Error(`HTTP_${res.status}`);
+        } catch (err) {
+          if (attempt < maxRetries && !String(err.message || '').startsWith('HTTP_4')) {
+            await new Promise((r) => setTimeout(r, delay));
+            delay *= 2;
+            continue;
+          }
+          throw err;
+        }
+      }
+      throw new Error('MAX_RETRIES');
+    }
+
+    async function generateTajmulReplyAI(userText, forcedAction = null) {
+      if (!aiConfig.enabled) return null;
+
+      const slot = getActiveSlot();
+      const prevParanoia = slot.paranoia;
+      const apiKey = aiConfig.apiKey || '';
+      const hasCustomProxy = aiConfig.proxyUrl && /^https?:\/\//i.test(aiConfig.proxyUrl);
+      const apiUrl = hasCustomProxy
+        ? aiConfig.proxyUrl
+        : `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      // Build clean alternating user/model history starting with 'user'
+      const recentMsgs = slot.messages.slice(-10);
+      const history = [];
+      for (const m of recentMsgs) {
+        const role = m.sender === 'user' ? 'user' : 'model';
+        if (history.length === 0 && role === 'model') continue;
+        if (history.length > 0 && history[history.length - 1].role === role) {
+          history[history.length - 1].parts[0].text += `\n${m.text}`;
+        } else {
+          history.push({ role, parts: [{ text: m.text }] });
+        }
+      }
+
+      let actionContext = '';
+      if (forcedAction === 'fish') actionContext = ' [Player tapped the Pike Fishing button! Talk about always catching pike with Nazmul and Long.]';
+      else if (forcedAction === 'gym') actionContext = ' [Player tapped the Gym button! Make up a funny excuse not to work out with Long at the work gym while mentioning you train solo.]';
+      else if (forcedAction === 'tesla') actionContext = ' [Player tapped the Tesla button! Mention wanting to test-drive Long\'s Tesla and ask if the player owns a Tesla.]';
+      else if (forcedAction === 'calm') actionContext = ' [Player tapped the Calm Down coffee button!]';
+
+      const moneyGate = (slot.turnsSinceMoney || 0) >= 6
+        ? 'MoneyCooldown=READY (optional, only if natural)'
+        : 'MoneyCooldown=LOCKED (DO NOT mention 50% of money when you die this turn!)';
+
+      let carNote = `CarArc=${slot.carArc}`;
+      if (slot.carArc === 'asked_tesla') {
+        carNote += ' (You just asked if they have a Tesla. If they said yes, ask to test-drive it! If no, ask what car they drive!)';
+      } else if (slot.carArc === 'asked_what_car') {
+        carNote += ' (They just told you what car they drive. Now ask if you can test-drive their car!)';
+      }
+
+      const stateNote = `[State: Trust=${slot.trust}%, Paranoia=${slot.paranoia}%, ${moneyGate}, ${carNote}]${actionContext}`;
+      if (history.length > 0 && history[history.length - 1].role === 'user') {
+        history[history.length - 1].parts[0].text += `\n${stateNote}`;
+      } else {
+        history.push({ role: 'user', parts: [{ text: `${userText || 'Hey Tajmul!'}\n${stateNote}` }] });
+      }
+
+      const payload = {
+        systemInstruction: { parts: [{ text: TAJMUL_SYSTEM_PROMPT }] },
+        contents: history,
+        generationConfig: {
+          temperature: 0.9,
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              reply: { type: 'STRING' },
+              mood: {
+                type: 'STRING',
+                enum: ['happy', 'laughing', 'curious', 'scheming', 'paranoid', 'extreme_paranoid']
+              },
+              trustDelta: { type: 'INTEGER' },
+              paranoiaDelta: { type: 'INTEGER' },
+              particle: { type: 'STRING' }
+            },
+            required: ['reply', 'mood', 'trustDelta', 'paranoiaDelta', 'particle']
+          }
+        }
+      };
+
+      try {
+        const res = await fetchWithBackoff(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawJson) throw new Error('EMPTY_AI_RESPONSE');
+
+        const parsed = JSON.parse(rawJson);
+        if (!parsed || typeof parsed.reply !== 'string') throw new Error('INVALID_AI_JSON');
+
+        aiLastModeLive = true;
+        lastAIError = '';
+        slot.turnCount += 1;
+        slot.turnsSinceMoney = (slot.turnsSinceMoney || 0) + 1;
+
+        const replyText = formatTajmulReply(parsed.reply);
+        const lowerReply = replyText.toLowerCase();
+        const dTrust = Math.max(-10, Math.min(12, Number(parsed.trustDelta) || 4));
+        const dParanoia = Math.max(-28, Math.min(28, Number(parsed.paranoiaDelta) || 0));
+
+        const prevRank = getBondRank(slot.score).title;
+        slot.trust = Math.max(0, Math.min(100, slot.trust + dTrust));
+        slot.paranoia = Math.max(0, Math.min(100, slot.paranoia + dParanoia));
+
+        let mood = parsed.mood || 'happy';
+        if (slot.paranoia >= 80) {
+          mood = 'extreme_paranoid';
+          unlockAchievement('full_paranoia');
+        } else if (slot.paranoia >= 65 && mood !== 'happy' && mood !== 'laughing') {
+          mood = 'paranoid';
+        }
+
+        if (slot.carArc === 'asked_test_drive') {
+          slot.carArc = 'done';
+        }
+        updateCarArcFromReply(slot, replyText);
+
+        let points = 20;
+        if (prevParanoia >= 80 && slot.paranoia < 80) {
+          points = 45;
+          SoundFX.playCalmDefuse();
+          unlockAchievement('crisis_averted');
+          showToast('Paranoia Defused! +45 Bonus');
+        } else if (mood === 'paranoid' || mood === 'extreme_paranoid') {
+          SoundFX.playParanoid();
+        } else if (forcedAction === 'tesla' || lowerReply.includes('tesla') || lowerReply.includes('test-drive') || lowerReply.includes('test drive')) {
+          SoundFX.playCarRev();
+        } else if (forcedAction === 'gym' || lowerReply.includes('gym')) {
+          SoundFX.playGymExcuse();
+        } else if (mood === 'scheming') {
+          SoundFX.playMoney();
+        } else if (mood === 'laughing') {
+          SoundFX.playLaugh();
+        } else if (forcedAction === 'fish' || lowerReply.includes('pike') || lowerReply.includes('fish')) {
+          SoundFX.playSplash();
+        } else {
+          SoundFX.playVoiceBlip(mood);
+        }
+
+        if (lowerReply.includes('50%') || lowerReply.includes('when you die')) {
+          slot.turnsSinceMoney = 0;
+          unlockAchievement('fifty_percent');
+        }
+        if (lowerReply.includes('prompt')) unlockAchievement('prompt_thief');
+        if (lowerReply.includes('free money')) unlockAchievement('free_money');
+        if (lowerReply.includes('she wants me')) unlockAchievement('she_wants');
+        if (lowerReply.includes('pike') || lowerReply.includes('nazmul') || forcedAction === 'fish') unlockAchievement('big_fish');
+        if (lowerReply.includes('be a man')) unlockAchievement('be_a_man');
+        if (lowerReply.includes('gym') || forcedAction === 'gym') unlockAchievement('gym_excuse');
+        if (lowerReply.includes('test-drive') || lowerReply.includes('test drive')) unlockAchievement('tesla_driver');
+        if (lowerReply.includes('henrik')) unlockAchievement('henrik_remote');
+        if (lowerReply.includes('gigidi')) unlockAchievement('gigidi_moment');
+        if (lowerReply.includes('hihihi')) unlockAchievement('nervous_hihihi');
+
+        slot.score += points;
+        const newRank = getBondRank(slot.score);
+        if (newRank.title !== prevRank) {
+          SoundFX.playUnlock();
+          showToast(`Rank Up! ${newRank.icon} ${newRank.title}`);
+        }
+        slot.mood = mood;
+        saveStore();
+
+        return {
+          text: replyText,
+          mood,
+          particle: (typeof parsed.particle === 'string' && parsed.particle.trim()) ? parsed.particle.trim().slice(0, 4) : '✨',
+          isAI: true,
+          deltas: { score: points, trust: dTrust, paranoia: dParanoia }
+        };
+      } catch (err) {
+        aiLastModeLive = false;
+        lastAIError = err && err.message ? err.message : 'CONNECTION_FAILED';
+        if (!apiKey && !hasCustomProxy && !aiKeyHintShown && window.location.hostname.includes('github.io')) {
+          aiKeyHintShown = true;
+          showToast('Using Classic Mode. Tap ✨ to add a free AI key!');
+        }
+        return null;
+      }
     }
 
     /* -------------------------------------------------------------------------
@@ -1966,12 +2722,13 @@
       const isExtreme = mood === 'extreme_paranoid' || slot.paranoia >= 80;
       const isLaughing = mood === 'laughing' || anim.laughTimer > 0;
       const isScheming = mood === 'scheming';
+      const isSpeaking = anim.speakingTimer > 0;
 
       ctx.clearRect(0, 0, w, h);
 
       const cx = w * 0.5;
-      const cy = h * 0.52;
-      const scale = Math.min(w / 320, h / 250) * 1.05;
+      const cy = h * 0.54;
+      const scale = Math.min(w / 320, h / 250) * 1.04;
 
       // Dynamic ambient spotlight
       const glow = ctx.createRadialGradient(cx, cy - 10 * scale, 10, cx, cy, 170 * scale);
@@ -1988,38 +2745,60 @@
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, w, h);
 
-      // Decorative radar ring behind Tajmul (pulses when speaking or extreme paranoia)
+      // Subtle animated ambient mood motes behind Tajmul
       ctx.save();
-      const ringPulse = anim.speakingTimer > 0 ? Math.sin(anim.time * 14) * 3 : 0;
-      ctx.strokeStyle = isParanoid ? 'rgba(239, 68, 68, 0.22)' : (anim.speakingTimer > 0 ? 'rgba(96, 165, 250, 0.26)' : 'rgba(148, 163, 184, 0.1)');
-      ctx.lineWidth = anim.speakingTimer > 0 ? 1.8 : 1.2;
+      for (let i = 0; i < 6; i++) {
+        const mx = w * (0.14 + (i * 0.15)) + Math.sin(anim.time * (0.7 + i * 0.12) + i) * 14;
+        const my = h * (0.22 + ((i * 0.27) % 0.55)) + Math.cos(anim.time * (0.8 + i * 0.1) + i) * 10;
+        const mr = (2 + (i % 3)) * scale;
+        ctx.fillStyle = isParanoid
+          ? 'rgba(248, 113, 113, 0.16)'
+          : (isScheming ? 'rgba(52, 211, 153, 0.16)' : 'rgba(96, 165, 250, 0.14)');
+        ctx.beginPath();
+        ctx.arc(mx, my, mr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Subtle speaking / paranoia aura ring
+      ctx.save();
+      const pulse = isSpeaking ? Math.sin(anim.time * 14) * 5 : Math.sin(anim.time * 2.2) * 2;
+      ctx.strokeStyle = isParanoid
+        ? 'rgba(239, 68, 68, 0.28)'
+        : (isSpeaking ? 'rgba(96, 165, 250, 0.32)' : 'rgba(148, 163, 184, 0.12)');
+      ctx.lineWidth = isSpeaking ? 2.2 : 1.2;
       ctx.beginPath();
-      ctx.arc(cx, cy + 12 * scale, (102 + ringPulse) * scale, Math.PI * 1.08, Math.PI * 1.92);
+      ctx.arc(cx, cy - 6 * scale, (92 + pulse) * scale, Math.PI * 1.06, Math.PI * 1.94);
       ctx.stroke();
       ctx.restore();
 
-      const breathY = Math.sin(anim.time * 2.4) * 2.5;
-      const laughBounce = isLaughing ? Math.abs(Math.sin(anim.time * 16)) * -7 : 0;
-      const shakeX = anim.pokeShake > 0 ? Math.sin(anim.time * 55) * 6 * anim.pokeShake : 0;
-      const paranoidJitterX = isExtreme ? Math.sin(anim.time * 38) * 1.5 : 0;
-      const headTilt = isParanoid ? -0.05 : (isLaughing ? Math.sin(anim.time * 12) * 0.04 : Math.sin(anim.time * 1.2) * 0.015);
+      // Motion offsets (breathing, laugh bounce, poke shake, extreme paranoia shiver)
+      const breathe = Math.sin(anim.time * 2.6) * 2.5;
+      const laughBounce = isLaughing ? Math.abs(Math.sin(anim.time * 18)) * -6 : 0;
+      const shakeX = (anim.pokeShake > 0 ? Math.sin(anim.time * 55) * anim.pokeShake * 7 : 0)
+        + (isExtreme ? Math.sin(anim.time * 42) * 1.8 : 0);
+      const headTilt = (isParanoid ? anim.paranoidGlanceDir * -0.055 : anim.lookX * 0.04)
+        + (isLaughing ? Math.sin(anim.time * 12) * 0.035 : 0);
 
       ctx.save();
-      ctx.translate(cx + shakeX + paranoidJitterX, cy + breathY + laughBounce);
+      ctx.translate(cx + shakeX, cy + (breathe + laughBounce) * scale);
       ctx.scale(scale, scale);
 
-      // --- SHOULDERS & NAVY ZIP JACKET ---
-      ctx.save();
-      ctx.fillStyle = '#1e3a6e';
+      // --- NAVY ZIP JACKET & SHOULDERS ---
+      const jacketGrad = ctx.createLinearGradient(0, 48, 0, 130);
+      jacketGrad.addColorStop(0, '#274c8c');
+      jacketGrad.addColorStop(1, '#19325e');
+      ctx.fillStyle = jacketGrad;
       ctx.beginPath();
-      ctx.moveTo(-105, 125);
-      ctx.quadraticCurveTo(-96, 62, -32, 54);
-      ctx.lineTo(32, 54);
-      ctx.quadraticCurveTo(96, 62, 105, 125);
+      ctx.moveTo(-112, 128);
+      ctx.quadraticCurveTo(-100, 62, -32, 52);
+      ctx.lineTo(32, 52);
+      ctx.quadraticCurveTo(100, 62, 112, 128);
       ctx.closePath();
       ctx.fill();
 
-      ctx.fillStyle = '#254a8a';
+      // Jacket lapel collars
+      ctx.fillStyle = '#2d58a2';
       ctx.beginPath();
       ctx.moveTo(-36, 42);
       ctx.lineTo(-18, 68);
@@ -2034,6 +2813,7 @@
       ctx.closePath();
       ctx.fill();
 
+      // Collar inner shadow
       ctx.fillStyle = '#0f1c36';
       ctx.beginPath();
       ctx.moveTo(-26, 46);
@@ -2042,18 +2822,19 @@
       ctx.closePath();
       ctx.fill();
 
+      // Zipper
       ctx.strokeStyle = '#93c5fd';
-      ctx.lineWidth = 2.6;
+      ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(0, 66);
-      ctx.lineTo(0, 125);
+      ctx.lineTo(0, 128);
       ctx.stroke();
 
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      // Subtle chest jacket dots
+      ctx.fillStyle = 'rgba(226, 232, 240, 0.55)';
       for (let i = 0; i < 4; i++) {
-        ctx.fillRect(26 + i * 6, 80, 3, 2);
+        ctx.fillRect(26 + i * 7, 82, 4, 2.5);
       }
-      ctx.restore();
 
       // --- NECK ---
       ctx.fillStyle = '#996342';
@@ -2083,7 +2864,7 @@
       ctx.arc(55, -8, 5, 0.5, 2.6);
       ctx.stroke();
 
-      // Face base
+      // Head base
       const skinGrad = ctx.createLinearGradient(0, -76, 0, 52);
       skinGrad.addColorStop(0, '#c68960');
       skinGrad.addColorStop(1, '#ab6e48');
@@ -2092,54 +2873,73 @@
       ctx.ellipse(0, -14, 54, 64, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Cute blush cheeks
-      if (isLaughing || mood === 'happy') {
-        ctx.fillStyle = 'rgba(244, 114, 182, 0.22)';
+      // Warm cheek blush when happy/laughing
+      if (!isParanoid) {
+        ctx.fillStyle = isLaughing ? 'rgba(239, 108, 108, 0.26)' : 'rgba(239, 108, 108, 0.14)';
         ctx.beginPath();
-        ctx.ellipse(-34, 8, 12, 7, 0, 0, Math.PI * 2);
-        ctx.ellipse(34, 8, 12, 7, 0, 0, Math.PI * 2);
+        ctx.ellipse(-30, 5, 11, 6, 0, 0, Math.PI * 2);
+        ctx.ellipse(30, 5, 11, 6, 0, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Trimmed jawline beard
+      // Trimmed jawline beard (natural contour connecting cheeks & chin)
       ctx.fillStyle = '#1b191d';
       ctx.beginPath();
-      ctx.ellipse(0, -14, 54.5, 64.5, 0, 0.10 * Math.PI, 0.90 * Math.PI, false);
-      ctx.quadraticCurveTo(-38, 22, -26, 31);
-      ctx.quadraticCurveTo(0, 44, 26, 31);
-      ctx.quadraticCurveTo(38, 22, 51.8, 5.9);
+      ctx.ellipse(0, -14, 54.5, 64.5, 0, 0.08 * Math.PI, 0.92 * Math.PI, false);
+      ctx.quadraticCurveTo(-40, 20, -24, 33);
+      ctx.quadraticCurveTo(0, 44, 24, 33);
+      ctx.quadraticCurveTo(40, 20, 52.7, 2.0);
       ctx.closePath();
       ctx.fill();
 
-      // Mustache
+      // Subtle chin stubble connector
+      ctx.fillStyle = 'rgba(27, 25, 29, 0.35)';
       ctx.beginPath();
-      ctx.moveTo(-18, 16);
-      ctx.quadraticCurveTo(0, 8, 18, 16);
-      ctx.quadraticCurveTo(0, 20, -18, 16);
+      ctx.ellipse(0, 38, 11, 4.5, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Hair
-      ctx.fillStyle = '#14151a';
+      // Natural upper-lip mustache with center philtrum dip (never looks like a mouth)
+      ctx.fillStyle = '#1b191d';
       ctx.beginPath();
-      ctx.moveTo(-53, -24);
-      ctx.quadraticCurveTo(-58, -76, -10, -82);
-      ctx.quadraticCurveTo(35, -86, 52, -54);
-      ctx.quadraticCurveTo(57, -36, 53, -22);
-      ctx.quadraticCurveTo(46, -48, 22, -55);
-      ctx.quadraticCurveTo(-10, -60, -38, -50);
-      ctx.quadraticCurveTo(-48, -42, -53, -24);
+      ctx.moveTo(-21, 20.5);
+      ctx.quadraticCurveTo(-14, 12.5, -3, 14);
+      ctx.lineTo(0, 15.8);
+      ctx.lineTo(3, 14);
+      ctx.quadraticCurveTo(14, 12.5, 21, 20.5);
+      ctx.quadraticCurveTo(11, 18.2, 0, 19);
+      ctx.quadraticCurveTo(-11, 18.2, -21, 20.5);
       ctx.closePath();
       ctx.fill();
 
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
-      ctx.lineWidth = 3;
-      ctx.lineCap = 'round';
+      // Full layered black hair with natural volume (no grey cap-line!)
+      const hairGrad = ctx.createLinearGradient(-40, -88, 35, -30);
+      hairGrad.addColorStop(0, '#1f222a');
+      hairGrad.addColorStop(0.5, '#13151b');
+      hairGrad.addColorStop(1, '#0d0e13');
+      ctx.fillStyle = hairGrad;
       ctx.beginPath();
-      ctx.moveTo(-24, -68);
-      ctx.quadraticCurveTo(4, -74, 26, -65);
-      ctx.stroke();
+      ctx.moveTo(-53, -18);
+      ctx.quadraticCurveTo(-57, -52, -46, -68);
+      ctx.quadraticCurveTo(-32, -88, -2, -88);
+      ctx.quadraticCurveTo(30, -89, 48, -68);
+      ctx.quadraticCurveTo(58, -50, 53, -18);
+      ctx.quadraticCurveTo(48, -42, 34, -50);
+      ctx.quadraticCurveTo(14, -56, -8, -55);
+      ctx.quadraticCurveTo(-32, -54, -44, -44);
+      ctx.quadraticCurveTo(-50, -34, -53, -18);
+      ctx.closePath();
+      ctx.fill();
 
-      // Forehead worry lines
+      // Subtle swept top volume matching Tajmul's reference hairstyle
+      ctx.beginPath();
+      ctx.moveTo(-34, -74);
+      ctx.quadraticCurveTo(-14, -93, 16, -89);
+      ctx.quadraticCurveTo(36, -84, 44, -68);
+      ctx.quadraticCurveTo(16, -77, -34, -74);
+      ctx.closePath();
+      ctx.fill();
+
+      // Forehead worry lines when paranoid
       if (isParanoid) {
         ctx.strokeStyle = 'rgba(72, 36, 18, 0.45)';
         ctx.lineWidth = 1.6;
@@ -2259,68 +3059,80 @@
       ctx.lineTo(19, -15);
       ctx.stroke();
 
-      // Mouth
-      const isSpeaking = anim.speakingTimer > 0;
-      const talkOpen = isSpeaking ? (Math.sin(anim.time * 28) * 0.5 + 0.5) * 9 + 2 : 0;
+      // Mouth (cleanly positioned below mustache with clipped teeth)
+      const talkOpen = isSpeaking ? (Math.sin(anim.time * 28) * 0.5 + 0.5) * 8 + 2.5 : 0;
 
       if (isSpeaking) {
-        ctx.fillStyle = '#4a1714';
+        ctx.save();
         ctx.beginPath();
-        ctx.ellipse(0, 26, 12, 3 + talkOpen * 0.75, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 26.5, 11.5, 2.8 + talkOpen * 0.65, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#4a1714';
         ctx.fill();
+        ctx.clip();
         ctx.fillStyle = '#ffffff';
-        ctx.fillRect(-7, 22, 14, 3);
+        ctx.fillRect(-10, 21.5, 20, 3.6);
+        ctx.fillStyle = '#d97777';
+        ctx.beginPath();
+        ctx.ellipse(0, 32 + talkOpen * 0.2, 8, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       } else if (isLaughing) {
-        ctx.fillStyle = '#4a1714';
+        ctx.save();
         ctx.beginPath();
-        ctx.arc(0, 22, 15, 0, Math.PI, false);
+        ctx.moveTo(-14, 22.5);
+        ctx.quadraticCurveTo(0, 23.5, 14, 22.5);
+        ctx.quadraticCurveTo(12.5, 36.5, 0, 36.5);
+        ctx.quadraticCurveTo(-12.5, 36.5, -14, 22.5);
         ctx.closePath();
+        ctx.fillStyle = '#4a1714';
         ctx.fill();
+        ctx.clip();
         ctx.fillStyle = '#ffffff';
-        ctx.fillRect(-11, 22, 22, 4);
+        ctx.fillRect(-14, 22, 28, 4.6);
+        ctx.fillStyle = '#e07a7a';
+        ctx.beginPath();
+        ctx.ellipse(0, 35, 9, 4.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       } else if (isParanoid) {
         ctx.strokeStyle = '#3b1812';
-        ctx.lineWidth = 2.8;
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(-11, 27);
-        ctx.quadraticCurveTo(0, 23, 11, 27);
+        ctx.moveTo(-10, 28.5);
+        ctx.quadraticCurveTo(0, 24.5, 10, 28.5);
         ctx.stroke();
       } else {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(-13, 22.5);
+        ctx.quadraticCurveTo(0, 23.5, 13, 22.5);
+        ctx.quadraticCurveTo(11, 33.5, 0, 33.5);
+        ctx.quadraticCurveTo(-11, 33.5, -13, 22.5);
+        ctx.closePath();
         ctx.fillStyle = '#4a1714';
-        ctx.beginPath();
-        ctx.arc(0, 21, 13, 0.08 * Math.PI, 0.92 * Math.PI, false);
-        ctx.closePath();
         ctx.fill();
-
+        ctx.clip();
         ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(0, 21, 11, 0.12 * Math.PI, 0.88 * Math.PI, false);
-        ctx.quadraticCurveTo(0, 26, -10.2, 25);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.strokeStyle = '#3b1812';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(0, 21, 13, 0.08 * Math.PI, 0.92 * Math.PI, false);
-        ctx.stroke();
+        ctx.fillRect(-13, 22, 26, 4.4);
+        ctx.restore();
       }
 
-      // Sweat drop when paranoid
+      // Nervous sweat drop when paranoid
       if (isParanoid) {
-        const dropY = -34 + ((anim.time * 18) % 14);
+        const dropY = -34 + ((anim.time * 18) % 16);
         ctx.fillStyle = '#38bdf8';
         ctx.beginPath();
-        ctx.moveTo(46, dropY - 8);
-        ctx.quadraticCurveTo(52, dropY + 2, 46, dropY + 5);
-        ctx.quadraticCurveTo(40, dropY + 2, 46, dropY - 8);
+        ctx.moveTo(41, dropY - 8);
+        ctx.quadraticCurveTo(47, dropY + 1, 41, dropY + 4);
+        ctx.quadraticCurveTo(35, dropY + 1, 41, dropY - 8);
         ctx.fill();
       }
 
-      ctx.restore();
-      ctx.restore();
+      ctx.restore(); // end head group
+      ctx.restore(); // end body transform
 
-      // Particles layer
+      // Update & draw floating emoji particles
       for (let i = anim.particles.length - 1; i >= 0; i--) {
         const p = anim.particles[i];
         p.x += p.vx * dt;
@@ -2332,9 +3144,10 @@
           continue;
         }
         ctx.save();
-        ctx.globalAlpha = Math.max(0, p.life);
-        ctx.font = `${Math.round(p.size)}px sans-serif`;
+        ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+        ctx.font = `${p.size}px sans-serif`;
         ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
         ctx.fillText(p.emoji, p.x, p.y);
         ctx.restore();
       }
@@ -2391,33 +3204,87 @@
     const stagePanel = document.getElementById('stagePanel');
     const tapHintEl = document.getElementById('tapHint');
     const actCalmBtn = document.getElementById('actCalm');
+    const scrollBottomBtn = document.getElementById('scrollBottomBtn');
+    const stageFloatLayer = document.getElementById('stageFloatLayer');
 
     let isTyping = false;
     let typingTimeoutId = null;
+    let replyRequestToken = 0;
     let lastChipMode = null;
     let idleTimerId = null;
+    let displayedScore = 0;
+
+    function spawnFloatingDelta(text, type = 'score', offsetX = 0, delay = 0) {
+      if (!stageFloatLayer) return;
+      setTimeout(() => {
+        const badge = document.createElement('div');
+        badge.className = `float-badge ${type}`;
+        badge.style.left = `calc(50% + ${offsetX}px)`;
+        badge.textContent = text;
+        stageFloatLayer.appendChild(badge);
+        setTimeout(() => badge.remove(), 1300);
+      }, delay);
+    }
+
+    function animateScoreCounter(target) {
+      const el = document.getElementById('scoreValue');
+      if (!el) return;
+      const start = displayedScore;
+      if (start === target) {
+        el.textContent = target;
+        return;
+      }
+      const startTime = performance.now();
+      const duration = 360;
+      const step = (now) => {
+        const t = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        displayedScore = Math.round(start + (target - start) * eased);
+        el.textContent = displayedScore;
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
 
     function scrollChatToBottom() {
       requestAnimationFrame(() => {
         chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+        if (scrollBottomBtn) scrollBottomBtn.classList.remove('visible');
+      });
+    }
+
+    chatMessagesEl.addEventListener('scroll', () => {
+      if (!scrollBottomBtn) return;
+      const distFromBottom = chatMessagesEl.scrollHeight - chatMessagesEl.scrollTop - chatMessagesEl.clientHeight;
+      scrollBottomBtn.classList.toggle('visible', distFromBottom > 120);
+    }, { passive: true });
+
+    if (scrollBottomBtn) {
+      scrollBottomBtn.addEventListener('click', () => {
+        SoundFX.playClick();
+        chatMessagesEl.scrollTo({ top: chatMessagesEl.scrollHeight, behavior: 'smooth' });
+        scrollBottomBtn.classList.remove('visible');
       });
     }
 
     function resetIdleTimer() {
       if (idleTimerId) clearTimeout(idleTimerId);
       idleTimerId = setTimeout(() => {
-        if (isTyping || document.querySelector('.modal-backdrop.open')) return;
+        if (document.hidden || isTyping || document.querySelector('.modal-backdrop.open')) return;
         const slot = getActiveSlot();
         if (!slot) return;
         const idleMsg = {
           sender: 'tajmul',
-          text: pickFresh([
-            "Hehe, hello? Are you still there? Is it quiet because someone walked into the room..and so on.",
-            "Psst... you didn't forget about my 50% deal, right? Hehe, just checking in..and so on."
-          ], slot),
+          text: formatTajmulReply(pickFresh([
+            "Hihihi, hello? Are you still there? Is it quiet because someone walked into the room..and so on.",
+            "Psst... Long just invited me to the work gym again, help me think of a good excuse..and so on.",
+            "Hehe, hey! Quick question while it's quiet... do you happen to have a Tesla?",
+            "Just thinking about going pike fishing with Nazmul and Long this weekend..and so on."
+          ], slot)),
           mood: slot.paranoia >= 50 ? 'paranoid' : 'curious',
           time: Date.now()
         };
+        updateCarArcFromReply(slot, idleMsg.text);
         slot.messages.push(idleMsg);
         if (slot.messages.length > 80) slot.messages.shift();
         slot.mood = idleMsg.mood;
@@ -2426,7 +3293,7 @@
         updateHUD();
         anim.speakingTimer = 1.4;
         SoundFX.playVoiceBlip(idleMsg.mood);
-      }, 38000);
+      }, 42000);
     }
 
     function setControlsBusy(busy) {
@@ -2437,6 +3304,7 @@
     }
 
     function cancelPendingReply() {
+      replyRequestToken += 1;
       if (typingTimeoutId !== null) {
         clearTimeout(typingTimeoutId);
         typingTimeoutId = null;
@@ -2463,7 +3331,7 @@
       const slot = getActiveSlot();
       if (!slot) return;
 
-      document.getElementById('scoreValue').textContent = slot.score;
+      animateScoreCounter(slot.score);
       document.getElementById('trustVal').textContent = `${slot.trust}%`;
       document.getElementById('paranoiaVal').textContent = `${slot.paranoia}%`;
       document.getElementById('trustBar').style.width = `${slot.trust}%`;
@@ -2472,9 +3340,9 @@
 
       const moodMap = {
         happy: { emoji: '😊', label: 'Friendly', status: 'Chill', alert: false },
-        laughing: { emoji: '😆', label: 'Laughing', status: 'Hehehe!', alert: false },
-        curious: { emoji: '🤔', label: 'Curious', status: 'Is it?', alert: false },
-        scheming: { emoji: '🤑', label: 'Free Money!', status: 'Free Money', alert: false },
+        laughing: { emoji: '😆', label: 'Laughing', status: 'Hihihi!', alert: false },
+        curious: { emoji: '🤔', label: 'Curious', status: 'It iiiis?', alert: false },
+        scheming: { emoji: '🤑', label: 'Free Money!', status: 'Gigidi!', alert: false },
         paranoid: { emoji: '🤨', label: 'Paranoid', status: 'Checking...', alert: true },
         extreme_paranoid: { emoji: '👀', label: 'FULL PARANOIA', status: 'Side-eye!', alert: true }
       };
@@ -2489,8 +3357,18 @@
       stagePanel.classList.toggle('paranoid-alert', info.alert);
       actCalmBtn.classList.toggle('urgent', slot.paranoia >= 75);
 
-      // Only rebuild quick chips when chip mode changes (preserves horizontal scroll!)
-      const chipMode = slot.paranoia >= 60 ? 'calm' : 'normal';
+      const btnAI = document.getElementById('btnAI');
+      if (btnAI) {
+        btnAI.classList.toggle('ai-active', aiConfig.enabled && (aiLastModeLive || !!aiConfig.apiKey || !!aiConfig.proxyUrl));
+      }
+
+      // Context-aware Quick Chips
+      let chipMode = 'normal';
+      if (slot.carArc === 'asked_tesla') chipMode = 'car_tesla';
+      else if (slot.carArc === 'asked_what_car') chipMode = 'car_which';
+      else if (slot.carArc === 'asked_test_drive') chipMode = 'car_testdrive';
+      else if (slot.paranoia >= 65) chipMode = 'calm';
+
       if (forceChips || chipMode !== lastChipMode) {
         lastChipMode = chipMode;
         renderQuickChips(chipMode);
@@ -2498,20 +3376,41 @@
     }
 
     function renderQuickChips(mode) {
-      const chips = mode === 'calm'
-        ? [
-            'Relax Tajmul, nobody is watching!',
-            'Show me your big fish!',
-            'Want some free money?',
-            'Why are you doing this?'
-          ]
-        : [
-            'I built a new web app with AI',
-            'You can have 50% of my money',
-            'Wait, someone is behind you...',
-            'Why are you doing that?',
-            'Show me your big fish!'
-          ];
+      let chips;
+      if (mode === 'car_tesla') {
+        chips = [
+          'Yes, I have a Tesla!',
+          'No Tesla, sorry!',
+          'Why won\'t Long let you drive his?'
+        ];
+      } else if (mode === 'car_which') {
+        chips = [
+          'I drive a Volvo',
+          'I drive a BMW',
+          'I actually ride a bike!'
+        ];
+      } else if (mode === 'car_testdrive') {
+        chips = [
+          'Sure, you can test-drive it!',
+          'Haha no way, Tajmul!',
+          'Only if you teach me to catch pike'
+        ];
+      } else if (mode === 'calm') {
+        chips = [
+          'Relax Tajmul, nobody is watching!',
+          'Tell me about fishing with Nazmul & Long',
+          'What would Long say right now?',
+          'Ask Henrik for remote backup!'
+        ];
+      } else {
+        chips = [
+          'Tell me about Long & Henrik',
+          'Want to gym with Long today?',
+          'Caught any pike with Nazmul lately?',
+          'I built a new web app with AI',
+          'Wait, someone is behind you...'
+        ];
+      }
 
       quickChipsEl.innerHTML = '';
       chips.forEach((text) => {
@@ -2535,11 +3434,18 @@
 
       const meta = document.createElement('div');
       meta.className = 'msg-meta';
-      meta.textContent = msg.sender === 'user' ? 'You' : 'Tajmul';
+      meta.textContent = msg.sender === 'user' ? 'You' : (msg.isAI ? 'Tajmul ✨' : 'Tajmul');
 
       const bubble = document.createElement('div');
       bubble.className = 'msg-bubble';
       bubble.textContent = msg.text;
+      if (msg.sender === 'tajmul') {
+        bubble.title = 'Tap to copy Tajmul quote';
+        bubble.addEventListener('click', () => {
+          SoundFX.playClick();
+          copyTextFallback(`Tajmul: "${msg.text}"`);
+        });
+      }
 
       row.appendChild(meta);
       row.appendChild(bubble);
@@ -2575,7 +3481,7 @@
       if (el) el.remove();
     }
 
-    function sendUserMessage(rawText, forcedAction = null) {
+    async function sendUserMessage(rawText, forcedAction = null) {
       if (isTyping) return;
       const text = (rawText || '').trim();
       if (!text && !forcedAction) return;
@@ -2583,6 +3489,7 @@
       const slot = getActiveSlot();
       if (!slot) return;
       const targetSlotId = appStore.activeSlotId;
+      const myToken = ++replyRequestToken;
 
       resetIdleTimer();
 
@@ -2598,39 +3505,67 @@
       setControlsBusy(true);
       showTypingIndicator();
 
-      const delay = 360 + Math.random() * 320;
-      typingTimeoutId = setTimeout(() => {
-        typingTimeoutId = null;
-        if (appStore.activeSlotId !== targetSlotId) {
-          isTyping = false;
-          setControlsBusy(false);
+      const startedAt = performance.now();
+      let result = null;
+
+      if (aiConfig.enabled) {
+        result = await generateTajmulReplyAI(text, forcedAction);
+      }
+
+      // Discard stale response if user switched slots or reset while waiting
+      if (myToken !== replyRequestToken || appStore.activeSlotId !== targetSlotId) {
+        return;
+      }
+
+      // Seamless fallback to Classic Local Engine if AI is disabled, offline, or unconfigured
+      if (!result) {
+        const elapsed = performance.now() - startedAt;
+        const minDelay = Math.max(0, 320 - elapsed);
+        if (minDelay > 0) {
+          await new Promise((resolve) => {
+            typingTimeoutId = setTimeout(() => {
+              typingTimeoutId = null;
+              resolve();
+            }, minDelay);
+          });
+        }
+        if (myToken !== replyRequestToken || appStore.activeSlotId !== targetSlotId) {
           return;
         }
-        removeTypingIndicator();
-        const result = generateTajmulReply(text, forcedAction);
-        const tajMsg = {
-          sender: 'tajmul',
-          text: result.text,
-          mood: result.mood,
-          time: Date.now()
-        };
-        slot.messages.push(tajMsg);
-        if (slot.messages.length > 80) slot.messages.shift();
-        saveStore();
+        result = generateTajmulReply(text, forcedAction);
+      }
 
-        appendMessageBubble(tajMsg);
-        updateHUD();
+      removeTypingIndicator();
+      const tajMsg = {
+        sender: 'tajmul',
+        text: result.text,
+        mood: result.mood,
+        isAI: !!result.isAI,
+        time: Date.now()
+      };
+      slot.messages.push(tajMsg);
+      if (slot.messages.length > 80) slot.messages.shift();
+      saveStore();
 
-        anim.speakingTimer = Math.min(2.8, Math.max(0.9, result.text.length * 0.025));
-        if (result.mood === 'laughing') {
-          anim.laughTimer = 1.1;
-        }
-        spawnParticles(result.particle, result.mood === 'extreme_paranoid' ? 12 : 7);
+      appendMessageBubble(tajMsg);
+      updateHUD();
 
-        isTyping = false;
-        setControlsBusy(false);
-        resetIdleTimer();
-      }, delay);
+      if (result.deltas) {
+        if (result.deltas.score > 0) spawnFloatingDelta(`+${result.deltas.score} ★`, 'score', 0, 0);
+        if (result.deltas.trust > 0) spawnFloatingDelta(`+${result.deltas.trust}% Trust`, 'trust', -54, 120);
+        if (result.deltas.paranoia >= 8) spawnFloatingDelta(`+${result.deltas.paranoia}% Paranoia`, 'paranoia', 54, 180);
+        else if (result.deltas.paranoia <= -8) spawnFloatingDelta(`${result.deltas.paranoia}% Paranoia`, 'trust', 54, 180);
+      }
+
+      anim.speakingTimer = Math.min(2.8, Math.max(0.9, result.text.length * 0.025));
+      if (result.mood === 'laughing') {
+        anim.laughTimer = 1.1;
+      }
+      spawnParticles(result.particle, result.mood === 'extreme_paranoid' ? 12 : 7);
+
+      isTyping = false;
+      setControlsBusy(false);
+      resetIdleTimer();
     }
 
     chatForm.addEventListener('submit', (e) => {
@@ -2641,11 +3576,14 @@
       sendUserMessage(val);
     });
 
-    document.getElementById('actMoney').addEventListener('click', () => {
-      sendUserMessage('Here is some free money for you, Tajmul!', 'money');
-    });
     document.getElementById('actFish').addEventListener('click', () => {
-      sendUserMessage('Tell me about that huge fish you caught!', 'fish');
+      sendUserMessage('Tell me about catching pike with Nazmul and Long!', 'fish');
+    });
+    document.getElementById('actGym').addEventListener('click', () => {
+      sendUserMessage('Come work out with Long at the office gym!', 'gym');
+    });
+    document.getElementById('actTesla').addEventListener('click', () => {
+      sendUserMessage('Long still won\'t let you test-drive his Tesla?', 'tesla');
     });
     document.getElementById('actCalm').addEventListener('click', () => {
       sendUserMessage('Relax Tajmul, everything is totally fine!', 'calm');
@@ -2688,10 +3626,11 @@
         haptic(10);
         SoundFX.playLaugh();
         spawnParticles('😊', 5);
+        spawnFloatingDelta('+5 ★', 'score', 0, 0);
         if (wasExtreme && slot.paranoia < 80) {
           unlockAchievement('crisis_averted');
         }
-        showToast('Hehehe! Nice head pat..and so on.');
+        showToast('Hihihi! Nice head pat..and so on.');
       } else {
         slot.paranoia = Math.min(100, slot.paranoia + 12);
         slot.score += 5;
@@ -2700,14 +3639,15 @@
         if (slot.paranoia >= 80) unlockAchievement('full_paranoia');
         SoundFX.playParanoid();
         spawnParticles('👀', 6);
-        showToast('Hey! Why did you poke my glasses? Is it safe?!');
+        spawnFloatingDelta('+12% Paranoia', 'paranoia', 0, 0);
+        showToast('Hey! Why did you poke my glasses? Is iiiit safe?!');
       }
       saveStore();
       updateHUD();
     });
 
     /* -------------------------------------------------------------------------
-       8. MODALS (SAVE SLOTS, COPY QUOTE, NEW GAME, LORE & UNLOCKS)
+       8. MODALS (SAVE SLOTS, COPY QUOTE, NEW GAME, AI BRAIN, LORE & UNLOCKS)
        ------------------------------------------------------------------------- */
     function openModal(id) {
       if (document.activeElement === chatInput) chatInput.blur();
@@ -2731,28 +3671,10 @@
       });
     });
 
-    function copyTextFallback(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('Copied Tajmul quote!');
-      } catch (e) {
-        showToast('Could not copy quote.');
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-backdrop.open').forEach((m) => closeModal(m.id));
       }
-      ta.remove();
-    }
-
-    document.getElementById('btnCopyQuote').addEventListener('click', () => {
-      SoundFX.playClick();
-      const slot = getActiveSlot();
-      const tajMsgs = slot ? slot.messages.filter((m) => m.sender === 'tajmul') : [];
-      const lastQuote = tajMsgs.length ? tajMsgs[tajMsgs.length - 1].text : 'It is?..and so on.';
-      copyTextFallback(`Tajmul: "${lastQuote}"`);
     });
 
     function renderSlotsModal() {
@@ -2858,6 +3780,8 @@
       const list = document.getElementById('achList');
       list.innerHTML = '';
 
+      const slot = getActiveSlot();
+      const rank = getBondRank(slot ? slot.score : 0);
       const unlockedCount = ACHIEVEMENTS.filter((a) => appStore.unlockedAchievements.includes(a.id)).length;
       const pct = Math.round((unlockedCount / ACHIEVEMENTS.length) * 100);
 
@@ -2866,6 +3790,10 @@
       prog.innerHTML = `
         <div class="ach-progress-head">
           <span>Discovery Progress</span>
+          <span class="rank-pill">${rank.icon} ${rank.title}</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-secondary);">
+          <span>Unlocked Lore</span>
           <span>${unlockedCount} / ${ACHIEVEMENTS.length} (${pct}%)</span>
         </div>
         <div class="meter-track">
@@ -2895,10 +3823,71 @@
       openModal('slotsModal');
     });
 
+    document.getElementById('btnCopyQuote').addEventListener('click', () => {
+      SoundFX.playClick();
+      const slot = getActiveSlot();
+      const tajMsgs = slot ? slot.messages.filter((m) => m.sender === 'tajmul') : [];
+      if (tajMsgs.length > 0) {
+        copyTextFallback(`Tajmul: "${tajMsgs[tajMsgs.length - 1].text}"`);
+      } else {
+        showToast('No Tajmul quote yet!');
+      }
+    });
+
     document.getElementById('btnAchievements').addEventListener('click', () => {
       SoundFX.playClick();
       renderAchievementsModal();
       openModal('achModal');
+    });
+
+    function renderAIModal() {
+      document.getElementById('aiEnabledToggle').checked = aiConfig.enabled;
+      document.getElementById('aiKeyInput').value = aiConfig.apiKey;
+      document.getElementById('aiProxyInput').value = aiConfig.proxyUrl;
+      const banner = document.getElementById('aiStatusBanner');
+      const label = document.getElementById('aiStatusLabel');
+      const hasConfig = aiConfig.enabled && (aiLastModeLive || !!aiConfig.apiKey || !!aiConfig.proxyUrl);
+      banner.classList.toggle('live', hasConfig);
+      if (!aiConfig.enabled) {
+        label.textContent = '⚡ Classic Local Mode (AI Paused)';
+      } else if (aiLastModeLive) {
+        label.textContent = '✨ Live Gemini AI Active';
+      } else if (lastAIError) {
+        label.textContent = `⚠️ Fallback (${lastAIError})`;
+      } else if (aiConfig.apiKey || aiConfig.proxyUrl) {
+        label.textContent = '✨ AI Ready (Will connect on next message)';
+      } else {
+        label.textContent = '✨ Auto AI (Preview) / Classic Fallback';
+      }
+    }
+
+    document.getElementById('btnAI').addEventListener('click', () => {
+      SoundFX.playClick();
+      renderAIModal();
+      openModal('aiModal');
+    });
+
+    document.getElementById('btnSaveAI').addEventListener('click', () => {
+      SoundFX.playClick();
+      aiConfig.enabled = document.getElementById('aiEnabledToggle').checked;
+      aiConfig.apiKey = document.getElementById('aiKeyInput').value.trim();
+      aiConfig.proxyUrl = document.getElementById('aiProxyInput').value.trim();
+      aiKeyHintShown = false;
+      saveAIConfig();
+      updateHUD();
+      closeModal('aiModal');
+      showToast(aiConfig.enabled ? 'AI Brain saved!' : 'Switched to Classic Mode');
+    });
+
+    document.getElementById('btnClearAI').addEventListener('click', () => {
+      SoundFX.playClick();
+      aiConfig.apiKey = '';
+      aiConfig.proxyUrl = '';
+      aiLastModeLive = false;
+      saveAIConfig();
+      renderAIModal();
+      updateHUD();
+      showToast('Local API key cleared');
     });
 
     document.getElementById('btnMute').addEventListener('click', () => {
@@ -2971,6 +3960,8 @@
 
     window.onload = function () {
       loadStore();
+      const initialSlot = getActiveSlot();
+      if (initialSlot) displayedScore = initialSlot.score;
       syncViewportHeight();
       resizeCanvas();
       renderAllMessages();
