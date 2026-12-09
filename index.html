@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Tajmul Sim" />
   <meta name="theme-color" content="#0b1220" />
-  <meta name="app-version" content="1.0.3" />
+  <meta name="app-version" content="1.0.4" />
   <title>Tajmul Sim</title>
 
   <style>
@@ -46,8 +46,10 @@
       padding: 0;
       width: 100%;
       height: 100%;
+      height: 100dvh;
       overflow: hidden;
-      background-color: var(--bg-deep);
+      overscroll-behavior: none;
+      background-color: #0a101e;
       color: var(--text-primary);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
       -webkit-font-smoothing: antialiased;
@@ -61,15 +63,17 @@
        ========================================================================= */
     .app-shell {
       position: fixed;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       width: 100%;
-      height: 100%;
       display: flex;
       flex-direction: column;
       background:
         radial-gradient(circle at 18% 12%, rgba(59, 130, 246, 0.16), transparent 45%),
         radial-gradient(circle at 82% 85%, rgba(139, 92, 246, 0.14), transparent 48%),
-        linear-gradient(165deg, #0b1220 0%, #0f172a 55%, #090e1a 100%);
+        linear-gradient(165deg, #0b1220 0%, #0f172a 55%, #0a101e 100%);
       padding-left: var(--safe-left);
       padding-right: var(--safe-right);
     }
@@ -194,6 +198,7 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      touch-action: manipulation;
       transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease;
     }
 
@@ -385,6 +390,7 @@
       align-items: center;
       gap: 5px;
       cursor: pointer;
+      touch-action: manipulation;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
       transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
     }
@@ -416,7 +422,7 @@
       min-height: 0;
       overflow-y: auto;
       overflow-x: hidden;
-      padding: 12px 12px 8px;
+      padding: 12px 12px 12px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -545,6 +551,7 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      touch-action: manipulation;
       white-space: nowrap;
       transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
     }
@@ -561,8 +568,8 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 8px 10px calc(10px + var(--safe-bottom));
-      background: rgba(10, 16, 30, 0.96);
+      padding: 10px 10px calc(10px + var(--safe-bottom));
+      background: #0a101e;
       border-top: 1px solid var(--border-subtle);
     }
 
@@ -608,6 +615,7 @@
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
+      touch-action: manipulation;
       box-shadow: 0 4px 14px rgba(37, 99, 235, 0.38);
       transition: transform 0.12s ease, opacity 0.2s ease;
     }
@@ -756,6 +764,7 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      touch-action: manipulation;
     }
 
     .btn-sm.primary {
@@ -952,7 +961,7 @@
         <button id="btnMute" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">
           <span id="muteIcon" aria-hidden="true"></span>
         </button>
-        <button id="btnUpdate" class="icon-btn" title="Check for Updates (v1.0.3)" aria-label="Check for Updates">
+        <button id="btnUpdate" class="icon-btn" title="Check for Updates (v1.0.4)" aria-label="Check for Updates">
           <svg viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
             <polyline points="21 3 21 9 15 9"/>
@@ -1034,7 +1043,7 @@
       <div class="modal-body">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
           <span style="font-size:12px; color:var(--text-secondary);">
-            High Score: <strong id="highScoreDisplay" style="color:#fcd34d;">0</strong> &bull; v<span id="versionDisplay">1.0.3</span>
+            High Score: <strong id="highScoreDisplay" style="color:#fcd34d;">0</strong> &bull; v<span id="versionDisplay">1.0.4</span>
           </span>
           <button id="btnNewGame" class="btn-sm primary" type="button">+ New Game</button>
         </div>
@@ -1061,7 +1070,7 @@
     /* =========================================================================
        TAJMUL SIM — COMPLETE SELF-CONTAINED WEB GAME ENGINE
        ========================================================================= */
-    const APP_VERSION = '1.0.3';
+    const APP_VERSION = '1.0.4';
     const STORAGE_KEY = 'tajmul_sim_save_v1';
     const SCHEMA_VERSION = 1;
 
@@ -1310,12 +1319,12 @@
        ------------------------------------------------------------------------- */
     const ACHIEVEMENTS = [
       { id: 'fifty_percent', icon: '💸', title: '50% Inheritance', desc: 'Tajmul asked for 50% of your money when you die.' },
-      { id: 'prompt_thief', icon: '📋', title: 'Prompt Collector', desc: 'Tajmul asked you to share your prompt.' },
+      { id: 'prompt_thief', icon: '📋', title: 'Prompt Collector', desc: 'Tajmul asked you to share your web app or game prompt.' },
       { id: 'free_money', icon: '🤑', title: 'It\'s Free Money', desc: 'Triggered Tajmul\'s iconic free money mindset.' },
       { id: 'she_wants', icon: '🤫', title: 'Because She Wants Me To', desc: 'Heard Tajmul\'s mysterious excuse.' },
       { id: 'full_paranoia', icon: '👀', title: 'Maximum Side-Eye', desc: 'Pushed Tajmul\'s paranoia to 80% or higher.' },
       { id: 'big_fish', icon: '🐟', title: 'Lake Legend', desc: 'Talked to Tajmul about his legendary big fish.' },
-      { id: 'speedcuber', icon: '🧩', title: 'Sub-10 Cubing', desc: 'Mentioned Rubik\'s cube or speedcubing.' }
+      { id: 'glasses_poke', icon: '👓', title: 'Don\'t Touch the Glasses', desc: 'Poked Tajmul\'s glasses and triggered instant suspicion.' }
     ];
 
     function createFreshSlot(id, name) {
@@ -1475,11 +1484,10 @@
       } else {
         // Keyword & Context Detection
         const isMoney = /\b(money|rich|cash|dollar|euro|sek|die|death|will|crypto|free|invest|salary|pay|bank)\b/.test(lower);
-        const isPrompt = /\b(prompt|ai|gpt|gemini|code|chatgpt|bot|llm|system|secret|instructions)\b/.test(lower);
+        const isPrompt = /\b(prompt|app|webapp|web app|game|website|build|built|create|ai|gpt|gemini|code|coding|chatgpt|bot|llm|html|script)\b/.test(lower);
         const isWhy = /\b(why|who|she|her|wife|girlfriend|boss|doing|reason|make you)\b/.test(lower);
         const isParanoidTrigger = /\b(behind you|watching|camera|spy|police|tax|government|hack|track|suspicious|secret|whisper|someone|look)\b/.test(lower);
         const isFish = /\b(fish|fishing|lake|catch|pond|tench|rod|boat)\b/.test(lower);
-        const isCube = /\b(cube|rubik|speedcub|cfop|oll|pll|pb|scramble|gan|solve)\b/.test(lower);
         const isNice = /\b(cute|nice|funny|cool|friend|love|chill|relax|safe|awesome|good|haha|hehe|lol)\b/.test(lower);
         const isHello = /^(hi|hey|hello|yo|sup|tjena|hej)\b/.test(lower);
         const isQuestion = lower.includes('?');
@@ -1515,15 +1523,15 @@
           }
         } else if (isPrompt) {
           mood = 'curious';
-          dTrust = 5;
-          dParanoia = 8;
+          dTrust = 6;
+          dParanoia = 6;
           points = 25;
           particle = '📋';
           SoundFX.playVoiceBlip('curious');
           unlockAchievement('prompt_thief');
           reply = pick([
-            "Oooooh! Is it? Wait, can you share to me your prompt? I promise I won't tell anyone, I just want to see how it works..and so on.",
-            "Hehehe, that sounds super smart! Can you share to me your prompt? Wait... why did you hesitate? Is it classified..and so on."
+            "Oooooh! You made a web app or game?! It is? Wait—can you share to me your prompt? I promise I won't copy everything, I just want to try building one too..and so on.",
+            "Hehehe, that sounds super cool! Can you share to me your prompt? Wait... why did you hesitate? Is it a top-secret app prompt..and so on."
           ]);
         } else if (isWhy) {
           mood = 'laughing';
@@ -1546,15 +1554,6 @@
           SoundFX.playLaugh();
           unlockAchievement('big_fish');
           reply = "Hahahaha! Yes! I caught a HUGE fish at the lake! It is? Everyone was amazed when I held it up on the scale..and so on.";
-        } else if (isCube) {
-          mood = 'curious';
-          dTrust = 8;
-          dParanoia = 5;
-          points = 30;
-          particle = '🧩';
-          SoundFX.playClick();
-          unlockAchievement('speedcuber');
-          reply = "Whoa, speedcubing?! Is it? You solve it in under 10 seconds? Wait—are you using secret magnets in that cube? Hehehe, teach me F2L..and so on.";
         } else if (isNice) {
           mood = 'laughing';
           dTrust = 9;
@@ -1588,7 +1587,7 @@
             particle = '📋';
             SoundFX.playVoiceBlip('curious');
             unlockAchievement('prompt_thief');
-            reply = "It is? Wow, that sounds clever! By the way, can you share to me your prompt? I'm just curious..and so on.";
+            reply = "It is? Wow, that sounds clever! By the way, if you make a web app or game, can you share to me your prompt? I'm just curious..and so on.";
           } else if (roll < 0.60) {
             mood = 'laughing';
             particle = '😆';
@@ -2219,11 +2218,11 @@
             'Why are you doing this?'
           ]
         : [
+            'I built a new web app with AI',
             'You can have 50% of my money',
             'Wait, someone is behind you...',
-            'I wrote a cool AI prompt',
             'Why are you doing that?',
-            'Do you speedcube?'
+            'Show me your big fish!'
           ];
 
       quickChipsEl.innerHTML = '';
@@ -2404,6 +2403,7 @@
         slot.paranoia = Math.min(100, slot.paranoia + 12);
         slot.score += 5;
         slot.mood = slot.paranoia >= 80 ? 'extreme_paranoid' : 'paranoid';
+        unlockAchievement('glasses_poke');
         if (slot.paranoia >= 80) unlockAchievement('full_paranoia');
         SoundFX.playParanoid();
         spawnParticles('👀', 6);
@@ -2593,10 +2593,19 @@
     function syncViewportHeight() {
       if (window.visualViewport) {
         const vv = window.visualViewport;
-        appShell.style.height = `${vv.height}px`;
-        appShell.style.top = `${vv.offsetTop}px`;
         const isKbOpen = window.innerHeight - vv.height > 140;
         appShell.classList.toggle('keyboard-open', isKbOpen);
+        if (isKbOpen) {
+          // Only override fixed inset height while the iOS virtual keyboard is open
+          appShell.style.height = `${vv.height}px`;
+          appShell.style.top = `${vv.offsetTop}px`;
+          appShell.style.bottom = 'auto';
+        } else {
+          // Restore full-bleed edge-to-edge height down to the physical bottom of iPhone
+          appShell.style.height = '';
+          appShell.style.top = '';
+          appShell.style.bottom = '';
+        }
         resizeCanvas();
         scrollChatToBottom();
       }
@@ -2609,6 +2618,10 @@
 
     chatInput.addEventListener('focus', () => {
       setTimeout(scrollChatToBottom, 250);
+    });
+
+    chatInput.addEventListener('blur', () => {
+      setTimeout(syncViewportHeight, 120);
     });
 
     if (typeof ResizeObserver !== 'undefined') {
