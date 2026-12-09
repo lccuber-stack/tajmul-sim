@@ -7,46 +7,36 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Tajmul Sim" />
   <meta name="theme-color" content="#0b1220" />
-  <meta name="app-version" content="1.0.0" />
+  <meta name="app-version" content="1.0.3" />
   <title>Tajmul Sim</title>
 
   <style>
     /* =========================================================================
-       DESIGN TOKENS & RESET
+       DESIGN TOKENS & GLOBAL RESET
        ========================================================================= */
     :root {
-      --bg-deep: #0b1220;
-      --bg-panel: rgba(17, 26, 46, 0.86);
-      --bg-panel-solid: #111a2e;
-      --bg-card: rgba(26, 39, 68, 0.72);
-      --border-subtle: rgba(148, 179, 255, 0.16);
-      --border-strong: rgba(148, 179, 255, 0.32);
-
-      --text-primary: #f3f7ff;
-      --text-secondary: #9fb0d1;
-      --text-muted: #6c7ea3;
-
+      --bg-deep: #090e1a;
+      --bg-panel: rgba(16, 25, 45, 0.92);
+      --bg-card: rgba(24, 37, 66, 0.9);
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --border-glow: rgba(59, 130, 246, 0.45);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
       --accent-blue: #3b82f6;
-      --accent-cyan: #22d3ee;
-      --accent-emerald: #10b981;
+      --accent-indigo: #6366f1;
+      --accent-green: #10b981;
       --accent-amber: #f59e0b;
-      --accent-rose: #f43f5e;
-      --accent-violet: #8b5cf6;
-
+      --accent-red: #ef4444;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-left: env(safe-area-inset-left, 0px);
       --safe-right: env(safe-area-inset-right, 0px);
-
-      --radius-sm: 10px;
-      --radius-md: 16px;
-      --radius-lg: 22px;
-      --radius-pill: 999px;
-
-      --font-main: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
     }
 
-    *, *::before, *::after {
+    * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
@@ -56,68 +46,67 @@
       padding: 0;
       width: 100%;
       height: 100%;
-      height: 100dvh;
       overflow: hidden;
       background-color: var(--bg-deep);
       color: var(--text-primary);
-      font-family: var(--font-main);
-      touch-action: none;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
       user-select: none;
       -webkit-user-select: none;
-      overscroll-behavior: none;
+      touch-action: none;
     }
 
     /* =========================================================================
-       APP SHELL LAYOUT (MOBILE FIRST -> RESPONSIVE DESKTOP/IPAD)
+       APP SHELL & TOP BAR
        ========================================================================= */
     .app-shell {
       position: fixed;
       inset: 0;
+      width: 100%;
+      height: 100%;
       display: flex;
       flex-direction: column;
       background:
         radial-gradient(circle at 18% 12%, rgba(59, 130, 246, 0.16), transparent 45%),
         radial-gradient(circle at 82% 85%, rgba(139, 92, 246, 0.14), transparent 48%),
         linear-gradient(165deg, #0b1220 0%, #0f172a 55%, #090e1a 100%);
-      padding-top: var(--safe-top);
-      padding-bottom: var(--safe-bottom);
       padding-left: var(--safe-left);
       padding-right: var(--safe-right);
     }
 
-    /* Top Navigation Bar */
+    /* Top bar pushed +20px below iOS safe-area, crisp without backdrop-filter blur */
     .top-bar {
       flex: 0 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 8px 14px;
-      background: rgba(11, 18, 32, 0.72);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      gap: 6px;
+      padding: calc(var(--safe-top) + 20px) 12px 10px;
+      background: rgba(11, 18, 32, 0.97);
       border-bottom: 1px solid var(--border-subtle);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
       z-index: 20;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       min-width: 0;
+      flex: 1 1 auto;
     }
 
     .brand-badge {
-      width: 34px;
-      height: 34px;
-      border-radius: 11px;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
       background: linear-gradient(135deg, #2563eb, #1d4ed8 60%, #4f46e5);
       border: 1px solid rgba(255, 255, 255, 0.22);
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 800;
-      font-size: 16px;
+      font-size: 15px;
       box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
       flex-shrink: 0;
     }
@@ -129,49 +118,64 @@
     }
 
     .brand-title {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
-      letter-spacing: 0.2px;
+      letter-spacing: 0.1px;
       line-height: 1.15;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .brand-sub {
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--text-secondary);
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .status-dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: var(--accent-emerald);
-      box-shadow: 0 0 8px var(--accent-emerald);
-      display: inline-block;
-      transition: background 0.3s, box-shadow 0.3s;
+      background: var(--accent-green);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
+      flex-shrink: 0;
+      transition: background 0.25s ease, box-shadow 0.25s ease;
     }
 
     .status-dot.paranoid {
-      background: var(--accent-rose);
-      box-shadow: 0 0 10px var(--accent-rose);
-      animation: pulse-dot 0.8s infinite;
+      background: var(--accent-red);
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.9);
+      animation: pulseDot 0.9s infinite;
     }
 
-    @keyframes pulse-dot {
+    @keyframes pulseDot {
       0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.4); opacity: 0.6; }
+      50% { transform: scale(1.35); opacity: 0.7; }
     }
 
     .top-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
+    }
+
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      color: #fcd34d;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
     }
 
     .icon-btn {
@@ -179,10 +183,10 @@
       border: 1px solid var(--border-subtle);
       background: var(--bg-card);
       color: var(--text-primary);
-      border-radius: 11px;
-      height: 36px;
-      min-width: 36px;
-      padding: 0 10px;
+      border-radius: 10px;
+      height: 34px;
+      min-width: 34px;
+      padding: 0 8px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -193,40 +197,32 @@
       transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease;
     }
 
-    .icon-btn:hover {
-      background: rgba(38, 56, 94, 0.9);
-      border-color: var(--border-strong);
+    .icon-btn svg {
+      width: 17px;
+      height: 17px;
+      display: block;
+      flex-shrink: 0;
     }
 
     .icon-btn:active {
       transform: scale(0.93);
+      background: rgba(59, 130, 246, 0.25);
     }
 
     .icon-btn .btn-label {
       display: none;
     }
 
-    .score-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 5px 10px;
-      border-radius: var(--radius-pill);
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.32);
-      color: #fcd34d;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    /* Main Workspace: Stacked on mobile, 2-column on tablet/desktop */
+    /* =========================================================================
+       WORKSPACE LAYOUT (FULL-BLEED BOTTOM ON MOBILE)
+       ========================================================================= */
     .workspace {
       flex: 1 1 auto;
       min-height: 0;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      padding: 8px 10px 10px;
+      padding: 8px 8px 0;
       max-width: 1240px;
       width: 100%;
       margin: 0 auto;
@@ -237,9 +233,9 @@
        ========================================================================= */
     .stage-panel {
       flex: 0 0 auto;
-      height: 37vh;
-      min-height: 215px;
-      max-height: 320px;
+      height: 36vh;
+      min-height: 205px;
+      max-height: 310px;
       position: relative;
       border-radius: var(--radius-lg);
       background: linear-gradient(180deg, rgba(22, 34, 62, 0.92) 0%, rgba(13, 21, 39, 0.96) 100%);
@@ -248,19 +244,97 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      transition: border-color 0.35s ease, box-shadow 0.35s ease;
+      transition: border-color 0.35s ease, box-shadow 0.35s ease, height 0.2s ease, min-height 0.2s ease;
+    }
+
+    .app-shell.keyboard-open .stage-panel {
+      height: 24vh;
+      min-height: 145px;
     }
 
     .stage-panel.paranoid-alert {
-      border-color: rgba(244, 63, 94, 0.65);
-      box-shadow: 0 0 28px rgba(244, 63, 94, 0.25), inset 0 0 24px rgba(244, 63, 94, 0.15);
+      border-color: rgba(239, 68, 68, 0.65);
+      box-shadow: 0 0 28px rgba(239, 68, 68, 0.22), inset 0 0 24px rgba(239, 68, 68, 0.14);
+    }
+
+    .stage-hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .meter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 132px;
+    }
+
+    .meter-box {
+      background: rgba(9, 14, 26, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 5px 8px;
+    }
+
+    .meter-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+
+    .meter-track {
+      height: 5px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 50%;
+      border-radius: var(--radius-pill);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .meter-fill.trust {
+      background: linear-gradient(90deg, #10b981, #34d399);
+    }
+
+    .meter-fill.paranoia {
+      background: linear-gradient(90deg, #f59e0b, #ef4444);
+    }
+
+    .mood-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      background: rgba(9, 14, 26, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
     }
 
     .stage-canvas-wrap {
-      position: relative;
       flex: 1 1 auto;
-      min-height: 0;
+      position: relative;
       width: 100%;
+      height: 100%;
       cursor: pointer;
     }
 
@@ -270,139 +344,55 @@
       height: 100%;
     }
 
-    /* HUD Overlay at top of stage */
-    .stage-hud {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      right: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      pointer-events: none;
-      z-index: 5;
-    }
-
-    .meter-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      width: 138px;
-      max-width: 44%;
-    }
-
-    .meter-card {
-      background: rgba(11, 18, 32, 0.72);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 10px;
-      padding: 5px 8px;
-    }
-
-    .meter-header {
-      display: flex;
-      justify-content: space-between;
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      color: var(--text-secondary);
-      margin-bottom: 3px;
-    }
-
-    .meter-track {
-      height: 6px;
-      border-radius: 99px;
-      background: rgba(255, 255, 255, 0.1);
-      overflow: hidden;
-    }
-
-    .meter-fill {
-      height: 100%;
-      border-radius: 99px;
-      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
-    }
-
-    .meter-fill.trust {
-      background: linear-gradient(90deg, #10b981, #34d399);
-    }
-
-    .meter-fill.paranoia {
-      background: linear-gradient(90deg, #f59e0b, #f43f5e);
-    }
-
-    .mood-badge {
-      background: rgba(11, 18, 32, 0.78);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: var(--radius-pill);
-      padding: 5px 11px;
-      font-size: 11px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      color: var(--text-primary);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-    }
-
-    /* Interactive Stage Action Bar */
-    .stage-actions {
-      position: absolute;
-      bottom: 8px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      z-index: 6;
-      padding: 4px;
-      border-radius: var(--radius-pill);
-      background: rgba(11, 18, 32, 0.68);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-    }
-
-    .action-pill {
-      appearance: none;
-      border: none;
-      background: rgba(30, 45, 78, 0.85);
-      color: var(--text-primary);
-      border-radius: var(--radius-pill);
-      padding: 6px 11px;
-      font-size: 12px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: transform 0.12s ease, background 0.18s ease, box-shadow 0.18s ease;
-    }
-
-    .action-pill:hover {
-      background: rgba(59, 130, 246, 0.35);
-      box-shadow: 0 0 12px rgba(59, 130, 246, 0.25);
-    }
-
-    .action-pill:active {
-      transform: scale(0.92);
-    }
-
-    /* Floating tap hint */
     .tap-hint {
       position: absolute;
       bottom: 50px;
       right: 12px;
       font-size: 10px;
       font-weight: 600;
-      color: rgba(255, 255, 255, 0.5);
+      color: rgba(255, 255, 255, 0.55);
       pointer-events: none;
       letter-spacing: 0.2px;
+      transition: opacity 0.4s ease;
+    }
+
+    .tap-hint.hidden {
+      opacity: 0;
+    }
+
+    .stage-actions {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      z-index: 6;
+      pointer-events: auto;
+    }
+
+    .action-pill {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(15, 23, 42, 0.86);
+      color: var(--text-primary);
+      border-radius: var(--radius-pill);
+      padding: 7px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .action-pill:active {
+      transform: scale(0.94);
+      border-color: var(--accent-blue);
+      background: rgba(37, 99, 235, 0.35);
     }
 
     /* =========================================================================
@@ -413,9 +403,10 @@
       min-height: 0;
       display: flex;
       flex-direction: column;
-      border-radius: var(--radius-lg);
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
       background: var(--bg-panel);
       border: 1px solid var(--border-subtle);
+      border-bottom: none;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
       overflow: hidden;
     }
@@ -430,16 +421,16 @@
       flex-direction: column;
       gap: 10px;
       touch-action: pan-y;
-      overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
-      scroll-behavior: smooth;
+      overscroll-behavior: contain;
     }
 
     .chat-messages::-webkit-scrollbar {
       width: 5px;
     }
+
     .chat-messages::-webkit-scrollbar-thumb {
-      background: rgba(148, 179, 255, 0.22);
+      background: rgba(148, 163, 184, 0.25);
       border-radius: 99px;
     }
 
@@ -447,40 +438,30 @@
       display: flex;
       flex-direction: column;
       max-width: 86%;
-      animation: msg-pop 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: msgIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    @keyframes msg-pop {
-      from { opacity: 0; transform: translateY(8px) scale(0.97); }
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
       to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    .msg-row.tajmul {
-      align-self: flex-start;
     }
 
     .msg-row.user {
       align-self: flex-end;
+      align-items: flex-end;
     }
 
-    .msg-row.system {
-      align-self: center;
-      max-width: 94%;
+    .msg-row.tajmul {
+      align-self: flex-start;
+      align-items: flex-start;
     }
 
     .msg-meta {
       font-size: 10px;
-      font-weight: 700;
-      color: var(--text-muted);
+      font-weight: 600;
+      color: var(--text-secondary);
       margin-bottom: 3px;
-      padding: 0 6px;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .msg-row.user .msg-meta {
-      justify-content: flex-end;
+      padding: 0 4px;
     }
 
     .msg-bubble {
@@ -493,75 +474,60 @@
       -webkit-user-select: text;
     }
 
+    .msg-row.user .msg-bubble {
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28);
+    }
+
     .msg-row.tajmul .msg-bubble {
-      background: linear-gradient(145deg, rgba(30, 47, 84, 0.95), rgba(22, 35, 65, 0.95));
-      border: 1px solid rgba(120, 160, 255, 0.22);
-      border-bottom-left-radius: 5px;
-      color: #f3f7ff;
+      background: rgba(30, 41, 69, 0.95);
+      color: var(--text-primary);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-bottom-left-radius: 4px;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
     }
 
-    .msg-row.tajmul.paranoid-msg .msg-bubble {
-      background: linear-gradient(145deg, rgba(72, 22, 42, 0.95), rgba(48, 16, 30, 0.95));
-      border-color: rgba(244, 63, 94, 0.45);
+    .msg-row.tajmul.paranoid .msg-bubble {
+      border-color: rgba(239, 68, 68, 0.5);
+      background: linear-gradient(135deg, rgba(48, 22, 34, 0.94), rgba(30, 26, 48, 0.96));
     }
 
-    .msg-row.user .msg-bubble {
-      background: linear-gradient(135deg, #2563eb, #3b82f6);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-bottom-right-radius: 5px;
-      color: #ffffff;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
-    }
-
-    .msg-row.system .msg-bubble {
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.3);
-      color: #fde68a;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 6px 12px;
-      border-radius: var(--radius-pill);
-      text-align: center;
-    }
-
-    /* Typing Indicator */
     .typing-dots {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 4px 2px;
+      height: 16px;
     }
 
     .typing-dots span {
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: var(--accent-cyan);
-      animation: bounce-dot 1.1s infinite ease-in-out;
+      background: #94a3b8;
+      animation: bounceDot 1s infinite ease-in-out;
     }
 
-    .typing-dots span:nth-child(2) { animation-delay: 0.16s; }
-    .typing-dots span:nth-child(3) { animation-delay: 0.32s; }
+    .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
 
-    @keyframes bounce-dot {
-      0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
       40% { transform: translateY(-5px); opacity: 1; }
     }
 
-    /* Quick Reply Chips */
+    /* Quick Prompt Chips */
     .quick-chips {
       flex: 0 0 auto;
       display: flex;
       gap: 6px;
       padding: 6px 10px;
       overflow-x: auto;
-      overflow-y: hidden;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-      background: rgba(12, 19, 36, 0.55);
       touch-action: pan-x;
       -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
+      background: rgba(12, 19, 36, 0.65);
     }
 
     .quick-chips::-webkit-scrollbar {
@@ -569,38 +535,39 @@
     }
 
     .chip-btn {
+      flex: 0 0 auto;
       appearance: none;
-      border: 1px solid rgba(148, 179, 255, 0.22);
-      background: rgba(30, 46, 80, 0.72);
-      color: #dbeafe;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(30, 41, 69, 0.78);
+      color: #e2e8f0;
       border-radius: var(--radius-pill);
       padding: 6px 12px;
       font-size: 12px;
       font-weight: 600;
-      white-space: nowrap;
       cursor: pointer;
-      flex-shrink: 0;
-      transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease;
-    }
-
-    .chip-btn:hover {
-      background: rgba(59, 130, 246, 0.32);
-      border-color: rgba(96, 165, 250, 0.55);
+      white-space: nowrap;
+      transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
     }
 
     .chip-btn:active {
-      transform: scale(0.94);
+      transform: scale(0.95);
+      border-color: var(--accent-blue);
+      background: rgba(59, 130, 246, 0.28);
     }
 
-    /* Input Bar */
+    /* Input Bar absorbs iOS Home Indicator safe-area cleanly */
     .chat-input-bar {
       flex: 0 0 auto;
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 8px 10px;
-      background: rgba(10, 16, 30, 0.9);
+      padding: 8px 10px calc(10px + var(--safe-bottom));
+      background: rgba(10, 16, 30, 0.96);
       border-top: 1px solid var(--border-subtle);
+    }
+
+    .app-shell.keyboard-open .chat-input-bar {
+      padding-bottom: 10px;
     }
 
     .chat-input {
@@ -609,10 +576,9 @@
       height: 42px;
       border-radius: var(--radius-pill);
       border: 1px solid var(--border-subtle);
-      background: rgba(22, 34, 60, 0.85);
+      background: rgba(22, 34, 60, 0.88);
       color: var(--text-primary);
       padding: 0 16px;
-      font-size: 15px; /* >= 16px prevents iOS auto-zoom, 15-16px is crisp */
       font-size: 16px;
       font-family: inherit;
       outline: none;
@@ -622,13 +588,13 @@
       transition: border-color 0.2s, box-shadow 0.2s;
     }
 
-    .chat-input::placeholder {
-      color: var(--text-muted);
-    }
-
     .chat-input:focus {
       border-color: var(--accent-blue);
       box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+
+    .chat-input::placeholder {
+      color: #64748b;
     }
 
     .send-btn {
@@ -638,106 +604,114 @@
       border-radius: var(--radius-pill);
       border: none;
       background: linear-gradient(135deg, #2563eb, #3b82f6);
-      color: #ffffff;
+      color: #fff;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
       box-shadow: 0 4px 14px rgba(37, 99, 235, 0.38);
-      transition: transform 0.12s ease, filter 0.18s ease;
-    }
-
-    .send-btn:hover {
-      filter: brightness(1.1);
+      transition: transform 0.12s ease, opacity 0.2s ease;
     }
 
     .send-btn:active {
       transform: scale(0.94);
     }
 
+    .send-btn:disabled,
+    .action-pill:disabled,
+    .chip-btn:disabled {
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
     /* =========================================================================
-       MODALS (SAVE SLOTS, ACHIEVEMENTS, UPDATE/INFO)
+       MODALS (SAVE SLOTS & LORE/ACHIEVEMENTS)
        ========================================================================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(4, 8, 18, 0.72);
+      background: rgba(4, 8, 18, 0.74);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      padding-top: calc(16px + var(--safe-top));
+      padding-top: calc(24px + var(--safe-top));
       padding-bottom: calc(16px + var(--safe-bottom));
       z-index: 100;
     }
 
     .modal-backdrop.open {
       display: flex;
-      animation: fade-in 0.18s ease;
-    }
-
-    @keyframes fade-in {
-      from { opacity: 0; }
-      to { opacity: 1; }
     }
 
     .modal-card {
       width: 100%;
       max-width: 440px;
-      max-height: 82dvh;
-      background: var(--bg-panel-solid);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      max-height: 82vh;
       display: flex;
       flex-direction: column;
+      border-radius: var(--radius-lg);
+      background: #10192d;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
       overflow: hidden;
+      animation: modalPop 0.2s ease-out;
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
     }
 
     .modal-header {
-      padding: 14px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      padding: 14px 16px;
       border-bottom: 1px solid var(--border-subtle);
-      background: rgba(22, 34, 62, 0.6);
+      background: rgba(15, 23, 42, 0.9);
     }
 
     .modal-title {
       font-size: 16px;
       font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    }
+
+    .modal-close {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: rgba(30, 41, 69, 0.8);
+      color: var(--text-primary);
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
     }
 
     .modal-body {
       padding: 14px 16px;
       overflow-y: auto;
-      touch-action: pan-y;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      touch-action: pan-y;
     }
 
-    .slot-item {
-      background: rgba(24, 37, 66, 0.7);
+    .slot-card {
       border: 1px solid var(--border-subtle);
-      border-radius: 14px;
+      background: rgba(24, 37, 66, 0.65);
+      border-radius: var(--radius-md);
       padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
-    .slot-item.active-slot {
+    .slot-card.active {
       border-color: var(--accent-blue);
-      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+      background: rgba(37, 99, 235, 0.16);
     }
 
     .slot-top {
@@ -748,16 +722,22 @@
     }
 
     .slot-name {
-      font-weight: 700;
       font-size: 14px;
+      font-weight: 700;
     }
 
-    .slot-stats {
-      font-size: 12px;
+    .slot-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(59, 130, 246, 0.25);
+      color: #93c5fd;
+    }
+
+    .slot-meta {
+      font-size: 11.5px;
       color: var(--text-secondary);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
     }
 
     .slot-actions {
@@ -769,57 +749,65 @@
     .btn-sm {
       appearance: none;
       border: 1px solid var(--border-subtle);
-      background: rgba(35, 53, 92, 0.85);
+      background: rgba(30, 41, 69, 0.9);
       color: var(--text-primary);
       border-radius: 9px;
-      padding: 6px 11px;
+      padding: 7px 12px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.1s, background 0.15s;
     }
 
-    .btn-sm:active { transform: scale(0.94); }
-    .btn-sm.primary { background: #2563eb; border-color: #3b82f6; }
-    .btn-sm.danger { background: rgba(244, 63, 94, 0.18); border-color: rgba(244, 63, 94, 0.45); color: #fda4af; }
-    .btn-sm.success { background: rgba(16, 185, 129, 0.2); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
+    .btn-sm.primary {
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      border-color: transparent;
+    }
 
-    .achieve-item {
+    .btn-sm.success {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    .btn-sm.danger {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .ach-card {
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 10px 12px;
-      border-radius: 13px;
-      background: rgba(24, 37, 66, 0.5);
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
       border: 1px solid var(--border-subtle);
-      opacity: 0.52;
+      background: rgba(20, 30, 54, 0.72);
     }
 
-    .achieve-item.unlocked {
-      opacity: 1;
-      background: rgba(16, 185, 129, 0.12);
-      border-color: rgba(16, 185, 129, 0.35);
+    .ach-card.unlocked {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.1);
     }
 
-    .achieve-icon {
-      font-size: 22px;
-      width: 36px;
-      height: 36px;
+    .ach-icon {
+      width: 38px;
+      height: 38px;
       border-radius: 10px;
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.06);
       display: flex;
       align-items: center;
       justify-content: center;
+      font-size: 20px;
       flex-shrink: 0;
     }
 
-    .achieve-info h4 {
+    .ach-info h4 {
       margin: 0 0 2px;
-      font-size: 13px;
-      font-weight: 700;
+      font-size: 13.5px;
     }
 
-    .achieve-info p {
+    .ach-info p {
       margin: 0;
       font-size: 11.5px;
       color: var(--text-secondary);
@@ -828,7 +816,7 @@
     /* Toast Notification */
     .toast-container {
       position: fixed;
-      top: calc(58px + var(--safe-top));
+      top: calc(82px + var(--safe-top));
       left: 50%;
       transform: translateX(-50%);
       z-index: 200;
@@ -841,29 +829,38 @@
     }
 
     .toast {
-      background: rgba(15, 23, 42, 0.94);
-      border: 1px solid rgba(96, 165, 250, 0.45);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(59, 130, 246, 0.45);
       color: #f8fafc;
-      padding: 8px 16px;
+      padding: 9px 16px;
       border-radius: var(--radius-pill);
       font-size: 12.5px;
       font-weight: 700;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-      animation: toast-in 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-      text-align: center;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      animation: toastIn 0.22s ease-out;
     }
 
-    @keyframes toast-in {
-      from { opacity: 0; transform: translateY(-10px) scale(0.95); }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-8px) scale(0.95); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     /* =========================================================================
-       RESPONSIVE BREAKPOINTS (TABLET & DESKTOP)
+       RESPONSIVE BREAKPOINTS (iPAD / DESKTOP & COMPACT IPHONE)
        ========================================================================= */
     @media (min-width: 820px) {
       .top-bar {
-        padding: 10px 20px;
+        padding: calc(var(--safe-top) + 18px) 20px 12px;
+      }
+
+      .brand-title {
+        font-size: 15.5px;
+      }
+
+      .icon-btn {
+        height: 36px;
+        min-width: 36px;
+        padding: 0 11px;
       }
 
       .icon-btn .btn-label {
@@ -873,7 +870,7 @@
       .workspace {
         flex-direction: row;
         gap: 14px;
-        padding: 14px 20px 18px;
+        padding: 14px 20px calc(18px + var(--safe-bottom));
       }
 
       .stage-panel {
@@ -885,6 +882,12 @@
 
       .chat-panel {
         flex: 1 1 54%;
+        border-radius: var(--radius-lg);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .chat-input-bar {
+        padding: 10px 12px;
       }
 
       .meter-group {
@@ -892,11 +895,10 @@
       }
     }
 
-    /* Small iPhone SE / compact height adjustments */
     @media (max-height: 680px) and (max-width: 819px) {
       .stage-panel {
-        height: 33vh;
-        min-height: 185px;
+        height: 32vh;
+        min-height: 180px;
       }
       .stage-actions {
         bottom: 6px;
@@ -909,7 +911,7 @@
   </style>
 </head>
 <body>
-  <div class="app-shell">
+  <div id="appShell" class="app-shell">
     <!-- TOP HEADER -->
     <header class="top-bar">
       <div class="brand">
@@ -918,7 +920,7 @@
           <div class="brand-title">Tajmul Sim</div>
           <div class="brand-sub">
             <span id="statusDot" class="status-dot"></span>
-            <span id="statusText">Online &bull; Chill</span>
+            <span id="statusText">Chill</span>
           </div>
         </div>
       </div>
@@ -929,47 +931,63 @@
           <span id="scoreValue">0</span>
         </div>
         <button id="btnAchievements" class="icon-btn" title="Lore & Unlocks" aria-label="Lore and Unlocks">
-          <span>🏆</span><span class="btn-label">Lore</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+            <path d="M4 22h16"/>
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+          </svg>
+          <span class="btn-label">Lore</span>
         </button>
         <button id="btnSlots" class="icon-btn" title="Save Slots & New Game" aria-label="Save Slots">
-          <span>💾</span><span class="btn-label">Saves</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="#93c5fd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+            <polyline points="17 21 17 13 7 13 7 21"/>
+            <polyline points="7 3 7 8 15 8"/>
+          </svg>
+          <span class="btn-label">Saves</span>
         </button>
         <button id="btnMute" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">
-          <span id="muteIcon">🔊</span>
+          <span id="muteIcon" aria-hidden="true"></span>
         </button>
-        <button id="btnUpdate" class="icon-btn" title="Check for Updates (v1.0.0)" aria-label="Check for Updates">
-          <span>↻</span>
+        <button id="btnUpdate" class="icon-btn" title="Check for Updates (v1.0.3)" aria-label="Check for Updates">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+            <polyline points="21 3 21 9 15 9"/>
+          </svg>
         </button>
       </div>
     </header>
 
     <!-- MAIN WORKSPACE -->
     <main class="workspace">
-      <!-- LEFT / TOP: ANIMATED TAJMUL STAGE -->
+      <!-- TAJMUL ANIMATED STAGE -->
       <section id="stagePanel" class="stage-panel" aria-label="Animated Tajmul Stage">
         <div class="stage-hud">
           <div class="meter-group">
-            <div class="meter-card">
-              <div class="meter-header">
-                <span>Trust</span>
+            <div class="meter-box">
+              <div class="meter-head">
+                <span>TRUST</span>
                 <span id="trustVal">50%</span>
               </div>
               <div class="meter-track">
-                <div id="trustBar" class="meter-fill trust" style="width: 50%"></div>
+                <div id="trustBar" class="meter-fill trust" style="width: 50%;"></div>
               </div>
             </div>
-            <div class="meter-card">
-              <div class="meter-header">
-                <span>Paranoia</span>
+            <div class="meter-box">
+              <div class="meter-head">
+                <span>PARANOIA</span>
                 <span id="paranoiaVal">15%</span>
               </div>
               <div class="meter-track">
-                <div id="paranoiaBar" class="meter-fill paranoia" style="width: 15%"></div>
+                <div id="paranoiaBar" class="meter-fill paranoia" style="width: 15%;"></div>
               </div>
             </div>
           </div>
 
-          <div id="moodBadge" class="mood-badge">
+          <div class="mood-pill">
             <span id="moodEmoji">😊</span>
             <span id="moodLabel">Friendly</span>
           </div>
@@ -977,22 +995,20 @@
 
         <div id="canvasWrap" class="stage-canvas-wrap">
           <canvas id="tajmulCanvas"></canvas>
-          <div class="tap-hint">Tap Tajmul!</div>
+          <div id="tapHint" class="tap-hint">Tap Tajmul!</div>
         </div>
 
         <div class="stage-actions">
-          <button class="action-pill" data-action="money" title="Offer Free Money">💸 Free Money</button>
-          <button class="action-pill" data-action="fish" title="Show Big Fish">🐟 Big Fish</button>
-          <button class="action-pill" data-action="calm" title="Reassure Tajmul">☕ Calm Down</button>
+          <button id="actMoney" class="action-pill" type="button">💸 Free Money</button>
+          <button id="actFish" class="action-pill" type="button">🐟 Big Fish</button>
+          <button id="actCalm" class="action-pill" type="button">☕ Calm Down</button>
         </div>
       </section>
 
-      <!-- RIGHT / BOTTOM: CHAT INTERFACE -->
+      <!-- CHAT INTERFACE -->
       <section class="chat-panel" aria-label="Chat with Tajmul">
-        <div id="chatMessages" class="chat-messages" role="log" aria-live="polite"></div>
-
-        <div id="quickChips" class="quick-chips" aria-label="Quick Prompts"></div>
-
+        <div id="chatMessages" class="chat-messages"></div>
+        <div id="quickChips" class="quick-chips"></div>
         <form id="chatForm" class="chat-input-bar" autocomplete="off">
           <input
             id="chatInput"
@@ -1002,263 +1018,253 @@
             placeholder="Say something to Tajmul..."
             aria-label="Message Tajmul"
           />
-          <button type="submit" class="send-btn" aria-label="Send Message">Send</button>
+          <button id="sendBtn" type="submit" class="send-btn" aria-label="Send Message">Send</button>
         </form>
       </section>
     </main>
   </div>
 
-  <!-- TOAST CONTAINER -->
-  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
-
   <!-- SAVE SLOTS MODAL -->
   <div id="slotsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="slotsModalTitle">
     <div class="modal-card">
       <div class="modal-header">
-        <div id="slotsModalTitle" class="modal-title">💾 Save Slots &amp; Sessions</div>
-        <button class="icon-btn" data-close-modal="slotsModal" aria-label="Close">✕</button>
+        <div id="slotsModalTitle" class="modal-title">Save Slots &amp; Sessions</div>
+        <button class="modal-close" data-close="slotsModal" aria-label="Close">&times;</button>
       </div>
       <div class="modal-body">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
           <span style="font-size:12px; color:var(--text-secondary);">
-            High Score: <strong id="highScoreDisplay" style="color:#fcd34d;">0</strong> &bull; v<span id="versionDisplay">1.0.0</span>
+            High Score: <strong id="highScoreDisplay" style="color:#fcd34d;">0</strong> &bull; v<span id="versionDisplay">1.0.3</span>
           </span>
-          <button id="btnNewGame" class="btn-sm primary">+ New Game</button>
+          <button id="btnNewGame" class="btn-sm primary" type="button">+ New Game</button>
         </div>
-        <div id="slotsList" style="display:flex; flex-direction:column; gap:8px;"></div>
+        <div id="slotsList" style="display:flex; flex-direction:column; gap:10px;"></div>
       </div>
     </div>
   </div>
 
   <!-- LORE & ACHIEVEMENTS MODAL -->
-  <div id="achieveModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="achieveModalTitle">
+  <div id="achModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="achModalTitle">
     <div class="modal-card">
       <div class="modal-header">
-        <div id="achieveModalTitle" class="modal-title">🏆 Tajmul Lore &amp; Unlocks</div>
-        <button class="icon-btn" data-close-modal="achieveModal" aria-label="Close">✕</button>
+        <div id="achModalTitle" class="modal-title">Tajmul Lore &amp; Unlocks</div>
+        <button class="modal-close" data-close="achModal" aria-label="Close">&times;</button>
       </div>
-      <div class="modal-body">
-        <div style="font-size:12px; color:var(--text-secondary); margin-bottom:4px;">
-          Discover Tajmul's iconic lines, secrets, and moods to boost your Bond Score!
-        </div>
-        <div id="achieveList" style="display:flex; flex-direction:column; gap:8px;"></div>
-      </div>
+      <div id="achList" class="modal-body"></div>
     </div>
   </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="toast-container"></div>
 
   <script>
     /* =========================================================================
        TAJMUL SIM — COMPLETE SELF-CONTAINED WEB GAME ENGINE
        ========================================================================= */
-    const APP_VERSION = '1.0.0';
+    const APP_VERSION = '1.0.3';
     const STORAGE_KEY = 'tajmul_sim_save_v1';
     const SCHEMA_VERSION = 1;
 
+    // Polyfill CanvasRenderingContext2D.roundRect for older iPadOS / Safari versions
+    if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+      CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+        const radius = typeof r === 'number' ? r : (Array.isArray(r) ? r[0] : 0);
+        const rad = Math.min(radius, Math.abs(w) / 2, Math.abs(h) / 2);
+        this.moveTo(x + rad, y);
+        this.arcTo(x + w, y, x + w, y + h, rad);
+        this.arcTo(x + w, y + h, x, y + h, rad);
+        this.arcTo(x, y + h, x, y, rad);
+        this.arcTo(x, y, x + w, y, rad);
+        this.closePath();
+        return this;
+      };
+    }
+
+    const ICON_SOUND_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+    const ICON_SOUND_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+
     /* -------------------------------------------------------------------------
-       1. DYNAMIC PWA HOME SCREEN ICON & FAVICON GENERATOR
+       1. PWA HOME SCREEN ICON GENERATOR (CANVAS -> PNG DATA URL)
        ------------------------------------------------------------------------- */
     function generateAndInjectAppIcon() {
       try {
-        const size = 512;
         const c = document.createElement('canvas');
-        c.width = size;
-        c.height = size;
+        c.width = 512;
+        c.height = 512;
         const g = c.getContext('2d');
 
-        // Rounded gradient background
-        const bgGrad = g.createLinearGradient(0, 0, size, size);
-        bgGrad.addColorStop(0, '#1e3a8a');
-        bgGrad.addColorStop(0.6, '#172554');
-        bgGrad.addColorStop(1, '#0b1220');
-        g.fillStyle = bgGrad;
-        g.fillRect(0, 0, size, size);
+        // Rounded rich navy/indigo background
+        const bg = g.createLinearGradient(0, 0, 512, 512);
+        bg.addColorStop(0, '#1e3a8a');
+        bg.addColorStop(0.55, '#0f172a');
+        bg.addColorStop(1, '#1e1b4b');
+        g.fillStyle = bg;
+        g.fillRect(0, 0, 512, 512);
 
-        // Subtle glow behind portrait
-        const glow = g.createRadialGradient(size * 0.5, size * 0.45, 30, size * 0.5, size * 0.45, 220);
-        glow.addColorStop(0, 'rgba(59, 130, 246, 0.45)');
-        glow.addColorStop(1, 'rgba(59, 130, 246, 0)');
-        g.fillStyle = glow;
-        g.fillRect(0, 0, size, size);
+        // Soft spotlight halo
+        const halo = g.createRadialGradient(256, 230, 30, 256, 230, 240);
+        halo.addColorStop(0, 'rgba(59, 130, 246, 0.45)');
+        halo.addColorStop(1, 'rgba(15, 23, 42, 0)');
+        g.fillStyle = halo;
+        g.fillRect(0, 0, 512, 512);
 
         // Navy jacket shoulders
         g.fillStyle = '#1e3a6e';
         g.beginPath();
-        g.ellipse(size * 0.5, size * 0.96, 175, 115, 0, Math.PI, 0);
+        g.ellipse(256, 485, 195, 130, 0, Math.PI, 0, false);
         g.fill();
 
-        // Jacket zipper
-        g.strokeStyle = '#60a5fa';
+        // Zipper line
+        g.strokeStyle = '#93c5fd';
         g.lineWidth = 6;
         g.beginPath();
-        g.moveTo(size * 0.5, size * 0.72);
-        g.lineTo(size * 0.5, size);
+        g.moveTo(256, 365);
+        g.lineTo(256, 512);
         g.stroke();
 
         // Neck
-        g.fillStyle = '#9c6644';
-        g.fillRect(size * 0.42, size * 0.62, size * 0.16, size * 0.16);
+        g.fillStyle = '#9a6544';
+        g.fillRect(216, 315, 80, 65);
 
         // Head
-        g.fillStyle = '#b97a52';
+        g.fillStyle = '#b97e56';
         g.beginPath();
-        g.ellipse(size * 0.5, size * 0.46, 108, 128, 0, 0, Math.PI * 2);
+        g.ellipse(256, 235, 108, 124, 0, 0, Math.PI * 2);
         g.fill();
 
-        // Hair
-        g.fillStyle = '#111318';
+        // Beard (cleanly trimmed along jawline, keeping mouth area clear)
+        g.fillStyle = 'rgba(20, 20, 24, 0.9)';
         g.beginPath();
-        g.ellipse(size * 0.5, size * 0.27, 112, 68, -0.05, Math.PI * 0.95, Math.PI * 2.08);
-        g.fill();
-        g.beginPath();
-        g.ellipse(size * 0.46, size * 0.21, 75, 42, -0.15, 0, Math.PI * 2);
-        g.fill();
-
-        // Beard
-        g.fillStyle = '#18181b';
-        g.beginPath();
-        g.arc(size * 0.5, size * 0.48, 105, 0.18 * Math.PI, 0.82 * Math.PI);
-        g.quadraticCurveTo(size * 0.5, size * 0.72, size * 0.5 + Math.cos(0.18 * Math.PI) * 105, size * 0.48 + Math.sin(0.18 * Math.PI) * 105);
+        g.ellipse(256, 235, 109, 125, 0, 0.12 * Math.PI, 0.88 * Math.PI, false);
+        g.quadraticCurveTo(185, 305, 206, 322);
+        g.quadraticCurveTo(256, 344, 306, 322);
+        g.quadraticCurveTo(327, 305, 357, 281);
+        g.closePath();
         g.fill();
 
-        // Cute smile
-        g.strokeStyle = '#ffffff';
-        g.lineWidth = 10;
-        g.lineCap = 'round';
+        // Mustache
         g.beginPath();
-        g.arc(size * 0.5, size * 0.53, 34, 0.18 * Math.PI, 0.82 * Math.PI);
-        g.stroke();
+        g.moveTo(222, 286);
+        g.quadraticCurveTo(256, 272, 290, 286);
+        g.quadraticCurveTo(256, 294, 222, 286);
+        g.fill();
 
         // Glasses frames
-        g.strokeStyle = '#0f172a';
-        g.lineWidth = 11;
-        g.fillStyle = 'rgba(255,255,255,0.14)';
-        // Left lens
+        g.strokeStyle = '#111827';
+        g.lineWidth = 10;
+        g.fillStyle = 'rgba(255, 255, 255, 0.14)';
         g.beginPath();
-        g.roundRect(size * 0.29, size * 0.39, 86, 52, 12);
+        g.roundRect(168, 200, 74, 48, 12);
+        g.roundRect(270, 200, 74, 48, 12);
         g.fill();
         g.stroke();
-        // Right lens
         g.beginPath();
-        g.roundRect(size * 0.54, size * 0.39, 86, 52, 12);
-        g.fill();
-        g.stroke();
-        // Bridge
-        g.beginPath();
-        g.moveTo(size * 0.458, size * 0.435);
-        g.lineTo(size * 0.542, size * 0.435);
+        g.moveTo(242, 220);
+        g.lineTo(270, 220);
         g.stroke();
 
-        // Eyes
-        g.fillStyle = '#0f172a';
-        g.beginPath();
-        g.arc(size * 0.375, size * 0.44, 11, 0, Math.PI * 2);
-        g.arc(size * 0.625, size * 0.44, 11, 0, Math.PI * 2);
-        g.fill();
-
-        // Eye highlights
+        // Eyes (playful side-eye)
         g.fillStyle = '#ffffff';
         g.beginPath();
-        g.arc(size * 0.382, size * 0.432, 4, 0, Math.PI * 2);
-        g.arc(size * 0.632, size * 0.432, 4, 0, Math.PI * 2);
+        g.ellipse(205, 224, 16, 11, 0, 0, Math.PI * 2);
+        g.ellipse(307, 224, 16, 11, 0, 0, Math.PI * 2);
         g.fill();
 
+        g.fillStyle = '#111827';
+        g.beginPath();
+        g.arc(212, 224, 7.5, 0, Math.PI * 2);
+        g.arc(314, 224, 7.5, 0, Math.PI * 2);
+        g.fill();
+
+        // Smile
+        g.strokeStyle = '#3b1d14';
+        g.lineWidth = 7;
+        g.lineCap = 'round';
+        g.beginPath();
+        g.arc(256, 275, 28, 0.15 * Math.PI, 0.85 * Math.PI);
+        g.stroke();
+
         const dataUrl = c.toDataURL('image/png');
-
-        // Inject apple-touch-icon
-        let appleLink = document.querySelector('link[rel="apple-touch-icon"]');
-        if (!appleLink) {
-          appleLink = document.createElement('link');
-          appleLink.rel = 'apple-touch-icon';
-          document.head.appendChild(appleLink);
-        }
-        appleLink.href = dataUrl;
-
-        // Inject favicon
-        let iconLink = document.querySelector('link[rel="icon"]');
-        if (!iconLink) {
-          iconLink = document.createElement('link');
-          iconLink.rel = 'icon';
-          iconLink.type = 'image/png';
-          document.head.appendChild(iconLink);
-        }
-        iconLink.href = dataUrl;
+        const setLink = (rel, sizes) => {
+          let link = document.querySelector(`link[rel="${rel}"]`);
+          if (!link) {
+            link = document.createElement('link');
+            link.rel = rel;
+            if (sizes) link.sizes = sizes;
+            document.head.appendChild(link);
+          }
+          link.href = dataUrl;
+        };
+        setLink('apple-touch-icon', '512x512');
+        setLink('icon', '512x512');
       } catch (err) {
-        // Non-fatal in restricted environments
+        console.warn('Icon generation skipped:', err);
       }
     }
 
     /* -------------------------------------------------------------------------
-       2. AUTO-UPDATE CHECKER (CACHE-BUSTING WITHOUT NEW BOOKMARK)
+       2. AUTO-UPDATE CHECKER (CACHE-BUSTING WITHOUT RE-BOOKMARKING)
        ------------------------------------------------------------------------- */
     async function checkForAppUpdate(manual = false) {
-      if (window.location.protocol === 'file:' || window.location.protocol === 'about:' || window.location.protocol === 'blob:') {
-        if (manual) showToast(`Running v${APP_VERSION} (Local Preview)`);
-        return;
-      }
-
+      if (manual) showToast('Checking for updates...');
       try {
-        const baseUrl = window.location.href.split('?')[0].split('#')[0];
-        const res = await fetch(`${baseUrl}?t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) throw new Error('Network error');
-        const htmlText = await res.text();
-        const match = htmlText.match(/const\s+APP_VERSION\s*=\s*['"]([^'"]+)['"]/);
+        if (window.location.protocol === 'file:' || window.location.protocol === 'about:' || window.location.protocol === 'data:') {
+          if (manual) showToast(`Running local build v${APP_VERSION}`);
+          return;
+        }
+        const baseUrl = window.location.href.split('?')[0];
+        const res = await fetch(`${baseUrl}?_vcheck=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('Network check failed');
+        const html = await res.text();
+        const match = html.match(/<meta\s+name="app-version"\s+content="([^"]+)"/i);
         const remoteVersion = match ? match[1] : null;
 
         if (remoteVersion && remoteVersion !== APP_VERSION) {
-          showToast(`New version v${remoteVersion} found! Updating...`);
-          // Clear CacheStorage if any service worker cached it
-          if ('caches' in window) {
-            const keys = await caches.keys();
-            await Promise.all(keys.map((k) => caches.delete(k)));
-          }
+          showToast(`Update v${remoteVersion} found! Reloading...`);
           setTimeout(() => {
-            window.location.replace(`${baseUrl}?v=${encodeURIComponent(remoteVersion)}&t=${Date.now()}`);
-          }, 900);
+            if ('caches' in window) {
+              caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))).finally(() => {
+                window.location.replace(`${baseUrl}?v=${encodeURIComponent(remoteVersion)}&t=${Date.now()}`);
+              });
+            } else {
+              window.location.replace(`${baseUrl}?v=${encodeURIComponent(remoteVersion)}&t=${Date.now()}`);
+            }
+          }, 800);
         } else if (manual) {
           showToast(`Tajmul Sim v${APP_VERSION} is up to date!`);
         }
       } catch (e) {
-        if (manual) {
-          showToast(`v${APP_VERSION} — Offline or sandboxed`);
-        }
+        if (manual) showToast(`Up to date (v${APP_VERSION})`);
       }
     }
 
     /* -------------------------------------------------------------------------
-       3. WEB AUDIO SYNTHESIZER (iOS UNLOCK SAFE, ZERO EXTERNAL FILES)
+       3. WEB AUDIO SOUND ENGINE (iOS UNLOCK SAFE + MUTE TOGGLE)
        ------------------------------------------------------------------------- */
     const SoundFX = {
       ctx: null,
       muted: false,
-      unlocked: false,
-
       init() {
         if (!this.ctx) {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) {
-            this.ctx = new AudioCtx();
-          }
+          if (AudioCtx) this.ctx = new AudioCtx();
         }
         if (this.ctx && this.ctx.state === 'suspended') {
           this.ctx.resume().catch(() => {});
         }
-        this.unlocked = true;
       },
-
-      playTone(freq, duration = 0.08, type = 'sine', gainVal = 0.08, slideTo = null) {
-        if (this.muted || !this.ctx) return;
+      tone(freq, type, duration, gainVal = 0.08, delay = 0) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
         try {
-          if (this.ctx.state === 'suspended') this.ctx.resume();
-          const now = this.ctx.currentTime;
+          const now = this.ctx.currentTime + delay;
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
           osc.type = type;
           osc.frequency.setValueAtTime(freq, now);
-          if (slideTo) {
-            osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
-          }
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.012);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
           gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
           osc.connect(gain);
           gain.connect(this.ctx.destination);
@@ -1266,88 +1272,51 @@
           osc.stop(now + duration + 0.02);
         } catch (e) {}
       },
-
-      playClick() {
-        this.playTone(540, 0.045, 'triangle', 0.06, 680);
-      },
-
       playSend() {
-        this.playTone(440, 0.06, 'sine', 0.07, 660);
+        this.tone(520, 'sine', 0.09, 0.06, 0);
+        this.tone(720, 'sine', 0.09, 0.05, 0.04);
       },
-
-      playVoiceBlip(mood) {
-        if (this.muted || !this.ctx) return;
-        if (mood === 'paranoid' || mood === 'extreme_paranoid') {
-          const f = 175 + Math.random() * 85;
-          this.playTone(f, 0.065, 'sawtooth', 0.032, f * 0.92);
-        } else if (mood === 'laughing') {
-          const f = 380 + Math.random() * 190;
-          this.playTone(f, 0.06, 'triangle', 0.06, f * 1.18);
-        } else if (mood === 'scheming') {
-          const f = 290 + Math.random() * 120;
-          this.playTone(f, 0.07, 'sine', 0.055, f * 1.08);
-        } else {
-          const f = 270 + Math.random() * 135;
-          this.playTone(f, 0.055, 'triangle', 0.055, f * 1.05);
-        }
+      playClick() {
+        this.tone(620, 'triangle', 0.06, 0.05, 0);
       },
-
-      playCoin() {
-        this.playTone(987.77, 0.08, 'sine', 0.08);
-        setTimeout(() => this.playTone(1318.51, 0.16, 'sine', 0.09), 70);
-      },
-
-      playParanoidSting() {
-        this.playTone(220, 0.14, 'sawtooth', 0.055, 195);
-        setTimeout(() => this.playTone(207, 0.22, 'sawtooth', 0.055, 165), 110);
-      },
-
-      playAchievement() {
-        const notes = [523.25, 659.25, 783.99, 1046.5];
-        notes.forEach((n, i) => {
-          setTimeout(() => this.playTone(n, 0.15, 'triangle', 0.08), i * 85);
-        });
-      },
-
       playLaugh() {
-        const notes = [360, 440, 390, 480, 420];
-        notes.forEach((n, i) => {
-          setTimeout(() => this.playTone(n, 0.07, 'triangle', 0.065, n * 1.12), i * 75);
-        });
+        const notes = [480, 560, 520, 620, 580];
+        notes.forEach((n, i) => this.tone(n, 'sine', 0.08, 0.06, i * 0.075));
+      },
+      playParanoid() {
+        this.tone(240, 'sawtooth', 0.16, 0.05, 0);
+        this.tone(185, 'sawtooth', 0.24, 0.05, 0.12);
+      },
+      playMoney() {
+        this.tone(880, 'triangle', 0.1, 0.07, 0);
+        this.tone(1320, 'triangle', 0.18, 0.07, 0.07);
+      },
+      playUnlock() {
+        [523, 659, 784, 1046].forEach((n, i) => this.tone(n, 'triangle', 0.16, 0.06, i * 0.08));
+      },
+      playVoiceBlip(mood) {
+        const base = mood === 'paranoid' || mood === 'extreme_paranoid' ? 230 : (mood === 'laughing' ? 420 : 320);
+        this.tone(base + Math.random() * 90, 'sine', 0.06, 0.04, 0);
       }
     };
 
-    // Unlock Web Audio on first user gesture (critical for iOS Safari)
-    ['pointerdown', 'touchstart', 'keydown'].forEach((evt) => {
-      window.addEventListener(evt, () => SoundFX.init(), { once: true, passive: true });
+    // Global first-gesture iOS audio unlock
+    ['touchstart', 'pointerdown', 'keydown'].forEach((ev) => {
+      window.addEventListener(ev, () => SoundFX.init(), { once: true, passive: true });
     });
 
     /* -------------------------------------------------------------------------
-       4. ACHIEVEMENTS / LORE DEFINITIONS
+       4. VERSIONED LOCAL STORAGE & SAVE SLOTS MANAGER
        ------------------------------------------------------------------------- */
     const ACHIEVEMENTS = [
-      { id: 'first_chat', icon: '💬', title: 'It Is? Is It?', desc: 'Have your first real conversation with Tajmul.' },
-      { id: 'inheritance', icon: '📜', title: '50% Inheritance', desc: 'Tajmul asked for 50% of your money when you die.' },
-      { id: 'prompt_heist', icon: '🧠', title: 'Prompt Collector', desc: 'Tajmul asked you to share your prompt.' },
-      { id: 'free_money', icon: '💸', title: "It's Free Money", desc: 'Trigger Tajmul’s favorite financial philosophy.' },
-      { id: 'she_said_so', icon: '🤫', title: 'Because She Wants Me To', desc: 'Hear Tajmul explain why he does things.' },
-      { id: 'big_fish', icon: '🐟', title: 'Lake Legend', desc: 'Talk about or show Tajmul a big fish.' },
-      { id: 'full_paranoia', icon: '👀', title: 'Maximum Paranoia', desc: 'Push Tajmul’s paranoia meter to 80%+.' },
-      { id: 'best_friends', icon: '💖', title: 'Trusted Confidant', desc: 'Reach 90% Trust with Tajmul.' },
-      { id: 'speedcuber', icon: '🧊', title: 'Sub-10 Secret', desc: 'Mention a Rubik’s cube or speedcubing to Tajmul.' }
+      { id: 'fifty_percent', icon: '💸', title: '50% Inheritance', desc: 'Tajmul asked for 50% of your money when you die.' },
+      { id: 'prompt_thief', icon: '📋', title: 'Prompt Collector', desc: 'Tajmul asked you to share your prompt.' },
+      { id: 'free_money', icon: '🤑', title: 'It\'s Free Money', desc: 'Triggered Tajmul\'s iconic free money mindset.' },
+      { id: 'she_wants', icon: '🤫', title: 'Because She Wants Me To', desc: 'Heard Tajmul\'s mysterious excuse.' },
+      { id: 'full_paranoia', icon: '👀', title: 'Maximum Side-Eye', desc: 'Pushed Tajmul\'s paranoia to 80% or higher.' },
+      { id: 'big_fish', icon: '🐟', title: 'Lake Legend', desc: 'Talked to Tajmul about his legendary big fish.' },
+      { id: 'speedcuber', icon: '🧩', title: 'Sub-10 Cubing', desc: 'Mentioned Rubik\'s cube or speedcubing.' }
     ];
-
-    /* -------------------------------------------------------------------------
-       5. STATE MANAGEMENT & VERSIONED LOCALSTORAGE (WITH SAVE SLOTS)
-       ------------------------------------------------------------------------- */
-    let appStore = {
-      schemaVersion: SCHEMA_VERSION,
-      muted: false,
-      highScore: 0,
-      globalUnlocks: [],
-      activeSlotId: 'slot-1',
-      slots: {}
-    };
 
     function createFreshSlot(id, name) {
       return {
@@ -1355,46 +1324,56 @@
         name,
         createdAt: Date.now(),
         updatedAt: Date.now(),
-        trust: 50,
-        paranoia: 15,
         score: 0,
+        trust: 55,
+        paranoia: 15,
         mood: 'happy',
-        messageCount: 0,
+        turnCount: 0,
         messages: [
           {
             sender: 'tajmul',
-            text: "Hehehe! Hello my friend! It is? You want to talk to me today..and so on.",
-            mood: 'laughing',
+            text: "Hehehe, hey! Welcome to Tajmul Sim! It is? You came just to talk to me? That's so nice..and so on.",
+            mood: 'happy',
             time: Date.now()
           }
         ]
       };
     }
 
+    let appStore = {
+      schemaVersion: SCHEMA_VERSION,
+      appVersion: APP_VERSION,
+      highScore: 0,
+      settings: { muted: false },
+      unlockedAchievements: [],
+      activeSlotId: 'slot-1',
+      slots: {
+        'slot-1': createFreshSlot('slot-1', 'Session 1')
+      }
+    };
+
     function loadStore() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') {
-            appStore = {
-              schemaVersion: SCHEMA_VERSION,
-              muted: !!parsed.muted,
-              highScore: Number(parsed.highScore) || 0,
-              globalUnlocks: Array.isArray(parsed.globalUnlocks) ? parsed.globalUnlocks : [],
-              activeSlotId: parsed.activeSlotId || 'slot-1',
-              slots: parsed.slots && typeof parsed.slots === 'object' ? parsed.slots : {}
-            };
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          appStore = {
+            ...appStore,
+            ...parsed,
+            settings: { ...appStore.settings, ...(parsed.settings || {}) },
+            unlockedAchievements: Array.isArray(parsed.unlockedAchievements) ? parsed.unlockedAchievements : [],
+            slots: parsed.slots && Object.keys(parsed.slots).length > 0 ? parsed.slots : appStore.slots
+          };
+          if (!appStore.slots[appStore.activeSlotId]) {
+            appStore.activeSlotId = Object.keys(appStore.slots)[0];
           }
+          appStore.appVersion = APP_VERSION;
+          SoundFX.muted = !!appStore.settings.muted;
         }
-      } catch (e) {}
-
-      if (!appStore.slots[appStore.activeSlotId]) {
-        appStore.activeSlotId = 'slot-1';
-        appStore.slots['slot-1'] = createFreshSlot('slot-1', 'Session 1');
+      } catch (err) {
+        console.warn('Could not load saved state, using fresh defaults:', err);
       }
-      SoundFX.muted = appStore.muted;
-      saveStore();
     }
 
     function saveStore() {
@@ -1406,8 +1385,11 @@
             appStore.highScore = slot.score;
           }
         }
+        appStore.settings.muted = SoundFX.muted;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appStore));
-      } catch (e) {}
+      } catch (err) {
+        console.warn('Could not save to localStorage:', err);
+      }
     }
 
     function getActiveSlot() {
@@ -1415,59 +1397,26 @@
     }
 
     function unlockAchievement(id) {
-      if (!appStore.globalUnlocks.includes(id)) {
-        appStore.globalUnlocks.push(id);
-        const slot = getActiveSlot();
-        if (slot) slot.score += 50;
-        const ach = ACHIEVEMENTS.find((a) => a.id === id);
-        if (ach) {
-          showToast(`🏆 Unlocked: ${ach.title} (+50★)`);
-          SoundFX.playAchievement();
-          spawnParticles('sparkle', 14);
+      if (!appStore.unlockedAchievements.includes(id)) {
+        appStore.unlockedAchievements.push(id);
+        const item = ACHIEVEMENTS.find((a) => a.id === id);
+        if (item) {
+          SoundFX.playUnlock();
+          showToast(`Unlocked: ${item.icon} ${item.title}`);
         }
         saveStore();
-        updateHUD();
       }
     }
 
     /* -------------------------------------------------------------------------
-       6. TAJMUL AI PERSONALITY & RESPONSE ENGINE
+       5. TAJMUL PERSONALITY & DIALOGUE ENGINE
        ------------------------------------------------------------------------- */
-    // Guarantees every Tajmul sentence finishes with his iconic "..and so on."
-    function ensureAndSoOn(text) {
-      let t = text.trim();
-      if (t.toLowerCase().endsWith('and so on.')) return t;
-      t = t.replace(/[.]+$/, '');
-      if (t.endsWith('?') || t.endsWith('!')) {
-        return `${t}..and so on.`;
-      }
-      return `${t}..and so on.`;
+    function ensureAndSoOn(sentence) {
+      let s = sentence.trim();
+      if (/\.\.and so on\.?$/i.test(s)) return s;
+      s = s.replace(/[.!]+$/, '');
+      return `${s}..and so on.`;
     }
-
-    const QUICK_CHIP_POOLS = {
-      normal: [
-        "How are you today?",
-        "I have free money!",
-        "Want my prompt?",
-        "Why did you do that?",
-        "Nice fish you caught!",
-        "Are we being watched?"
-      ],
-      paranoid: [
-        "Relax, nobody is watching!",
-        "I promise I'm not a spy",
-        "Here, take my prompt!",
-        "Let's talk about free money",
-        "It's just a normal day"
-      ],
-      highTrust: [
-        "You can have 50% of my money",
-        "Tell me a secret",
-        "Do you solve Rubik's cubes?",
-        "Who is 'she'?",
-        "Let's go fishing!"
-      ]
-    };
 
     function pick(arr) {
       return arr[Math.floor(Math.random() * arr.length)];
@@ -1476,208 +1425,202 @@
     function generateTajmulReply(userText, forcedAction = null) {
       const slot = getActiveSlot();
       const lower = (userText || '').toLowerCase();
+      slot.turnCount += 1;
+
       let reply = '';
       let mood = 'happy';
-      let dTrust = 3;
+      let dTrust = 4;
       let dParanoia = 0;
-      let particle = 'sparkle';
-      let unlockId = null;
+      let points = 15;
+      let particle = '✨';
 
-      // 1. Forced Stage Action Buttons
+      // Direct Stage Actions
       if (forcedAction === 'money') {
         mood = 'scheming';
-        dTrust = 8;
-        dParanoia = -6;
-        particle = 'coin';
-        unlockId = 'free_money';
-        reply = pick([
-          "It is? Hehehe! It's free money! Why would anyone say no to free money? Also, can I have 50% of your money when you die?",
-          "Is it?! Ohhh haha, it's free money! I am taking it right now before someone changes their mind",
-          "Hehehe! It's free money! Wait... is there a catch? No, no, free money is free money"
-        ]);
-        SoundFX.playCoin();
+        dTrust = 7;
+        dParanoia = -5;
+        points = 25;
+        particle = '💸';
+        SoundFX.playMoney();
+        unlockAchievement('free_money');
+        if (Math.random() < 0.5) {
+          unlockAchievement('fifty_percent');
+          reply = "Hehehe! It's free money! Wait—Is it? Seriously though, can I have 50% of your money when you die? I will invest it very safely..and so on.";
+        } else {
+          reply = "Oooooh! It's free money! Hehe, I never say no to free money, we can buy snacks and fishing gear..and so on.";
+        }
       } else if (forcedAction === 'fish') {
         mood = 'laughing';
         dTrust = 9;
-        dParanoia = -10;
-        particle = 'heart';
-        unlockId = 'big_fish';
-        reply = pick([
-          "Hahaha! Look at that big fish! Is it? I caught an even bigger one by the lake in my blue jacket, very nice, very heavy",
-          "Hehehe! Yes! Fishing is so peaceful, nobody asking weird questions, just me, the lake, and a giant fish"
-        ]);
+        dParanoia = -12;
+        points = 25;
+        particle = '🐟';
         SoundFX.playLaugh();
+        unlockAchievement('big_fish');
+        reply = pick([
+          "Hahahaha! You saw my big fish photo?! It is? That tench was SO heavy, my arm was shaking..and so on.",
+          "Hehehe, fishing by the lake is the best! No weird people watching me, just me, my navy jacket, and a giant fish..and so on."
+        ]);
       } else if (forcedAction === 'calm') {
         mood = 'happy';
-        dTrust = 6;
-        dParanoia = -22;
-        particle = 'heart';
-        reply = pick([
-          "Hehe, okay, okay... deep breath. It is? Nobody is looking over my shoulder right now? Good, I feel much better",
-          "Haha thank you my friend! Sometimes my brain goes a little crazy over small things, you know how it is"
-        ]);
-      }
-      // 2. Keyword & Intent Matching
-      else if (/\b(die|death|will|inherit|50%|fifty|rich|million|billion|bank|salary|money|cash|free money)\b/.test(lower)) {
-        mood = 'scheming';
-        dTrust = 7;
-        dParanoia = -3;
-        particle = 'coin';
-        if (lower.includes('50%') || lower.includes('die') || lower.includes('inherit') || Math.random() < 0.5) {
-          unlockId = 'inheritance';
-          reply = pick([
-            "Hehehe! It is? Speaking of money... can I have 50% of your money when you die? Just sign a small paper, nothing crazy",
-            "Is it?! Haha, I mean, it's free money! And hey, since we are such good friends, can I have 50% of your money when you die?"
-          ]);
-        } else {
-          unlockId = 'free_money';
-          reply = pick([
-            "It's free money! Hehehe, you have to grab it fast before someone else takes it",
-            "Is it? Wait, if it's free money I am 100% interested, no hesitation"
-          ]);
-        }
-        SoundFX.playCoin();
-      } else if (/\b(prompt|ai|gpt|gemini|chatgpt|code|system|instruction|share)\b/.test(lower)) {
-        mood = 'curious';
-        dTrust = 6;
-        dParanoia = 4;
-        particle = 'sparkle';
-        unlockId = 'prompt_heist';
-        reply = pick([
-          "Is it? Ooh, that sounds super useful! Can you share to me your prompt? I promise I won't tell anyone",
-          "Hehehe! Wait, how did you make that? Can you share to me your prompt? Just copy-paste it for me real quick",
-          "It is? I need that! Can you share to me your prompt? Please, I am very curious"
-        ]);
-      } else if (/\b(why|she|wife|girlfriend|her|boss|do it|who)\b/.test(lower)) {
-        mood = 'laughing';
-        dTrust = 5;
-        dParanoia = 2;
-        particle = 'heart';
-        unlockId = 'she_said_so';
-        reply = pick([
-          "Hehehe! Because she wants me to do it! You don't argue with that, you just smile and do it",
-          "Is it? Haha, don't ask too many questions... because she wants me to do it, simple as that",
-          "Hahaha! Honestly? Because she wants me to do it. Happy life, no trouble"
-        ]);
-        SoundFX.playLaugh();
-      } else if (/\b(fish|fishing|lake|catch|river|boat|water)\b/.test(lower)) {
-        mood = 'laughing';
         dTrust = 8;
-        dParanoia = -12;
-        particle = 'heart';
-        unlockId = 'big_fish';
+        dParanoia = -25;
+        points = 20;
+        particle = '☕';
+        SoundFX.playClick();
         reply = pick([
-          "Hahaha! Did you see my big fish? It is? I held it right up by the lake! Best day ever",
-          "Hehehe! Yes! Grab a chair, put on the navy jacket, catch a huge fish, relax"
+          "Hehe, okay, okay... deep breath. It is? Nobody is looking over my shoulder right now? Good, I feel much better..and so on.",
+          "Thanks for the coffee! Hehe, sometimes I overthink tiny noises, you know how it is..and so on."
         ]);
-        SoundFX.playLaugh();
-      } else if (/\b(cube|rubik|speedcub|cfop|oll|pll|f2l|scramble|sub-10)\b/.test(lower)) {
-        mood = 'curious';
-        dTrust = 10;
-        dParanoia = -5;
-        particle = 'sparkle';
-        unlockId = 'speedcuber';
-        reply = "Is it?! A speedcuber?! Hehehe, my fingers would get tangled on the F2L, wait—can you share to me your prompt for solving it fast?";
-      } else if (/\b(watch|spy|camera|police|fbi|cia|secret|hack|track|behind|someone|suspicious|lie|lying|weird|stare|tax|audit)\b/.test(lower)) {
-        mood = 'paranoid';
-        dTrust = -4;
-        dParanoia = 26;
-        particle = 'sweat';
-        reply = pick([
-          "Wait... is it?! Why did you say that? Did you hear a click? I swear someone was looking at my screen just now",
-          "It is?! Hold on, let me check behind me... are they recording this chat? Please tell me you're joking",
-          "Whoa, wait a second... is it? Why are you asking me that? That sounds very suspicious to me"
-        ]);
-        SoundFX.playParanoidSting();
-      } else if (/\b(calm|relax|safe|trust|friend|nice|cute|love|good|happy|chill|sorry|no one|nobody)\b/.test(lower)) {
-        mood = 'happy';
-        dTrust = 8;
-        dParanoia = -16;
-        particle = 'heart';
-        reply = pick([
-          "Hehehe! Aww, you are too nice! It is? Okay, I trust you... mostly! Let's just chill",
-          "Haha, thank you! You really know how to cheer me up. Maybe I was overthinking that tiny thing"
-        ]);
-      } else if (/\b(haha|hehe|lol|lmao|funny|joke|laugh)\b/.test(lower)) {
-        mood = 'laughing';
-        dTrust = 6;
-        dParanoia = -8;
-        particle = 'sparkle';
-        reply = pick([
-          "Hahahaha! It is? I love laughing with you, my stomach hurts already!",
-          "Hehehehe! Wait, are you laughing WITH me or AT me? Just kidding, haha, I know we are good"
-        ]);
-        SoundFX.playLaugh();
-      } else if (/\b(no|never|refuse|stop|go away|shut up|nope)\b/.test(lower)) {
-        mood = 'paranoid';
-        dTrust = -5;
-        dParanoia = 18;
-        particle = 'sweat';
-        reply = pick([
-          "Is it?! Why so defensive all of a sudden? Are you hiding something from me? A secret prompt maybe?",
-          "Wait... it is? Okay, okay, don't get mad! I just thought we had a deal"
-        ]);
-        SoundFX.playParanoidSting();
       } else {
-        // 3. Dynamic Personality-Driven Contextual Fallbacks
-        const roll = Math.random();
-        if (slot.paranoia >= 65 && roll < 0.55) {
-          mood = 'paranoid';
-          dParanoia = 6;
-          particle = 'sweat';
+        // Keyword & Context Detection
+        const isMoney = /\b(money|rich|cash|dollar|euro|sek|die|death|will|crypto|free|invest|salary|pay|bank)\b/.test(lower);
+        const isPrompt = /\b(prompt|ai|gpt|gemini|code|chatgpt|bot|llm|system|secret|instructions)\b/.test(lower);
+        const isWhy = /\b(why|who|she|her|wife|girlfriend|boss|doing|reason|make you)\b/.test(lower);
+        const isParanoidTrigger = /\b(behind you|watching|camera|spy|police|tax|government|hack|track|suspicious|secret|whisper|someone|look)\b/.test(lower);
+        const isFish = /\b(fish|fishing|lake|catch|pond|tench|rod|boat)\b/.test(lower);
+        const isCube = /\b(cube|rubik|speedcub|cfop|oll|pll|pb|scramble|gan|solve)\b/.test(lower);
+        const isNice = /\b(cute|nice|funny|cool|friend|love|chill|relax|safe|awesome|good|haha|hehe|lol)\b/.test(lower);
+        const isHello = /^(hi|hey|hello|yo|sup|tjena|hej)\b/.test(lower);
+        const isQuestion = lower.includes('?');
+
+        if (isParanoidTrigger) {
+          mood = slot.paranoia >= 50 ? 'extreme_paranoid' : 'paranoid';
+          dParanoia = 26;
+          dTrust = -4;
+          points = 20;
+          particle = '👀';
+          SoundFX.playParanoid();
           reply = pick([
-            "Is it? Hmm... you typed that very fast. Almost TOO fast. Who else is in the room with you?",
-            "It is? Wait, why did my glasses just fog up? Something weird is going on here",
-            "Hold on... is it? Let me read that again very carefully just in case it's a trap"
+            "WAIT A SECOND! Is it?! Why did you say that?! Let me check behind my chair right now, I swear someone walked past..and so on.",
+            "Hold on, hold on... It is? Are they listening through the microphone? Because I didn't do anything suspicious..and so on.",
+            "Shhh! Lower your voice! Is it really safe to talk about this here? My glasses are fogging up from stress..and so on."
           ]);
-        } else if (roll < 0.22) {
+        } else if (isMoney) {
           mood = 'scheming';
-          unlockId = 'inheritance';
-          particle = 'coin';
-          reply = "It is? Hehehe, very interesting! By the way, totally random question... can I have 50% of your money when you die?";
-        } else if (roll < 0.42) {
+          dTrust = 6;
+          dParanoia = -4;
+          points = 25;
+          particle = '💸';
+          SoundFX.playMoney();
+          if (Math.random() < 0.65) {
+            unlockAchievement('fifty_percent');
+            reply = pick([
+              "Hehehe! Speaking of money... Can I have 50% of your money when you die? It's free money, right..and so on.",
+              "Is it?! You have money?! Hehe, just hypothetically... Can I have 50% of your money when you die? I promise to be a very good friend..and so on."
+            ]);
+          } else {
+            unlockAchievement('free_money');
+            reply = "Hehehe, It's free money! Wait—It is? No catch? No hidden fees? Because I always read the fine print..and so on.";
+          }
+        } else if (isPrompt) {
           mood = 'curious';
-          unlockId = 'prompt_heist';
-          reply = "Is it? Whoa, I like how you think! Can you share to me your prompt? I want to try it too";
-        } else if (roll < 0.58) {
-          mood = 'laughing';
-          unlockId = 'she_said_so';
-          SoundFX.playLaugh();
-          reply = "Hehehe! You know why I'm even doing this right now? Because she wants me to do it";
-        } else if (roll < 0.74) {
-          mood = 'scheming';
-          unlockId = 'free_money';
-          particle = 'coin';
-          reply = "Is it? Wait, if we play this smart, it's free money! Hehe, I always look for the good deals";
-        } else {
-          mood = 'happy';
+          dTrust = 5;
+          dParanoia = 8;
+          points = 25;
+          particle = '📋';
+          SoundFX.playVoiceBlip('curious');
+          unlockAchievement('prompt_thief');
           reply = pick([
-            "It is? Hehehe! That's actually pretty cool, tell me more about it",
-            "Is it?! Haha, I didn't expect you to say that! You always keep things interesting",
-            "Hehe, it is? Sometimes I worry about small stuff, but talking to you is fun"
+            "Oooooh! Is it? Wait, can you share to me your prompt? I promise I won't tell anyone, I just want to see how it works..and so on.",
+            "Hehehe, that sounds super smart! Can you share to me your prompt? Wait... why did you hesitate? Is it classified..and so on."
           ]);
+        } else if (isWhy) {
+          mood = 'laughing';
+          dTrust = 6;
+          dParanoia = 4;
+          points = 22;
+          particle = '🤭';
+          SoundFX.playLaugh();
+          unlockAchievement('she_wants');
+          reply = pick([
+            "Hehehe, why am I doing it? Because she wants me to do it! It is? You don't argue with that..and so on.",
+            "Haha, honestly? Because she wants me to do it. And if I don't, I'm in trouble, you know..and so on."
+          ]);
+        } else if (isFish) {
+          mood = 'laughing';
+          dTrust = 10;
+          dParanoia = -10;
+          points = 30;
+          particle = '🐟';
+          SoundFX.playLaugh();
+          unlockAchievement('big_fish');
+          reply = "Hahahaha! Yes! I caught a HUGE fish at the lake! It is? Everyone was amazed when I held it up on the scale..and so on.";
+        } else if (isCube) {
+          mood = 'curious';
+          dTrust = 8;
+          dParanoia = 5;
+          points = 30;
+          particle = '🧩';
+          SoundFX.playClick();
+          unlockAchievement('speedcuber');
+          reply = "Whoa, speedcubing?! Is it? You solve it in under 10 seconds? Wait—are you using secret magnets in that cube? Hehehe, teach me F2L..and so on.";
+        } else if (isNice) {
+          mood = 'laughing';
+          dTrust = 9;
+          dParanoia = -14;
+          points = 20;
+          particle = '💚';
+          SoundFX.playLaugh();
+          reply = pick([
+            "Hahahaha, aww stop it! It is? You're making me smile so much! Wait... you're not flattering me to take my fish, right? Hehe..and so on.",
+            "Hehehe, that's really sweet! Is it? I'm glad we're hanging out, just vibing..and so on."
+          ]);
+        } else if (isHello) {
+          mood = 'happy';
+          dTrust = 5;
+          dParanoia = -5;
+          points = 15;
+          particle = '👋';
+          SoundFX.playVoiceBlip('happy');
+          reply = "Hehe, hey hey! It is? Good to see you! Everything is totally normal today, nobody is acting weird..and so on.";
+        } else {
+          // Dynamic personality-driven fallback + signature catchphrases
+          const roll = Math.random();
+          if (roll < 0.22) {
+            mood = 'scheming';
+            particle = '💸';
+            SoundFX.playMoney();
+            unlockAchievement('fifty_percent');
+            reply = "Is it? Interesting, very interesting... Hehe, totally unrelated question: Can I have 50% of your money when you die? Just asking..and so on.";
+          } else if (roll < 0.42) {
+            mood = 'curious';
+            particle = '📋';
+            SoundFX.playVoiceBlip('curious');
+            unlockAchievement('prompt_thief');
+            reply = "It is? Wow, that sounds clever! By the way, can you share to me your prompt? I'm just curious..and so on.";
+          } else if (roll < 0.60) {
+            mood = 'laughing';
+            particle = '😆';
+            SoundFX.playLaugh();
+            unlockAchievement('she_wants');
+            reply = "Hehehe! Is it? You know why I'm even thinking about that? Because she wants me to do it..and so on.";
+          } else if (roll < 0.78) {
+            mood = 'paranoid';
+            dParanoia = 16;
+            particle = '👀';
+            SoundFX.playParanoid();
+            reply = isQuestion
+              ? "It is? Wait... why are you asking me that specifically? Did someone tell you to test me? Hehe, just checking..and so on."
+              : "Is it?! Wait a second, that sounded a tiny bit suspicious... let me glance to the left real quick..and so on.";
+          } else {
+            mood = 'scheming';
+            particle = '🤑';
+            SoundFX.playMoney();
+            unlockAchievement('free_money');
+            reply = "Hehehe, I like how you think! It's free money, basically! Wait—It is? Let's double check..and so on.";
+          }
         }
       }
 
-      // Clamp & apply stats
+      // Clamp meters
       slot.trust = Math.max(0, Math.min(100, slot.trust + dTrust));
       slot.paranoia = Math.max(0, Math.min(100, slot.paranoia + dParanoia));
-      slot.messageCount += 1;
-      slot.score += Math.max(5, 10 + Math.floor(slot.trust / 10));
+      slot.score += points;
 
-      // Extreme paranoia override
       if (slot.paranoia >= 80) {
         mood = 'extreme_paranoid';
         unlockAchievement('full_paranoia');
-      }
-      if (slot.trust >= 90) {
-        unlockAchievement('best_friends');
-      }
-      if (slot.messageCount >= 1) {
-        unlockAchievement('first_chat');
-      }
-      if (unlockId) {
-        unlockAchievement(unlockId);
       }
 
       slot.mood = mood;
@@ -1691,593 +1634,535 @@
     }
 
     /* -------------------------------------------------------------------------
-       7. ANIMATED TAJMUL 2D CANVAS RIG & PARTICLE SYSTEM
+       6. HIGH-DPI ANIMATED TAJMUL CANVAS ENGINE
        ------------------------------------------------------------------------- */
     const canvas = document.getElementById('tajmulCanvas');
     const ctx = canvas.getContext('2d');
     const canvasWrap = document.getElementById('canvasWrap');
 
     const anim = {
-      t: 0,
       width: 300,
       height: 240,
-      dpr: 1,
-      // Smoothly interpolated character rig parameters
-      lookX: 0,
-      lookY: 0,
-      targetLookX: 0,
-      targetLookY: 0,
-      browFurrow: 0,      // 0 = relaxed, 1 = deep paranoid furrow
-      smile: 0.7,         // -0.4 = worried/paranoid, 1 = big grin
-      mouthOpen: 0,       // 0..1 lip-sync
-      headTilt: 0,
-      headBounce: 0,
-      blink: 0,
-      nextBlink: 2.2,
+      time: 0,
+      lastFrame: performance.now(),
+      blinkTimer: 2.5,
+      isBlinking: false,
       speakingTimer: 0,
       laughTimer: 0,
       pokeShake: 0,
-      sweatOpacity: 0,
+      targetLookX: 0,
+      targetLookY: 0,
+      lookX: 0,
+      lookY: 0,
+      paranoidGlanceDir: 1,
+      paranoidGlanceTimer: 0,
       particles: []
     };
 
     function resizeCanvas() {
       const rect = canvasWrap.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
-      anim.dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       anim.width = rect.width;
       anim.height = rect.height;
-      canvas.width = Math.round(rect.width * anim.dpr);
-      canvas.height = Math.round(rect.height * anim.dpr);
     }
 
-    function spawnParticles(type, count = 8) {
+    function spawnParticles(emoji, count = 6) {
       const cx = anim.width * 0.5;
       const cy = anim.height * 0.45;
       for (let i = 0; i < count; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const speed = 35 + Math.random() * 85;
+        const angle = -Math.PI * 0.15 - Math.random() * Math.PI * 0.7;
+        const speed = 55 + Math.random() * 90;
         anim.particles.push({
-          type,
-          x: cx + (Math.random() - 0.5) * 90,
-          y: cy + (Math.random() - 0.5) * 60,
+          x: cx + (Math.random() - 0.5) * 70,
+          y: cy + (Math.random() - 0.5) * 40,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 45,
+          vy: Math.sin(angle) * speed - 20,
+          emoji,
           life: 1,
-          decay: 0.65 + Math.random() * 0.55,
-          size: 12 + Math.random() * 9,
-          rot: (Math.random() - 0.5) * 0.6
+          size: 16 + Math.random() * 10,
+          rot: (Math.random() - 0.5) * 0.5
         });
       }
     }
 
-    function lerp(a, b, t) {
-      return a + (b - a) * t;
-    }
-
-    function updateRig(dt) {
-      anim.t += dt;
-      const slot = getActiveSlot();
-      const mood = slot ? slot.mood : 'happy';
-      const paranoiaNorm = slot ? slot.paranoia / 100 : 0.15;
-
-      // Target expressions by mood
-      let targetFurrow = paranoiaNorm * 0.7;
-      let targetSmile = 0.65;
-      let targetSweat = paranoiaNorm > 0.55 ? (paranoiaNorm - 0.4) * 1.6 : 0;
-
-      if (mood === 'paranoid' || mood === 'extreme_paranoid') {
-        targetFurrow = mood === 'extreme_paranoid' ? 1.15 : 0.85;
-        targetSmile = -0.38;
-        targetSweat = 1;
-        // Side-eye darting just like Paranoid Tajmul reference!
-        const dartCycle = Math.sin(anim.t * (mood === 'extreme_paranoid' ? 3.8 : 2.1));
-        anim.targetLookX = dartCycle > 0.25 ? -0.95 : (dartCycle < -0.55 ? 0.85 : -0.75);
-        anim.targetLookY = -0.1;
-      } else if (mood === 'laughing') {
-        targetFurrow = 0;
-        targetSmile = 1.05;
-        targetSweat = 0;
-      } else if (mood === 'scheming') {
-        targetFurrow = 0.25;
-        targetSmile = 0.85;
-        targetSweat = 0;
-      } else if (mood === 'curious') {
-        targetFurrow = 0.3;
-        targetSmile = 0.45;
-      }
-
-      anim.browFurrow = lerp(anim.browFurrow, targetFurrow, dt * 6);
-      anim.smile = lerp(anim.smile, targetSmile, dt * 6);
-      anim.sweatOpacity = lerp(anim.sweatOpacity, Math.min(1, targetSweat), dt * 4);
-      anim.lookX = lerp(anim.lookX, anim.targetLookX, dt * 8);
-      anim.lookY = lerp(anim.lookY, anim.targetLookY, dt * 8);
-
-      // Blinking
-      anim.nextBlink -= dt;
-      if (anim.nextBlink <= 0) {
-        anim.blink = 1;
-        anim.nextBlink = mood === 'extreme_paranoid' ? (0.8 + Math.random() * 1.4) : (2.2 + Math.random() * 2.8);
-      }
-      if (anim.blink > 0) {
-        anim.blink = Math.max(0, anim.blink - dt * 7.5);
-      }
-
-      // Speaking lip-sync & voice blips
-      if (anim.speakingTimer > 0) {
-        anim.speakingTimer = Math.max(0, anim.speakingTimer - dt);
-        const targetOpen = 0.25 + Math.abs(Math.sin(anim.t * 24)) * 0.72;
-        anim.mouthOpen = lerp(anim.mouthOpen, targetOpen, dt * 20);
-        if (Math.random() < dt * 11) {
-          SoundFX.playVoiceBlip(mood);
-        }
-      } else {
-        anim.mouthOpen = lerp(anim.mouthOpen, 0, dt * 14);
-      }
-
-      // Laugh bounce
-      if (anim.laughTimer > 0) {
-        anim.laughTimer = Math.max(0, anim.laughTimer - dt);
-        anim.headBounce = Math.sin(anim.t * 26) * 5.5;
-      } else {
-        anim.headBounce = Math.sin(anim.t * 2.3) * 2.4;
-      }
-
-      // Poke shake decay
-      if (anim.pokeShake > 0) {
-        anim.pokeShake = Math.max(0, anim.pokeShake - dt * 3.5);
-      }
-
-      const targetTilt = (mood === 'curious' ? 0.08 : 0) + (mood === 'paranoid' || mood === 'extreme_paranoid' ? -0.06 : 0) + Math.sin(anim.t * 1.3) * 0.025;
-      anim.headTilt = lerp(anim.headTilt, targetTilt, dt * 5);
-
-      // Update particles
-      for (let i = anim.particles.length - 1; i >= 0; i--) {
-        const p = anim.particles[i];
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        p.vy += 95 * dt;
-        p.life -= p.decay * dt;
-        if (p.life <= 0) anim.particles.splice(i, 1);
-      }
-    }
-
-    function drawTajmul() {
+    function drawTajmul(dt) {
       const w = anim.width;
       const h = anim.height;
-      ctx.save();
-      ctx.scale(anim.dpr, anim.dpr);
+      const slot = getActiveSlot() || { mood: 'happy', paranoia: 15, trust: 55 };
+      const mood = slot.mood;
+      const isParanoid = mood === 'paranoid' || mood === 'extreme_paranoid' || slot.paranoia >= 65;
+      const isExtreme = mood === 'extreme_paranoid' || slot.paranoia >= 80;
+      const isLaughing = mood === 'laughing' || anim.laughTimer > 0;
+      const isScheming = mood === 'scheming';
+
       ctx.clearRect(0, 0, w, h);
 
-      const slot = getActiveSlot();
-      const mood = slot ? slot.mood : 'happy';
-      const isParanoid = mood === 'paranoid' || mood === 'extreme_paranoid';
-
-      // Dynamic background ambient aura
+      // Dynamic background ambient spotlight
       const cx = w * 0.5;
-      const cy = h * 0.54;
-      const scale = Math.min(w / 320, h / 255) * 1.05;
+      const cy = h * 0.52;
+      const scale = Math.min(w / 320, h / 250) * 1.05;
 
-      const aura = ctx.createRadialGradient(cx, cy - 10 * scale, 15 * scale, cx, cy, 175 * scale);
+      const glow = ctx.createRadialGradient(cx, cy - 10 * scale, 10, cx, cy, 170 * scale);
       if (isParanoid) {
-        const pulse = 0.22 + Math.sin(anim.t * 6) * 0.08;
-        aura.addColorStop(0, `rgba(244, 63, 94, ${pulse})`);
-        aura.addColorStop(0.6, 'rgba(136, 19, 55, 0.12)');
-        aura.addColorStop(1, 'rgba(11, 18, 32, 0)');
-      } else if (mood === 'scheming') {
-        aura.addColorStop(0, 'rgba(245, 158, 11, 0.25)');
-        aura.addColorStop(1, 'rgba(11, 18, 32, 0)');
+        glow.addColorStop(0, isExtreme ? 'rgba(239, 68, 68, 0.28)' : 'rgba(245, 158, 11, 0.22)');
+        glow.addColorStop(1, 'rgba(13, 21, 39, 0)');
+      } else if (isScheming) {
+        glow.addColorStop(0, 'rgba(16, 185, 129, 0.24)');
+        glow.addColorStop(1, 'rgba(13, 21, 39, 0)');
       } else {
-        aura.addColorStop(0, 'rgba(59, 130, 246, 0.26)');
-        aura.addColorStop(0.6, 'rgba(34, 211, 238, 0.08)');
-        aura.addColorStop(1, 'rgba(11, 18, 32, 0)');
+        glow.addColorStop(0, 'rgba(59, 130, 246, 0.24)');
+        glow.addColorStop(1, 'rgba(13, 21, 39, 0)');
       }
-      ctx.fillStyle = aura;
+      ctx.fillStyle = glow;
       ctx.fillRect(0, 0, w, h);
 
-      // Subtle studio grid floor arc
-      ctx.strokeStyle = 'rgba(148, 179, 255, 0.07)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(cx, cy + 95 * scale, 130 * scale, Math.PI * 1.05, Math.PI * 1.95);
-      ctx.stroke();
-
-      // Character Transform
-      const shakeX = anim.pokeShake > 0 ? Math.sin(anim.t * 65) * 5 * anim.pokeShake : 0;
-      const paranoidJitter = mood === 'extreme_paranoid' ? (Math.random() - 0.5) * 2.4 : 0;
-
-      ctx.translate(cx + shakeX + paranoidJitter, cy + anim.headBounce * scale);
-      ctx.scale(scale, scale);
-
-      // --- 1. NAVY ZIP-UP JACKET (MATCHING REFERENCE PHOTOS) ---
+      // Subtle decorative radar ring behind Tajmul
       ctx.save();
-      const jacketGrad = ctx.createLinearGradient(0, 48, 0, 145);
-      jacketGrad.addColorStop(0, '#233f7a');
-      jacketGrad.addColorStop(0.5, '#193060');
-      jacketGrad.addColorStop(1, '#102042');
-      ctx.fillStyle = jacketGrad;
+      ctx.strokeStyle = isParanoid ? 'rgba(239, 68, 68, 0.16)' : 'rgba(148, 163, 184, 0.1)';
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.moveTo(-108, 145);
-      ctx.quadraticCurveTo(-102, 74, -46, 58);
-      ctx.lineTo(46, 58);
-      ctx.quadraticCurveTo(102, 74, 108, 145);
-      ctx.closePath();
-      ctx.fill();
-
-      // Raised windbreaker collar
-      ctx.fillStyle = '#1b356b';
-      ctx.strokeStyle = '#2f539c';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(-38, 60);
-      ctx.lineTo(-44, 42);
-      ctx.quadraticCurveTo(0, 56, 44, 42);
-      ctx.lineTo(38, 60);
-      ctx.closePath();
-      ctx.fill();
+      ctx.arc(cx, cy + 12 * scale, 102 * scale, Math.PI * 1.08, Math.PI * 1.92);
       ctx.stroke();
-
-      // Center Zipper
-      ctx.strokeStyle = '#60a5fa';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(0, 56);
-      ctx.lineTo(0, 140);
-      ctx.stroke();
-
-      // Zipper pull
-      ctx.fillStyle = '#93c5fd';
-      ctx.beginPath();
-      ctx.roundRect(-3.5, 62, 7, 11, 2);
-      ctx.fill();
-
-      // Subtle jacket chest text detail (inspired by reference)
-      ctx.fillStyle = 'rgba(226, 232, 240, 0.55)';
-      ctx.font = '700 6px sans-serif';
-      ctx.fillText('T A J', 24, 86);
       ctx.restore();
 
-      // --- 2. NECK ---
-      ctx.fillStyle = '#9b6442';
+      // Idle breathing, laugh bounce & poke jiggle
+      const breathY = Math.sin(anim.time * 2.4) * 2.5;
+      const laughBounce = isLaughing ? Math.abs(Math.sin(anim.time * 16)) * -7 : 0;
+      const shakeX = anim.pokeShake > 0 ? Math.sin(anim.time * 55) * 6 * anim.pokeShake : 0;
+      const paranoidJitterX = isExtreme ? Math.sin(anim.time * 38) * 1.5 : 0;
+      const headTilt = isParanoid ? -0.05 : (isLaughing ? Math.sin(anim.time * 12) * 0.04 : Math.sin(anim.time * 1.2) * 0.015);
+
+      ctx.save();
+      ctx.translate(cx + shakeX + paranoidJitterX, cy + breathY + laughBounce);
+      ctx.scale(scale, scale);
+
+      // --- SHOULDERS & NAVY ZIP JACKET ---
+      ctx.save();
+      ctx.fillStyle = '#1e3a6e';
       ctx.beginPath();
-      ctx.roundRect(-22, 34, 44, 34, 12);
+      ctx.moveTo(-105, 125);
+      ctx.quadraticCurveTo(-96, 62, -32, 54);
+      ctx.lineTo(32, 54);
+      ctx.quadraticCurveTo(96, 62, 105, 125);
+      ctx.closePath();
+      ctx.fill();
+
+      // Jacket highlight & lapel collar
+      ctx.fillStyle = '#254a8a';
+      ctx.beginPath();
+      ctx.moveTo(-36, 42);
+      ctx.lineTo(-18, 68);
+      ctx.lineTo(-42, 74);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(36, 42);
+      ctx.lineTo(18, 68);
+      ctx.lineTo(42, 74);
+      ctx.closePath();
+      ctx.fill();
+
+      // Collar inner dark shadow
+      ctx.fillStyle = '#0f1c36';
+      ctx.beginPath();
+      ctx.moveTo(-26, 46);
+      ctx.lineTo(26, 46);
+      ctx.lineTo(0, 74);
+      ctx.closePath();
+      ctx.fill();
+
+      // Zipper
+      ctx.strokeStyle = '#93c5fd';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(0, 66);
+      ctx.lineTo(0, 125);
+      ctx.stroke();
+
+      // Subtle white chest logo dots
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      for (let i = 0; i < 4; i++) {
+        ctx.fillRect(26 + i * 6, 80, 3, 2);
+      }
+      ctx.restore();
+
+      // --- NECK ---
+      ctx.fillStyle = '#996342';
+      ctx.beginPath();
+      ctx.roundRect(-20, 28, 40, 36, 10);
       ctx.fill();
 
       // Neck shadow under chin
-      ctx.fillStyle = 'rgba(42, 22, 12, 0.28)';
+      ctx.fillStyle = 'rgba(40, 18, 8, 0.25)';
       ctx.beginPath();
-      ctx.ellipse(0, 44, 24, 10, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 44, 21, 8, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // --- 3. HEAD GROUP (TILTS & EXPRESSES) ---
+      // --- HEAD GROUP (WITH TILT) ---
       ctx.save();
-      ctx.rotate(anim.headTilt);
+      ctx.rotate(headTilt);
 
       // Ears
-      ctx.fillStyle = '#b4744c';
+      ctx.fillStyle = '#b47852';
       ctx.beginPath();
-      ctx.ellipse(-60, -8, 11, 18, -0.1, 0, Math.PI * 2);
-      ctx.ellipse(60, -8, 11, 18, 0.1, 0, Math.PI * 2);
+      ctx.ellipse(-56, -8, 10, 16, -0.1, 0, Math.PI * 2);
+      ctx.ellipse(56, -8, 10, 16, 0.1, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(92, 50, 28, 0.4)';
+      ctx.strokeStyle = 'rgba(85, 45, 24, 0.35)';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(-60, -8, 6, 0.5, 2.6);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(60, -8, 6, 0.5, 2.6);
+      ctx.arc(-55, -8, 5, 0.5, 2.6);
+      ctx.arc(55, -8, 5, 0.5, 2.6);
       ctx.stroke();
 
-      // Main Face Shape (Warm South Asian skin tone)
-      const skinGrad = ctx.createRadialGradient(-12, -26, 10, 0, -10, 76);
-      skinGrad.addColorStop(0, '#ce8e65');
-      skinGrad.addColorStop(0.65, '#b8764e');
-      skinGrad.addColorStop(1, '#9b5f3c');
+      // Face base shape
+      const skinGrad = ctx.createLinearGradient(0, -76, 0, 52);
+      skinGrad.addColorStop(0, '#c68960');
+      skinGrad.addColorStop(1, '#ab6e48');
       ctx.fillStyle = skinGrad;
       ctx.beginPath();
-      ctx.ellipse(0, -14, 58, 68, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, -14, 54, 64, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Cheek warmth / cute blush when happy or laughing
-      if (anim.smile > 0.35) {
-        const blushAlpha = Math.min(0.28, (anim.smile - 0.35) * 0.38);
-        ctx.fillStyle = `rgba(244, 114, 130, ${blushAlpha})`;
+      // Cute blush cheeks when happy / laughing
+      if (isLaughing || mood === 'happy') {
+        ctx.fillStyle = 'rgba(244, 114, 182, 0.22)';
         ctx.beginPath();
-        ctx.ellipse(-34, 4, 13, 8, 0, 0, Math.PI * 2);
-        ctx.ellipse(34, 4, 13, 8, 0, 0, Math.PI * 2);
+        ctx.ellipse(-34, 8, 12, 7, 0, 0, Math.PI * 2);
+        ctx.ellipse(34, 8, 12, 7, 0, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Neat Short Black Beard (matches both photos)
-      ctx.fillStyle = 'rgba(20, 20, 24, 0.88)';
+      // Short dark beard & mustache (trimmed jawline beard, clear around mouth)
+      ctx.fillStyle = '#1b191d';
       ctx.beginPath();
-      ctx.arc(0, -10, 58.5, 0.14 * Math.PI, 0.86 * Math.PI);
-      ctx.quadraticCurveTo(0, 48, Math.cos(0.14 * Math.PI) * 58.5, -10 + Math.sin(0.14 * Math.PI) * 58.5);
-      ctx.fill();
-
-      // Chin beard softness / lower lip gap
-      ctx.fillStyle = '#b4744c';
-      ctx.beginPath();
-      ctx.ellipse(0, 26, 22, 13, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Mustache
-      ctx.fillStyle = '#18181c';
-      ctx.beginPath();
-      ctx.moveTo(-22, 18);
-      ctx.quadraticCurveTo(-10, 10, 0, 14);
-      ctx.quadraticCurveTo(10, 10, 22, 18);
-      ctx.quadraticCurveTo(10, 21, 0, 18);
-      ctx.quadraticCurveTo(-10, 21, -22, 18);
-      ctx.fill();
-
-      // --- HAIR (Thick, neat short black hair brushed up/side) ---
-      ctx.fillStyle = '#111318';
-      ctx.beginPath();
-      ctx.moveTo(-58, -22);
-      ctx.quadraticCurveTo(-64, -76, -12, -88);
-      ctx.quadraticCurveTo(38, -94, 57, -56);
-      ctx.quadraticCurveTo(64, -34, 58, -20);
-      ctx.quadraticCurveTo(50, -48, 34, -56);
-      ctx.quadraticCurveTo(0, -64, -38, -54);
-      ctx.quadraticCurveTo(-52, -46, -58, -22);
+      ctx.ellipse(0, -14, 54.5, 64.5, 0, 0.10 * Math.PI, 0.90 * Math.PI, false);
+      ctx.quadraticCurveTo(-38, 22, -26, 31);
+      ctx.quadraticCurveTo(0, 44, 26, 31);
+      ctx.quadraticCurveTo(38, 22, 51.8, 5.9);
       ctx.closePath();
       ctx.fill();
 
-      // Hair subtle sheen
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+      // Mustache
+      ctx.beginPath();
+      ctx.moveTo(-18, 16);
+      ctx.quadraticCurveTo(0, 8, 18, 16);
+      ctx.quadraticCurveTo(0, 20, -18, 16);
+      ctx.fill();
+
+      // Hair (voluminous top + tapered sides)
+      ctx.fillStyle = '#14151a';
+      ctx.beginPath();
+      ctx.moveTo(-53, -24);
+      ctx.quadraticCurveTo(-58, -76, -10, -82);
+      ctx.quadraticCurveTo(35, -86, 52, -54);
+      ctx.quadraticCurveTo(57, -36, 53, -22);
+      ctx.quadraticCurveTo(46, -48, 22, -55);
+      ctx.quadraticCurveTo(-10, -60, -38, -50);
+      ctx.quadraticCurveTo(-48, -42, -53, -24);
+      ctx.closePath();
+      ctx.fill();
+
+      // Subtle hair sheen
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
       ctx.lineWidth = 3;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(-24, -76);
-      ctx.quadraticCurveTo(4, -84, 30, -72);
+      ctx.moveTo(-24, -68);
+      ctx.quadraticCurveTo(4, -74, 26, -65);
       ctx.stroke();
 
-      // --- FOREHEAD PARANOID WRINKLES ---
-      if (anim.browFurrow > 0.25) {
-        const wAlpha = Math.min(0.6, (anim.browFurrow - 0.2) * 0.7);
-        ctx.strokeStyle = `rgba(74, 38, 20, ${wAlpha})`;
-        ctx.lineWidth = 2;
-        ctx.lineCap = 'round';
+      // Forehead worry lines when paranoid
+      if (isParanoid) {
+        ctx.strokeStyle = 'rgba(72, 36, 18, 0.45)';
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.moveTo(-22, -44);
-        ctx.quadraticCurveTo(0, -48, 22, -44);
-        ctx.moveTo(-14, -50);
-        ctx.quadraticCurveTo(0, -53, 14, -50);
-        // Vertical furrow lines between brows
-        ctx.moveTo(-4, -34);
-        ctx.lineTo(-4, -24);
-        ctx.moveTo(4, -34);
-        ctx.lineTo(4, -24);
+        ctx.moveTo(-16, -42);
+        ctx.quadraticCurveTo(0, -45, 16, -42);
+        ctx.moveTo(-12, -36);
+        ctx.quadraticCurveTo(0, -39, 12, -36);
         ctx.stroke();
       }
 
-      // --- EYES ---
-      const eyeY = -16;
-      const eyeLX = -22;
-      const eyeRX = 22;
-      const blinkScale = 1 - Math.min(0.92, anim.blink);
-
-      [eyeLX, eyeRX].forEach((ex) => {
-        ctx.save();
-        ctx.translate(ex, eyeY);
-        ctx.scale(1, blinkScale);
-
-        // Sclera
-        ctx.fillStyle = '#f8fafc';
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 12.5, 9.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Clip pupil inside eye
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 12.5, 9.5, 0, 0, Math.PI * 2);
-        ctx.clip();
-
-        // Iris + Pupil (darts side-to-side when paranoid!)
-        const px = anim.lookX * 6.2;
-        const py = anim.lookY * 3.5;
-        ctx.fillStyle = '#1c1917';
-        ctx.beginPath();
-        ctx.arc(px, py, 5.8, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Catchlight
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(px + 2, py - 2, 2, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.restore();
-      });
-
-      // --- EXPRESSIVE EYEBROWS ---
-      ctx.strokeStyle = '#141418';
-      ctx.lineWidth = 4.6;
-      ctx.lineCap = 'round';
-      const f = anim.browFurrow;
-      // Left brow
-      ctx.beginPath();
-      ctx.moveTo(-38, -30 - f * 2);
-      ctx.quadraticCurveTo(-22, -35 + f * 3, -8, -29 + f * 8);
-      ctx.stroke();
-      // Right brow
-      ctx.beginPath();
-      ctx.moveTo(38, -30 - f * 2);
-      ctx.quadraticCurveTo(22, -35 + f * 3, 8, -29 + f * 8);
-      ctx.stroke();
-
-      // --- NOSE ---
-      ctx.strokeStyle = 'rgba(92, 50, 28, 0.55)';
+      // Nose
+      ctx.strokeStyle = 'rgba(80, 42, 20, 0.55)';
       ctx.lineWidth = 2.4;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(0, -14);
-      ctx.quadraticCurveTo(4, -2, 0, 5);
-      ctx.quadraticCurveTo(-5, 6, -7, 3);
+      ctx.moveTo(0, -10);
+      ctx.quadraticCurveTo(5, 2, -2, 6);
       ctx.stroke();
 
-      // --- MOUTH (SMILE / PARANOID / LIP-SYNC) ---
-      ctx.save();
-      ctx.translate(0, 24);
-      if (anim.mouthOpen > 0.08) {
-        // Talking open mouth
-        const mh = 3 + anim.mouthOpen * 10;
-        const mw = 11 + anim.smile * 5;
-        ctx.fillStyle = '#4c1d24';
-        ctx.beginPath();
-        ctx.ellipse(0, 1, Math.max(7, mw), mh, 0, 0, Math.PI * 2);
-        ctx.fill();
-        // Teeth top highlight
-        if (anim.smile > 0) {
-          ctx.fillStyle = '#f8fafc';
+      // --- EYES ---
+      let eyeOffsetX = anim.lookX * 6;
+      let eyeOffsetY = anim.lookY * 3.5;
+
+      if (isParanoid) {
+        eyeOffsetX = anim.paranoidGlanceDir * 7.5;
+        eyeOffsetY = -1;
+      }
+
+      const drawEye = (ex, ey) => {
+        if (anim.isBlinking && !isExtreme) {
+          ctx.strokeStyle = '#1f1614';
+          ctx.lineWidth = 2.6;
           ctx.beginPath();
-          ctx.roundRect(-mw * 0.65, -mh + 1, mw * 1.3, Math.min(4.5, mh * 0.7), 2);
-          ctx.fill();
-        }
-      } else if (anim.smile >= 0) {
-        // Warm friendly smile
-        ctx.strokeStyle = '#4c1d24';
-        ctx.lineWidth = 3;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(-15, -1);
-        ctx.quadraticCurveTo(0, 4 + anim.smile * 10, 15, -1);
-        ctx.stroke();
-        if (anim.smile > 0.72) {
-          // Cute white smile teeth peek
+          ctx.moveTo(ex - 11, ey);
+          ctx.quadraticCurveTo(ex, ey + 3, ex + 11, ey);
+          ctx.stroke();
+        } else if (isLaughing) {
+          // Happy squinting laugh eyes ^ ^
+          ctx.strokeStyle = '#1f1614';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(ex - 10, ey + 2);
+          ctx.quadraticCurveTo(ex, ey - 7, ex + 10, ey + 2);
+          ctx.stroke();
+        } else {
+          // Sclera
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
-          ctx.moveTo(-11, 0);
-          ctx.quadraticCurveTo(0, 2 + anim.smile * 7, 11, 0);
-          ctx.closePath();
+          ctx.ellipse(ex, ey, 12, isParanoid ? 9.5 : 8, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Pupil
+          ctx.fillStyle = '#111827';
+          ctx.beginPath();
+          ctx.arc(ex + eyeOffsetX, ey + eyeOffsetY, isExtreme ? 4.3 : 5.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Eye catchlight
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(ex + eyeOffsetX - 1.6, ey + eyeOffsetY - 1.8, 1.8, 0, Math.PI * 2);
           ctx.fill();
         }
-      } else {
-        // Paranoid slightly parted / tense mouth
-        ctx.fillStyle = '#5c242b';
+      };
+
+      drawEye(-22, -14);
+      drawEye(22, -14);
+
+      // --- EXPRESSIVE EYEBROWS ---
+      ctx.strokeStyle = '#14151a';
+      ctx.lineWidth = 4.2;
+      ctx.lineCap = 'round';
+      if (isParanoid) {
+        // Furrowed dramatic paranoid brows
         ctx.beginPath();
-        ctx.ellipse(0, 1, 10, 3.2, 0, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(-36, -25);
+        ctx.quadraticCurveTo(-20, -30, -8, -21);
+        ctx.moveTo(36, -27);
+        ctx.quadraticCurveTo(20, -32, 8, -21);
+        ctx.stroke();
+      } else if (mood === 'curious') {
+        // One raised eyebrow ("Is it?")
+        ctx.beginPath();
+        ctx.moveTo(-35, -26);
+        ctx.quadraticCurveTo(-22, -31, -10, -26);
+        ctx.moveTo(10, -28);
+        ctx.quadraticCurveTo(22, -36, 35, -29);
+        ctx.stroke();
+      } else {
+        // Friendly relaxed brows
+        ctx.beginPath();
+        ctx.moveTo(-35, -27);
+        ctx.quadraticCurveTo(-22, -32, -10, -27);
+        ctx.moveTo(10, -27);
+        ctx.quadraticCurveTo(22, -32, 35, -27);
+        ctx.stroke();
       }
-      ctx.restore();
 
-      // --- SIGNATURE RECTANGULAR DARK GLASSES ---
-      ctx.save();
-      ctx.strokeStyle = '#14171f';
-      ctx.lineWidth = 3.6;
-      ctx.fillStyle = 'rgba(186, 230, 253, 0.11)';
-
-      // Left lens
+      // --- GLASSES (SIGNATURE RECTANGULAR DARK FRAMES) ---
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 3.4;
+      ctx.fillStyle = isScheming ? 'rgba(52, 211, 153, 0.14)' : 'rgba(255, 255, 255, 0.1)';
       ctx.beginPath();
-      ctx.roundRect(-45, -28, 39, 25, 6);
-      ctx.fill();
-      ctx.stroke();
-
-      // Right lens
-      ctx.beginPath();
-      ctx.roundRect(6, -28, 39, 25, 6);
+      ctx.roundRect(-41, -26, 36, 24, 6);
+      ctx.roundRect(5, -26, 36, 24, 6);
       ctx.fill();
       ctx.stroke();
 
       // Bridge & temples
       ctx.beginPath();
-      ctx.moveTo(-6, -18);
-      ctx.lineTo(6, -18);
-      ctx.moveTo(-45, -19);
-      ctx.lineTo(-57, -15);
-      ctx.moveTo(45, -19);
-      ctx.lineTo(57, -15);
+      ctx.moveTo(-5, -16);
+      ctx.lineTo(5, -16);
+      ctx.moveTo(-41, -17);
+      ctx.lineTo(-53, -13);
+      ctx.moveTo(41, -17);
+      ctx.lineTo(53, -13);
       ctx.stroke();
 
-      // Subtle diagonal glass reflection
+      // Glass glare streak
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(-38, -24);
-      ctx.lineTo(-28, -8);
-      ctx.moveTo(13, -24);
-      ctx.lineTo(23, -8);
+      ctx.moveTo(-34, -22);
+      ctx.lineTo(-27, -15);
+      ctx.moveTo(12, -22);
+      ctx.lineTo(19, -15);
       ctx.stroke();
-      ctx.restore();
 
-      // --- PARANOID SWEAT DROP ---
-      if (anim.sweatOpacity > 0.05) {
-        ctx.save();
-        ctx.globalAlpha = anim.sweatOpacity;
-        const dropY = -36 + ((anim.t * 14) % 12);
+      // --- MOUTH (SPEAKING / LAUGHING / PARANOID) ---
+      const isSpeaking = anim.speakingTimer > 0;
+      const talkOpen = isSpeaking ? (Math.sin(anim.time * 28) * 0.5 + 0.5) * 9 + 2 : 0;
+
+      if (isSpeaking) {
+        ctx.fillStyle = '#4a1714';
+        ctx.beginPath();
+        ctx.ellipse(0, 26, 12, 3 + talkOpen * 0.75, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(-7, 22, 14, 3);
+      } else if (isLaughing) {
+        ctx.fillStyle = '#4a1714';
+        ctx.beginPath();
+        ctx.arc(0, 22, 15, 0, Math.PI, false);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(-11, 22, 22, 4);
+      } else if (isParanoid) {
+        // Tense slightly parted worried mouth
+        ctx.strokeStyle = '#3b1812';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.moveTo(-11, 27);
+        ctx.quadraticCurveTo(0, 23, 11, 27);
+        ctx.stroke();
+      } else {
+        // Warm friendly smile
+        ctx.fillStyle = '#4a1714';
+        ctx.beginPath();
+        ctx.arc(0, 21, 13, 0.08 * Math.PI, 0.92 * Math.PI, false);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(0, 21, 11, 0.12 * Math.PI, 0.88 * Math.PI, false);
+        ctx.quadraticCurveTo(0, 26, -10.2, 25);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#3b1812';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 21, 13, 0.08 * Math.PI, 0.92 * Math.PI, false);
+        ctx.stroke();
+      }
+
+      // Sweat drop when paranoid
+      if (isParanoid) {
+        const dropY = -34 + ((anim.time * 18) % 14);
         ctx.fillStyle = '#38bdf8';
         ctx.beginPath();
         ctx.moveTo(46, dropY - 8);
-        ctx.quadraticCurveTo(53, dropY + 2, 46, dropY + 7);
-        ctx.quadraticCurveTo(39, dropY + 2, 46, dropY - 8);
+        ctx.quadraticCurveTo(52, dropY + 2, 46, dropY + 5);
+        ctx.quadraticCurveTo(40, dropY + 2, 46, dropY - 8);
         ctx.fill();
-        ctx.restore();
-      }
-
-      // --- PARANOID "!" ALERT ICON ---
-      if (isParanoid) {
-        ctx.save();
-        const bob = Math.sin(anim.t * 10) * 3;
-        ctx.translate(-68, -56 + bob);
-        ctx.fillStyle = '#f43f5e';
-        ctx.beginPath();
-        ctx.arc(0, 0, 12, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '800 15px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('!', 0, 1);
-        ctx.restore();
       }
 
       ctx.restore(); // End head group
+      ctx.restore(); // End Tajmul root transform
 
-      // --- 4. DRAW PARTICLES ---
-      ctx.save();
-      ctx.setTransform(anim.dpr, 0, 0, anim.dpr, 0, 0);
-      anim.particles.forEach((p) => {
+      // --- PARTICLES LAYER ---
+      for (let i = anim.particles.length - 1; i >= 0; i--) {
+        const p = anim.particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 120 * dt;
+        p.life -= dt * 0.95;
+        if (p.life <= 0) {
+          anim.particles.splice(i, 1);
+          continue;
+        }
         ctx.save();
-        ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rot);
-        ctx.font = `${p.size}px sans-serif`;
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.font = `${Math.round(p.size)}px sans-serif`;
         ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        const glyph = p.type === 'coin' ? '💸'
-          : p.type === 'heart' ? '💖'
-          : p.type === 'sweat' ? '👀'
-          : '✨';
-        ctx.fillText(glyph, 0, 0);
+        ctx.fillText(p.emoji, p.x, p.y);
         ctx.restore();
-      });
-      ctx.restore();
-
-      ctx.restore();
+      }
     }
 
-    let lastFrameTime = 0;
-    function animateLoop(ts) {
-      if (!lastFrameTime) lastFrameTime = ts;
-      const dt = Math.min(0.05, (ts - lastFrameTime) / 1000);
-      lastFrameTime = ts;
+    function animateLoop(now) {
+      const dt = Math.min(0.05, (now - anim.lastFrame) / 1000);
+      anim.lastFrame = now;
+      anim.time += dt;
 
-      updateRig(dt);
-      drawTajmul();
+      // Smooth eye tracking
+      anim.lookX += (anim.targetLookX - anim.lookX) * Math.min(1, dt * 8);
+      anim.lookY += (anim.targetLookY - anim.lookY) * Math.min(1, dt * 8);
+
+      // Blinking logic
+      anim.blinkTimer -= dt;
+      if (anim.blinkTimer <= 0) {
+        if (!anim.isBlinking) {
+          anim.isBlinking = true;
+          anim.blinkTimer = 0.13;
+        } else {
+          anim.isBlinking = false;
+          anim.blinkTimer = 2.2 + Math.random() * 3.0;
+        }
+      }
+
+      // Paranoid darting side-eye timer
+      anim.paranoidGlanceTimer -= dt;
+      if (anim.paranoidGlanceTimer <= 0) {
+        anim.paranoidGlanceDir = Math.random() < 0.5 ? -1 : 1;
+        anim.paranoidGlanceTimer = 0.7 + Math.random() * 1.1;
+      }
+
+      if (anim.speakingTimer > 0) anim.speakingTimer = Math.max(0, anim.speakingTimer - dt);
+      if (anim.laughTimer > 0) anim.laughTimer = Math.max(0, anim.laughTimer - dt);
+      if (anim.pokeShake > 0) anim.pokeShake = Math.max(0, anim.pokeShake - dt * 2.5);
+
+      drawTajmul(dt);
       requestAnimationFrame(animateLoop);
     }
 
     /* -------------------------------------------------------------------------
-       8. UI RENDERING & INTERACTIONS
+       7. UI RENDERING & INTERACTIONS
        ------------------------------------------------------------------------- */
+    const appShell = document.getElementById('appShell');
     const chatMessagesEl = document.getElementById('chatMessages');
     const quickChipsEl = document.getElementById('quickChips');
     const chatForm = document.getElementById('chatForm');
     const chatInput = document.getElementById('chatInput');
+    const sendBtn = document.getElementById('sendBtn');
     const stagePanel = document.getElementById('stagePanel');
+    const tapHintEl = document.getElementById('tapHint');
 
     let isTyping = false;
+    let typingTimeoutId = null;
+
+    function scrollChatToBottom() {
+      requestAnimationFrame(() => {
+        chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+      });
+    }
+
+    function setControlsBusy(busy) {
+      sendBtn.disabled = busy;
+      document.querySelectorAll('.action-pill, .chip-btn').forEach((el) => {
+        el.disabled = busy;
+      });
+    }
+
+    function cancelPendingReply() {
+      if (typingTimeoutId !== null) {
+        clearTimeout(typingTimeoutId);
+        typingTimeoutId = null;
+      }
+      isTyping = false;
+      removeTypingIndicator();
+      setControlsBusy(false);
+    }
 
     function showToast(msg) {
       const container = document.getElementById('toastContainer');
@@ -2301,15 +2186,15 @@
       document.getElementById('paranoiaVal').textContent = `${slot.paranoia}%`;
       document.getElementById('trustBar').style.width = `${slot.trust}%`;
       document.getElementById('paranoiaBar').style.width = `${slot.paranoia}%`;
-      document.getElementById('muteIcon').textContent = SoundFX.muted ? '🔇' : '🔊';
+      document.getElementById('muteIcon').innerHTML = SoundFX.muted ? ICON_SOUND_OFF : ICON_SOUND_ON;
 
       const moodMap = {
-        happy: { emoji: '😊', label: 'Friendly', status: 'Online • Chill', alert: false },
-        laughing: { emoji: '😆', label: 'Laughing', status: 'Online • Hehehe!', alert: false },
-        curious: { emoji: '🤔', label: 'Curious', status: 'Online • Is it?', alert: false },
-        scheming: { emoji: '🤑', label: 'Free Money!', status: 'Online • Opportunistic', alert: false },
-        paranoid: { emoji: '🤨', label: 'Paranoid', status: 'Checking behind him...', alert: true },
-        extreme_paranoid: { emoji: '👀', label: 'FULL PARANOIA', status: 'ALERT • Side-eye active!', alert: true }
+        happy: { emoji: '😊', label: 'Friendly', status: 'Chill', alert: false },
+        laughing: { emoji: '😆', label: 'Laughing', status: 'Hehehe!', alert: false },
+        curious: { emoji: '🤔', label: 'Curious', status: 'Is it?', alert: false },
+        scheming: { emoji: '🤑', label: 'Free Money!', status: 'Free Money', alert: false },
+        paranoid: { emoji: '🤨', label: 'Paranoid', status: 'Checking...', alert: true },
+        extreme_paranoid: { emoji: '👀', label: 'FULL PARANOIA', status: 'Side-eye!', alert: true }
       };
 
       const info = moodMap[slot.mood] || moodMap.happy;
@@ -2326,54 +2211,65 @@
 
     function renderQuickChips() {
       const slot = getActiveSlot();
-      let pool = QUICK_CHIP_POOLS.normal;
-      if (slot.paranoia >= 55) pool = QUICK_CHIP_POOLS.paranoid;
-      else if (slot.trust >= 75) pool = QUICK_CHIP_POOLS.highTrust;
+      const chips = slot && slot.paranoia >= 60
+        ? [
+            'Relax Tajmul, nobody is watching!',
+            'Show me your big fish!',
+            'Want some free money?',
+            'Why are you doing this?'
+          ]
+        : [
+            'You can have 50% of my money',
+            'Wait, someone is behind you...',
+            'I wrote a cool AI prompt',
+            'Why are you doing that?',
+            'Do you speedcube?'
+          ];
 
       quickChipsEl.innerHTML = '';
-      pool.forEach((text) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'chip-btn';
-        btn.textContent = text;
-        btn.addEventListener('click', () => {
-          SoundFX.init();
+      chips.forEach((text) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip-btn';
+        b.textContent = text;
+        b.disabled = isTyping;
+        b.addEventListener('click', () => {
           SoundFX.playClick();
           sendUserMessage(text);
         });
-        quickChipsEl.appendChild(btn);
+        quickChipsEl.appendChild(b);
       });
     }
 
     function appendMessageBubble(msg) {
       const row = document.createElement('div');
-      const isParanoidMsg = msg.sender === 'tajmul' && (msg.mood === 'paranoid' || msg.mood === 'extreme_paranoid');
-      row.className = `msg-row ${msg.sender}${isParanoidMsg ? ' paranoid-msg' : ''}`;
+      const isParanoidMsg = msg.mood === 'paranoid' || msg.mood === 'extreme_paranoid';
+      row.className = `msg-row ${msg.sender}${isParanoidMsg ? ' paranoid' : ''}`;
 
-      if (msg.sender !== 'system') {
-        const meta = document.createElement('div');
-        meta.className = 'msg-meta';
-        meta.textContent = msg.sender === 'tajmul' ? 'Tajmul' : 'You';
-        row.appendChild(meta);
-      }
+      const meta = document.createElement('div');
+      meta.className = 'msg-meta';
+      meta.textContent = msg.sender === 'user' ? 'You' : 'Tajmul';
 
       const bubble = document.createElement('div');
       bubble.className = 'msg-bubble';
       bubble.textContent = msg.text;
-      row.appendChild(bubble);
 
+      row.appendChild(meta);
+      row.appendChild(bubble);
       chatMessagesEl.appendChild(row);
-      chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+      scrollChatToBottom();
     }
 
     function renderAllMessages() {
       const slot = getActiveSlot();
+      if (!slot) return;
       chatMessagesEl.innerHTML = '';
       slot.messages.forEach((m) => appendMessageBubble(m));
-      chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+      scrollChatToBottom();
     }
 
     function showTypingIndicator() {
+      removeTypingIndicator();
       const row = document.createElement('div');
       row.id = 'typingRow';
       row.className = 'msg-row tajmul';
@@ -2384,7 +2280,7 @@
         </div>
       `;
       chatMessagesEl.appendChild(row);
-      chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+      scrollChatToBottom();
     }
 
     function removeTypingIndicator() {
@@ -2394,10 +2290,13 @@
 
     function sendUserMessage(rawText, forcedAction = null) {
       if (isTyping) return;
-      const text = rawText.trim();
+      const text = (rawText || '').trim();
       if (!text && !forcedAction) return;
 
       const slot = getActiveSlot();
+      if (!slot) return;
+      const targetSlotId = appStore.activeSlotId;
+
       if (text) {
         const userMsg = { sender: 'user', text, time: Date.now() };
         slot.messages.push(userMsg);
@@ -2407,10 +2306,17 @@
       }
 
       isTyping = true;
+      setControlsBusy(true);
       showTypingIndicator();
 
-      const delay = 420 + Math.random() * 480;
-      setTimeout(() => {
+      const delay = 360 + Math.random() * 340;
+      typingTimeoutId = setTimeout(() => {
+        typingTimeoutId = null;
+        if (appStore.activeSlotId !== targetSlotId) {
+          isTyping = false;
+          setControlsBusy(false);
+          return;
+        }
         removeTypingIndicator();
         const result = generateTajmulReply(text, forcedAction);
         const tajMsg = {
@@ -2434,70 +2340,102 @@
         spawnParticles(result.particle, result.mood === 'extreme_paranoid' ? 12 : 7);
 
         isTyping = false;
+        setControlsBusy(false);
       }, delay);
     }
 
-    /* -------------------------------------------------------------------------
-       9. DIRECT INTERACTIONS ON TAJMUL CANVAS (EYES FOLLOW + TAP REACTIONS)
-       ------------------------------------------------------------------------- */
-    function handlePointerMove(clientX, clientY) {
-      const slot = getActiveSlot();
-      if (slot && (slot.mood === 'paranoid' || slot.mood === 'extreme_paranoid')) return;
+    // Form submit
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = chatInput.value;
+      if (!val.trim()) return;
+      chatInput.value = '';
+      sendUserMessage(val);
+    });
+
+    // Stage quick action buttons
+    document.getElementById('actMoney').addEventListener('click', () => {
+      sendUserMessage('Here is some free money for you, Tajmul!', 'money');
+    });
+    document.getElementById('actFish').addEventListener('click', () => {
+      sendUserMessage('Tell me about that huge fish you caught!', 'fish');
+    });
+    document.getElementById('actCalm').addEventListener('click', () => {
+      sendUserMessage('Relax Tajmul, everything is totally fine!', 'calm');
+    });
+
+    // Pointer tracking & direct tap on Tajmul
+    function updatePointerLook(clientX, clientY) {
       const rect = canvasWrap.getBoundingClientRect();
-      const nx = ((clientX - rect.left) / rect.width - 0.5) * 2;
-      const ny = ((clientY - rect.top) / rect.height - 0.5) * 2;
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = ((clientY - rect.top) / rect.height) * 2 - 1;
       anim.targetLookX = Math.max(-1, Math.min(1, nx));
       anim.targetLookY = Math.max(-1, Math.min(1, ny));
     }
 
-    window.addEventListener('pointermove', (e) => {
-      handlePointerMove(e.clientX, e.clientY);
-    }, { passive: true });
+    canvasWrap.addEventListener('pointermove', (e) => updatePointerLook(e.clientX, e.clientY));
+    canvasWrap.addEventListener('pointerleave', () => {
+      anim.targetLookX = 0;
+      anim.targetLookY = 0;
+    });
 
     canvasWrap.addEventListener('click', (e) => {
       SoundFX.init();
+      if (tapHintEl) tapHintEl.classList.add('hidden');
       anim.pokeShake = 1;
       const rect = canvasWrap.getBoundingClientRect();
-      const relY = (e.clientY - rect.top) / rect.height;
-
+      const relY = (e.clientY - rect.top) / Math.max(1, rect.height);
       const slot = getActiveSlot();
-      if (relY < 0.45) {
-        // Patting his hair / head -> cute laugh!
+      if (!slot) return;
+
+      if (relY < 0.48) {
+        // Gentle head pat
+        slot.trust = Math.min(100, slot.trust + 3);
+        slot.paranoia = Math.max(0, slot.paranoia - 5);
+        slot.score += 5;
+        slot.mood = 'laughing';
+        anim.laughTimer = 0.8;
         SoundFX.playLaugh();
-        anim.laughTimer = 0.9;
-        spawnParticles('heart', 7);
-        slot.trust = Math.min(100, slot.trust + 2);
-        slot.paranoia = Math.max(0, slot.paranoia - 4);
-        slot.score += 3;
-        if (slot.paranoia < 50) slot.mood = 'laughing';
-        showToast('Tajmul: "Hehehe! Nice..and so on."');
+        spawnParticles('😊', 5);
+        showToast('Hehehe! Nice head pat..and so on.');
       } else {
-        // Poking his glasses / face -> slightly paranoid!
-        SoundFX.playParanoidSting();
-        spawnParticles('sweat', 6);
-        slot.paranoia = Math.min(100, slot.paranoia + 9);
-        if (slot.paranoia >= 50) slot.mood = slot.paranoia >= 80 ? 'extreme_paranoid' : 'paranoid';
-        showToast('Tajmul: "Is it? Why are you poking my glasses?..and so on."');
+        // Poked Tajmul's glasses -> instant paranoia spike
+        slot.paranoia = Math.min(100, slot.paranoia + 12);
+        slot.score += 5;
+        slot.mood = slot.paranoia >= 80 ? 'extreme_paranoid' : 'paranoid';
+        if (slot.paranoia >= 80) unlockAchievement('full_paranoia');
+        SoundFX.playParanoid();
+        spawnParticles('👀', 6);
+        showToast('Hey! Why did you poke my glasses? Is it safe?!');
       }
       saveStore();
       updateHUD();
     });
 
     /* -------------------------------------------------------------------------
-       10. MODALS: SAVE SLOTS & LORE/ACHIEVEMENTS
+       8. MODALS (SAVE SLOTS, NEW GAME, LORE & UNLOCKS)
        ------------------------------------------------------------------------- */
     function openModal(id) {
-      SoundFX.init();
-      SoundFX.playClick();
-      if (id === 'slotsModal') renderSlotsModal();
-      if (id === 'achieveModal') renderAchieveModal();
       document.getElementById(id).classList.add('open');
     }
 
     function closeModal(id) {
-      SoundFX.playClick();
       document.getElementById(id).classList.remove('open');
     }
+
+    document.querySelectorAll('[data-close]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        SoundFX.playClick();
+        closeModal(btn.getAttribute('data-close'));
+      });
+    });
+
+    document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) closeModal(backdrop.id);
+      });
+    });
 
     function renderSlotsModal() {
       document.getElementById('highScoreDisplay').textContent = appStore.highScore;
@@ -2505,41 +2443,36 @@
       const list = document.getElementById('slotsList');
       list.innerHTML = '';
 
-      const slotIds = Object.keys(appStore.slots).sort((a, b) => {
-        return (appStore.slots[b].updatedAt || 0) - (appStore.slots[a].updatedAt || 0);
-      });
-
+      const slotIds = Object.keys(appStore.slots);
       slotIds.forEach((id) => {
         const s = appStore.slots[id];
         const isActive = id === appStore.activeSlotId;
+
         const card = document.createElement('div');
-        card.className = `slot-item${isActive ? ' active-slot' : ''}`;
+        card.className = `slot-card${isActive ? ' active' : ''}`;
 
-        const dateStr = new Date(s.updatedAt || Date.now()).toLocaleDateString(undefined, {
-          month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
-        });
-
-        card.innerHTML = `
-          <div class="slot-top">
-            <div class="slot-name">${s.name} ${isActive ? '<span style="color:#60a5fa; font-size:11px;">(Active)</span>' : ''}</div>
-            <span style="font-size:11px; color:var(--text-muted);">${dateStr}</span>
-          </div>
-          <div class="slot-stats">
-            <span>★ ${s.score}</span>
-            <span>💖 ${s.trust}%</span>
-            <span>👀 ${s.paranoia}%</span>
-            <span>💬 ${s.messageCount} msgs</span>
-          </div>
-          <div class="slot-actions"></div>
+        const top = document.createElement('div');
+        top.className = 'slot-top';
+        top.innerHTML = `
+          <span class="slot-name">${s.name}</span>
+          ${isActive ? '<span class="slot-badge">ACTIVE</span>' : ''}
         `;
 
-        const actions = card.querySelector('.slot-actions');
+        const meta = document.createElement('div');
+        meta.className = 'slot-meta';
+        meta.textContent = `Score: ${s.score} • Trust: ${s.trust}% • Paranoia: ${s.paranoia}% • ${s.messages.length} msgs`;
+
+        const actions = document.createElement('div');
+        actions.className = 'slot-actions';
 
         if (!isActive) {
           const loadBtn = document.createElement('button');
+          loadBtn.type = 'button';
           loadBtn.className = 'btn-sm success';
           loadBtn.textContent = 'Load';
           loadBtn.addEventListener('click', () => {
+            SoundFX.playClick();
+            cancelPendingReply();
             appStore.activeSlotId = id;
             saveStore();
             renderAllMessages();
@@ -2551,9 +2484,12 @@
         }
 
         const resetBtn = document.createElement('button');
+        resetBtn.type = 'button';
         resetBtn.className = 'btn-sm';
         resetBtn.textContent = 'Reset';
         resetBtn.addEventListener('click', () => {
+          SoundFX.playClick();
+          if (isActive) cancelPendingReply();
           appStore.slots[id] = createFreshSlot(id, s.name);
           saveStore();
           if (isActive) {
@@ -2567,9 +2503,12 @@
 
         if (slotIds.length > 1) {
           const delBtn = document.createElement('button');
+          delBtn.type = 'button';
           delBtn.className = 'btn-sm danger';
           delBtn.textContent = 'Delete';
           delBtn.addEventListener('click', () => {
+            SoundFX.playClick();
+            if (isActive) cancelPendingReply();
             delete appStore.slots[id];
             if (isActive) {
               appStore.activeSlotId = Object.keys(appStore.slots)[0];
@@ -2583,74 +2522,60 @@
           actions.appendChild(delBtn);
         }
 
+        card.appendChild(top);
+        card.appendChild(meta);
+        card.appendChild(actions);
         list.appendChild(card);
       });
     }
 
-    function renderAchieveModal() {
-      const list = document.getElementById('achieveList');
+    function renderAchievementsModal() {
+      const list = document.getElementById('achList');
       list.innerHTML = '';
       ACHIEVEMENTS.forEach((a) => {
-        const unlocked = appStore.globalUnlocks.includes(a.id);
-        const item = document.createElement('div');
-        item.className = `achieve-item${unlocked ? ' unlocked' : ''}`;
-        item.innerHTML = `
-          <div class="achieve-icon">${unlocked ? a.icon : '🔒'}</div>
-          <div class="achieve-info">
+        const unlocked = appStore.unlockedAchievements.includes(a.id);
+        const card = document.createElement('div');
+        card.className = `ach-card${unlocked ? ' unlocked' : ''}`;
+        card.innerHTML = `
+          <div class="ach-icon">${unlocked ? a.icon : '🔒'}</div>
+          <div class="ach-info">
             <h4>${a.title}</h4>
-            <p>${a.desc}</p>
+            <p>${unlocked ? a.desc : 'Keep chatting with Tajmul to discover this moment..and so on.'}</p>
           </div>
         `;
-        list.appendChild(item);
+        list.appendChild(card);
       });
     }
 
-    /* -------------------------------------------------------------------------
-       11. EVENT LISTENERS & BOOTSTRAP
-       ------------------------------------------------------------------------- */
-    chatForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      SoundFX.init();
-      const val = chatInput.value;
-      if (!val.trim()) return;
-      chatInput.value = '';
-      sendUserMessage(val);
+    // Header buttons
+    document.getElementById('btnSlots').addEventListener('click', () => {
+      SoundFX.playClick();
+      renderSlotsModal();
+      openModal('slotsModal');
     });
 
-    document.querySelectorAll('.action-pill').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        SoundFX.init();
-        SoundFX.playClick();
-        const act = btn.getAttribute('data-action');
-        const labels = {
-          money: "Hey Tajmul, look—free money!",
-          fish: "Check out this huge fish!",
-          calm: "Relax Tajmul, everything is totally fine!"
-        };
-        sendUserMessage(labels[act] || '', act);
-      });
+    document.getElementById('btnAchievements').addEventListener('click', () => {
+      SoundFX.playClick();
+      renderAchievementsModal();
+      openModal('achModal');
     });
 
     document.getElementById('btnMute').addEventListener('click', () => {
-      SoundFX.init();
       SoundFX.muted = !SoundFX.muted;
-      appStore.muted = SoundFX.muted;
       saveStore();
       updateHUD();
       if (!SoundFX.muted) SoundFX.playClick();
-      showToast(SoundFX.muted ? 'Sound Muted' : 'Sound On');
+      showToast(SoundFX.muted ? 'Sound Muted' : 'Sound Enabled');
     });
 
-    document.getElementById('btnSlots').addEventListener('click', () => openModal('slotsModal'));
-    document.getElementById('btnAchievements').addEventListener('click', () => openModal('achieveModal'));
     document.getElementById('btnUpdate').addEventListener('click', () => {
-      SoundFX.init();
       SoundFX.playClick();
       checkForAppUpdate(true);
     });
 
     document.getElementById('btnNewGame').addEventListener('click', () => {
       SoundFX.playClick();
+      cancelPendingReply();
       const count = Object.keys(appStore.slots).length + 1;
       const newId = `slot-${Date.now()}`;
       appStore.slots[newId] = createFreshSlot(newId, `Session ${count}`);
@@ -2662,26 +2587,39 @@
       showToast(`Started Session ${count}!`);
     });
 
-    document.querySelectorAll('[data-close-modal]').forEach((btn) => {
-      btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+    /* -------------------------------------------------------------------------
+       9. VIEWPORT SYNC (iOS KEYBOARD) & BOOTSTRAP
+       ------------------------------------------------------------------------- */
+    function syncViewportHeight() {
+      if (window.visualViewport) {
+        const vv = window.visualViewport;
+        appShell.style.height = `${vv.height}px`;
+        appShell.style.top = `${vv.offsetTop}px`;
+        const isKbOpen = window.innerHeight - vv.height > 140;
+        appShell.classList.toggle('keyboard-open', isKbOpen);
+        resizeCanvas();
+        scrollChatToBottom();
+      }
+    }
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', syncViewportHeight);
+      window.visualViewport.addEventListener('scroll', syncViewportHeight);
+    }
+
+    chatInput.addEventListener('focus', () => {
+      setTimeout(scrollChatToBottom, 250);
     });
 
-    document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
-      backdrop.addEventListener('click', (e) => {
-        if (e.target === backdrop) closeModal(backdrop.id);
-      });
-    });
-
-    // Resize handling for responsive high-DPI canvas
     if (typeof ResizeObserver !== 'undefined') {
       new ResizeObserver(() => resizeCanvas()).observe(canvasWrap);
     }
     window.addEventListener('resize', resizeCanvas);
 
-    // Boot everything cleanly on window.onload
     window.onload = function () {
       generateAndInjectAppIcon();
       loadStore();
+      syncViewportHeight();
       resizeCanvas();
       renderAllMessages();
       updateHUD();
