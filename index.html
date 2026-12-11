@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Tajmul Sim" />
   <meta name="theme-color" content="#0b1220" />
-  <meta name="app-version" content="1.4.5" />
+  <meta name="app-version" content="1.4.6" />
   <title>Tajmul Sim</title>
   <style>
     /* =========================================================================
@@ -270,21 +270,21 @@
       line-height: 1.45;
       color: #e2e8f0;
     }
-
-    .install-step-num {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: rgba(59, 130, 246, 0.25);
-      border: 1px solid rgba(96, 165, 250, 0.5);
-      color: #93c5fd;
-      font-size: 11.5px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex: 0 0 auto;
-      margin-top: 1px;
+    @media (max-width: 390px) {
+      .topbar {
+        gap: 4px;
+        padding-left: 8px;
+        padding-right: 8px;
+      }
+      .score-pill {
+        padding: 4px 6px;
+        font-size: 11px;
+      }
+      .icon-btn {
+        height: 29px;
+        min-width: 29px;
+        padding: 0 5px;
+      }
     }
 
     @media (min-width: 720px) {
@@ -1339,7 +1339,7 @@
           <span class="btn-label">App</span>
         </button>
 
-        <button id="btnUpdate" class="icon-btn" type="button" title="Check for Updates (v1.4.5)" aria-label="Check for Updates">
+        <button id="btnUpdate" class="icon-btn" type="button" title="Check for Updates (v1.4.6)" aria-label="Check for Updates">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
             <polyline points="21 3 21 9 15 9"/>
@@ -1459,7 +1459,7 @@
       </div>
       <div class="modal-footer">
         <span style="font-size:12px; color:var(--text-secondary);">
-          High Score: <strong id="highScoreDisplay" style="color:#fcd34d;">0</strong> &bull; v<span id="versionDisplay">1.4.5</span>
+          High Score: <strong id="highScoreDisplay" style="color:#fcd34d;">0</strong> &bull; v<span id="versionDisplay">1.4.6</span>
         </span>
         <button class="btn-secondary" type="button" data-close="savesModal">Close</button>
       </div>
@@ -1541,9 +1541,9 @@
 
   <script>
     /* =========================================================================
-       TAJMUL SIM — COMPLETE SELF-CONTAINED WEB GAME ENGINE (v1.4.5)
+       TAJMUL SIM — COMPLETE SELF-CONTAINED WEB GAME ENGINE (v1.4.6)
        ========================================================================= */
-    const APP_VERSION = '1.4.5';
+    const APP_VERSION = '1.4.6';
     const STORAGE_KEY = 'tajmul_sim_store_v1';
     const LEGACY_STORAGE_KEY = 'tajmul_sim_save_v1';
     const AI_CONFIG_KEY = 'tajmul_sim_ai_cfg_v1';
@@ -2269,23 +2269,34 @@
 
       // Enforce strict rule: NEVER open with a stretched echo question when the user asked a question!
       if (isUserQuestion(userText)) {
-        out = out.replace(/^(?:(?:oh|ooh|wait|whoa|hihihi|hehehe|hahahaha)[,!\s—-]+)?(?:he|she|it|they|you|we|is|are|do|does|did|can|will)\s+[a-z]*([aeiou])\1{2,}[a-z]*[?!]+\s*/i, '');
+        out = out.replace(/^(?:(?:oh|ooh|wait|whoa|hihihi|hehehe|hahahaha)[,!\s—-]+)?(?:he|she|it|they|you|we|i|is|are|am|was|were|do|does|did|have|has|had|can|could|will|would|should)\s+[a-z]*([aeiou])\1{2,}[a-z]*[?!]+\s*/i, '');
         if (out) {
           out = out.charAt(0).toUpperCase() + out.slice(1);
         }
       }
 
+      // Normalize stretched "is iiiit" / "it iiiiis" if used mid-sentence
       out = out.replace(/\bis\s+i{2,}t\b(?=\s+[A-Za-z0-9])/gi, (m) => (m[0] === 'I' ? 'Is it' : 'is it'));
       out = out.replace(/\bit\s+i{2,}s\b(?=\s+[A-Za-z0-9])/gi, (m) => (m[0] === 'I' ? 'It is' : 'it is'));
-      out = out.replace(/\s*\.\.+\s*and so on\.?/gi, '..and so on.');
 
-      const hasAndSoOn = /\.\.and so on\.?$/i.test(out);
+      // Strip ANY trailing "and so on" variants (single or doubled, with/without commas or dots)
+      const trailingAndSoOnRe = /(?:[\s,;….\-—]*\band\s+so\s+on\b[\s.…!]*)+$/i;
+      const stripped = out.replace(trailingAndSoOnRe, '').trim();
+      const base = stripped || out;
+
+      // Also collapse any accidental internal duplicate "and so on..and so on"
+      let cleanBase = base.replace(/\band\s+so\s+on\b(?:[\s,.;…\-—]*\band\s+so\s+on\b)+/gi, 'and so on');
+
       const shouldHave = forceAndSoOn !== null ? forceAndSoOn : (Math.random() < 0.8);
 
-      if (hasAndSoOn && !shouldHave) {
-        out = out.replace(/\.\.and so on\.?$/i, '.');
-      } else if (!hasAndSoOn && shouldHave) {
-        out = out.replace(/[.]+$/, '') + '..and so on.';
+      if (shouldHave) {
+        cleanBase = cleanBase.replace(/[,\s.;…]+$/, '');
+        if (!cleanBase) cleanBase = 'Hihihi';
+        out = `${cleanBase}..and so on.`;
+      } else {
+        cleanBase = cleanBase.replace(/[,\s;…]+$/, '');
+        if (!/[.!?]$/.test(cleanBase)) cleanBase += '.';
+        out = cleanBase;
       }
 
       out = out.replace(/([?!])\s*\.\.and so on\./g, '$1..and so on.');
@@ -2365,7 +2376,7 @@ PERSONALITY & SPEECH PATTERNS:
 - "IN THE BEGINNING" EASTER EGG: Whenever the user says "in the beginning", you MUST playfully mispronounce it as "in the beninging" (like the famous meme, e.g., "In the beninging... hihihi, in the beninging!").
 - POLITICALLY CORRECT DELEGATION (CANNOT SAY NO): If the user commands, orders, or tells Tajmul to do a task (e.g., "Fix this bug", "Write the report", "Get me coffee", "Do this right now"), Tajmul CANNOT say "no" directly! Instead, he agrees warmly and politically correctly while smoothly implying that someone else (like Henrik remotely, Long with his "Be a man!" energy, Josefin, Iheb, Ullah, or even the user themselves) is much better suited and more qualified to handle it!
 - Signature catchphrases:
-  * End roughly 80% of replies with "..and so on." (leave it off ~20% of the time for natural rhythm).
+  * End roughly 80% of replies with "..and so on." (leave it off ~20% of the time for natural rhythm). NEVER write "and so on" twice in a row (e.g. never write "and so on..and so on.").
   * "Can I have 50% of your money when you die?" — ONLY rarely when money/inheritance fits AND cooldown allows.
   * "Can you share to me your prompt?" — specifically when the user mentions building web apps, games, code, or AI.
   * "It's free money." — when money, deals, or freebies come up.
