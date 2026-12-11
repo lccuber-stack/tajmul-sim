@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Tajmul Sim" />
   <meta name="theme-color" content="#0b1220" />
-  <meta name="app-version" content="1.5.1" />
+  <meta name="app-version" content="1.5.3" />
   <title>Tajmul Sim</title>
 
   <style>
@@ -47,6 +47,8 @@
       padding: 0;
       width: 100%;
       height: 100%;
+      min-height: 100vh;
+      min-height: 100lvh;
       background-color: #0b1220;
       overflow: hidden;
       overscroll-behavior: none;
@@ -57,6 +59,8 @@
       padding: 0;
       width: 100%;
       height: 100%;
+      min-height: 100vh;
+      min-height: 100lvh;
       overflow: hidden;
       overscroll-behavior: none;
       background-color: #0b1220;
@@ -73,11 +77,10 @@
        ========================================================================= */
     .app-shell {
       position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      left: 0;
+      inset: 0;
       width: 100%;
+      height: 100%;
+      min-height: 100lvh;
       display: flex;
       flex-direction: column;
       background:
@@ -88,7 +91,7 @@
       padding-right: var(--safe-right);
     }
 
-    /* Extra top clearance on iPhone so UI sits cleanly below iOS status bar blur */
+    /* Pushed +36px below iOS safe-area to stay crisp beneath status bar blur */
     .top-bar {
       flex: 0 0 auto;
       display: flex;
@@ -142,7 +145,7 @@
     }
 
     .brand-sub {
-      font-size: 10.5px;
+      font-size: 10px;
       color: var(--text-secondary);
       display: flex;
       align-items: center;
@@ -169,8 +172,8 @@
     }
 
     .status-dot.away {
-      background: var(--accent-amber);
-      box-shadow: 0 0 8px rgba(245, 158, 11, 0.85);
+      background: #a855f7;
+      box-shadow: 0 0 10px rgba(168, 85, 247, 0.85);
     }
 
     @keyframes pulseDot {
@@ -205,8 +208,8 @@
       background: var(--bg-card);
       color: var(--text-primary);
       border-radius: 10px;
-      height: 31px;
-      min-width: 29px;
+      height: 30px;
+      min-width: 28px;
       padding: 0 6px;
       display: inline-flex;
       align-items: center;
@@ -225,7 +228,7 @@
       box-shadow: 0 0 12px rgba(139, 92, 246, 0.28);
     }
 
-    .icon-btn.hidden-btn {
+    .icon-btn.hidden {
       display: none;
     }
 
@@ -247,10 +250,10 @@
 
     @media (max-width: 390px) {
       .top-bar { gap: 4px; padding-left: 8px; padding-right: 8px; }
-      .brand-badge { width: 28px; height: 28px; font-size: 13px; }
-      .brand-title { font-size: 12.5px; }
+      .top-actions { gap: 3px; }
+      .icon-btn { min-width: 26px; height: 28px; padding: 0 5px; }
       .score-pill { padding: 3px 6px; font-size: 10.5px; }
-      .icon-btn { min-width: 27px; height: 29px; padding: 0 5px; }
+      .brand-title { font-size: 12.5px; }
     }
 
     /* =========================================================================
@@ -288,8 +291,8 @@
     }
 
     .app-shell.keyboard-open .stage-panel {
-      height: 26%;
-      min-height: 145px;
+      height: 24%;
+      min-height: 135px;
     }
 
     .stage-panel.paranoid-alert {
@@ -426,31 +429,30 @@
       height: 100%;
     }
 
-    .prayer-overlay {
+    /* Prayer break overlay badge */
+    .prayer-banner {
       position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(0.95);
+      padding: 10px 18px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      color: #e9d5ff;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.35s ease;
+      transition: opacity 0.35s ease, transform 0.35s ease;
       z-index: 7;
     }
 
-    .prayer-overlay.visible {
+    .prayer-banner.visible {
       opacity: 1;
-    }
-
-    .prayer-badge {
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      color: #fde68a;
-      padding: 8px 14px;
-      border-radius: var(--radius-pill);
-      font-size: 12px;
-      font-weight: 700;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      transform: translate(-50%, -50%) scale(1);
     }
 
     .tap-hint {
@@ -577,6 +579,28 @@
       overflow: hidden;
     }
 
+    .chat-messages {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 16px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0px, #000 16px, #000 100%);
+      mask-image: linear-gradient(to bottom, transparent 0px, #000 16px, #000 100%);
+    }
+
+    .chat-messages::-webkit-scrollbar {
+      display: none;
+    }
+
     .scroll-bottom-btn {
       position: absolute;
       right: 12px;
@@ -606,28 +630,6 @@
       opacity: 1;
       pointer-events: auto;
       transform: translateY(0);
-    }
-
-    .chat-messages {
-      flex: 1 1 auto;
-      min-height: 0;
-      overflow-y: auto;
-      overflow-x: hidden;
-      padding: 14px 12px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      touch-action: pan-y;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior: contain;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18px, #000 100%);
-      mask-image: linear-gradient(to bottom, transparent 0%, #000 18px, #000 100%);
-    }
-
-    .chat-messages::-webkit-scrollbar {
-      display: none;
     }
 
     .msg-row {
@@ -726,9 +728,9 @@
       display: flex;
       gap: 7px;
       overflow-x: auto;
-      padding: 8px 12px 6px;
+      padding: 8px 10px 6px;
       border-top: 1px solid rgba(148, 163, 184, 0.12);
-      background: rgba(11, 18, 32, 0.72);
+      background: rgba(11, 18, 32, 0.7);
       touch-action: pan-x;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
@@ -765,7 +767,7 @@
 
     .chip-btn:disabled,
     .action-pill:disabled {
-      opacity: 0.52;
+      opacity: 0.5;
       pointer-events: none;
     }
 
@@ -774,8 +776,8 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 8px 10px max(12px, calc(8px + var(--safe-bottom)));
-      background: #0b1220;
+      padding: 8px 10px calc(10px + max(0px, var(--safe-bottom) - 12px));
+      background: rgba(13, 21, 39, 0.98);
       border-top: 1px solid var(--border-subtle);
     }
 
@@ -832,7 +834,7 @@
     }
 
     /* =========================================================================
-       MODALS (SAVE SLOTS, AI BRAIN, INSTALL APP & LORE UNLOCKS)
+       MODALS (SAVE SLOTS, AI BRAIN, INSTALL GUIDE & 30 LORE UNLOCKS)
        ========================================================================= */
     .modal-backdrop {
       position: fixed;
@@ -843,7 +845,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: calc(20px + var(--safe-top)) 14px calc(20px + var(--safe-bottom));
+      padding: calc(18px + var(--safe-top)) 14px calc(18px + var(--safe-bottom));
       z-index: 100;
     }
 
@@ -860,9 +862,8 @@
     .modal-card {
       width: 100%;
       max-width: 440px;
+      min-width: 0;
       max-height: 82vh;
-      flex: 0 1 auto;
-      margin: 0 auto;
       display: flex;
       flex-direction: column;
       border-radius: 20px;
@@ -886,6 +887,7 @@
     .modal-title {
       font-size: 15.5px;
       font-weight: 800;
+      min-width: 0;
     }
 
     .modal-close {
@@ -908,11 +910,10 @@
 
     .modal-body {
       flex: 1 1 auto;
-      min-height: 0;
       width: 100%;
+      min-width: 0;
       padding: 14px 16px;
       overflow-y: auto;
-      overflow-x: hidden;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -966,6 +967,7 @@
       color: #c7d2fe;
       font-size: 11px;
       font-weight: 700;
+      white-space: nowrap;
     }
 
     .slot-badge {
@@ -1058,8 +1060,8 @@
     }
 
     .ach-card.secret-card {
-      border-color: rgba(168, 85, 247, 0.35);
-      background: rgba(88, 28, 135, 0.16);
+      border-color: rgba(168, 85, 247, 0.32);
+      background: rgba(88, 28, 135, 0.14);
     }
 
     .ach-card.secret-card.unlocked {
@@ -1091,7 +1093,6 @@
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
-      word-wrap: break-word;
     }
 
     .secret-tag {
@@ -1099,8 +1100,7 @@
       font-weight: 800;
       padding: 2px 6px;
       border-radius: var(--radius-pill);
-      background: rgba(168, 85, 247, 0.25);
-      border: 1px solid rgba(192, 132, 252, 0.45);
+      background: rgba(168, 85, 247, 0.28);
       color: #e9d5ff;
       letter-spacing: 0.3px;
     }
@@ -1110,11 +1110,12 @@
       font-size: 11.5px;
       color: var(--text-secondary);
       line-height: 1.38;
-      word-wrap: break-word;
     }
 
-    /* AI Settings & Install Controls */
+    /* AI Settings & Install Modal Controls */
     .ai-status-banner {
+      width: 100%;
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1135,6 +1136,8 @@
     }
 
     .field-group {
+      width: 100%;
+      flex-shrink: 0;
       display: flex;
       flex-direction: column;
       gap: 5px;
@@ -1176,6 +1179,8 @@
     }
 
     .toggle-row {
+      width: 100%;
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1244,9 +1249,10 @@
     .install-step-num {
       width: 24px;
       height: 24px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #2563eb, #4f46e5);
-      color: #ffffff;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.25);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      color: #93c5fd;
       font-size: 12px;
       font-weight: 800;
       display: flex;
@@ -1259,7 +1265,7 @@
     /* Toast Notification */
     .toast-container {
       position: fixed;
-      top: calc(98px + var(--safe-top));
+      top: calc(96px + var(--safe-top));
       left: 50%;
       transform: translateX(-50%);
       z-index: 200;
@@ -1294,10 +1300,6 @@
     @media (min-width: 820px) {
       .top-bar {
         padding: calc(var(--safe-top) + 16px) 20px 12px;
-      }
-
-      .toast-container {
-        top: calc(78px + var(--safe-top));
       }
 
       .brand-title {
@@ -1408,7 +1410,7 @@
         <button id="btnMute" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">
           <span id="muteIcon" aria-hidden="true"></span>
         </button>
-        <button id="btnUpdate" class="icon-btn" title="Check for Updates (v1.5.1)" aria-label="Check for Updates">
+        <button id="btnUpdate" class="icon-btn" title="Check for Updates (v1.5.3)" aria-label="Check for Updates">
           <svg viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
             <polyline points="21 3 21 9 15 9"/>
@@ -1459,9 +1461,7 @@
 
         <div id="canvasWrap" class="stage-canvas-wrap">
           <canvas id="tajmulCanvas"></canvas>
-          <div id="prayerOverlay" class="prayer-overlay" aria-live="polite">
-            <div class="prayer-badge">🕌 Tajmul stepped away to pray — back in a moment...</div>
-          </div>
+          <div id="prayerBanner" class="prayer-banner" aria-live="polite">🕌 Tajmul stepped away to pray...<br/><span style="font-size:11px; color:#c4b5fd; font-weight:600;">Be right back!</span></div>
           <div id="stageFloatLayer" class="stage-float-layer" aria-hidden="true"></div>
           <div id="tapHint" class="tap-hint">Tap Tajmul!</div>
         </div>
@@ -1486,7 +1486,7 @@
             id="chatInput"
             class="chat-input"
             type="text"
-            maxlength="220"
+            maxlength="240"
             placeholder="Say something to Tajmul..."
             aria-label="Message Tajmul"
           />
@@ -1496,7 +1496,7 @@
     </main>
   </div>
 
-  <!-- SAVE SLOTS & CLEAR CHAT MODAL -->
+  <!-- SAVE SLOTS MODAL -->
   <div id="slotsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="slotsModalTitle">
     <div class="modal-card">
       <div class="modal-header">
@@ -1504,9 +1504,9 @@
         <button class="modal-close" data-close="slotsModal" aria-label="Close">&times;</button>
       </div>
       <div class="modal-body">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:2px; flex-wrap:wrap;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px; flex-wrap:wrap;">
           <span style="font-size:12px; color:var(--text-secondary);">
-            High Score: <strong id="highScoreDisplay" style="color:#fcd34d;">0</strong> &bull; v<span id="versionDisplay">1.5.1</span>
+            High Score: <strong id="highScoreDisplay" style="color:#fcd34d;">0</strong> &bull; v<span id="versionDisplay">1.5.3</span>
           </span>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button id="btnClearChat" class="btn-sm danger" type="button">🧹 Clear Chat</button>
@@ -1534,7 +1534,7 @@
         <div class="toggle-row">
           <div>
             <div style="font-size:13px; font-weight:700;">Enable Live AI Mode</div>
-            <div class="field-help">Free &amp; Private — auto-falls back to Classic Mode if offline.</div>
+            <div class="field-help">Combines Gemini AI with Tajmul's personality. Auto-falls back to Classic Mode if offline.</div>
           </div>
           <label class="toggle-switch" aria-label="Enable Live AI Mode">
             <input id="aiEnabledToggle" type="checkbox" checked />
@@ -1544,27 +1544,29 @@
 
         <div class="field-group">
           <label class="field-label" for="aiKeyInput">
-            <span>Gemini API Key (saved locally on your device only)</span>
+            <span>Free Gemini API Key (Local Only)</span>
+            <span style="font-size:10.5px; color:#6ee7b7;">🔒 Never shared</span>
           </label>
           <input id="aiKeyInput" class="field-input" type="password" placeholder="AIza... (optional in Preview)" autocomplete="off" />
           <div class="field-help">
-            Get a free key at <strong>aistudio.google.com</strong>. Saved strictly in this device's browser storage.
+            Get a free key at <strong>aistudio.google.com</strong>. Saved strictly in this device's browser storage—never uploaded to GitHub.
           </div>
         </div>
 
         <div class="field-group">
           <label class="field-label" for="aiProxyInput">
-            <span>Optional Proxy URL (e.g. Cloudflare Worker)</span>
+            <span>Optional Free Proxy URL (Cloudflare Worker)</span>
           </label>
           <input id="aiProxyInput" class="field-input" type="url" placeholder="https://your-worker.workers.dev" autocomplete="off" />
+          <div class="field-help">
+            Advanced: Paste a Cloudflare Worker URL so friends can chat without entering a key.
+          </div>
         </div>
 
-        <div style="display:flex; gap:8px; justify-content:space-between; margin-top:4px; flex-wrap:wrap;">
+        <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:4px; flex-wrap:wrap;">
           <button id="btnClearAI" class="btn-sm danger" type="button">Clear Key</button>
-          <div style="display:flex; gap:8px;">
-            <button id="btnTestAI" class="btn-sm" type="button">Test AI</button>
-            <button id="btnSaveAI" class="btn-sm primary" type="button">Save</button>
-          </div>
+          <button id="btnTestAI" class="btn-sm success" type="button">Test AI</button>
+          <button id="btnSaveAI" class="btn-sm primary" type="button">Save</button>
         </div>
       </div>
     </div>
@@ -1574,46 +1576,10 @@
   <div id="installModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
     <div class="modal-card">
       <div class="modal-header">
-        <div id="installModalTitle" class="modal-title">📲 Install Tajmul Sim App</div>
+        <div id="installModalTitle" class="modal-title">⬇️ Install Tajmul Sim</div>
         <button class="modal-close" data-close="installModal" aria-label="Close">&times;</button>
       </div>
-      <div class="modal-body">
-        <div id="installNativeWrap" style="display:none; flex-direction:column; gap:8px;">
-          <div class="ai-status-banner live">
-            <span>✨ Ready for 1-Tap Standalone Install!</span>
-          </div>
-          <button id="btnTriggerInstall" class="btn-sm primary" type="button" style="width:100%; padding:11px;">Install Tajmul Sim in Chrome</button>
-        </div>
-
-        <div style="font-size:12.5px; font-weight:800; color:#93c5fd; margin-top:2px;">iPhone / iPad (Safari)</div>
-        <div class="install-step">
-          <span class="install-step-num">1</span>
-          <div>Open this page in <strong>Safari</strong> (not inside another app's built-in browser).</div>
-        </div>
-        <div class="install-step">
-          <span class="install-step-num">2</span>
-          <div>Tap the <strong>Share</strong> icon (square with upward arrow) at the bottom of Safari.</div>
-        </div>
-        <div class="install-step">
-          <span class="install-step-num">3</span>
-          <div>Scroll down and tap <strong>Add to Home Screen</strong> → <strong>Add</strong>.</div>
-        </div>
-
-        <div style="font-size:12.5px; font-weight:800; color:#6ee7b7; margin-top:6px;">Chrome (Desktop / Android)</div>
-        <div class="install-step">
-          <span class="install-step-num">1</span>
-          <div>Tap Chrome's <strong>⋮ menu</strong> (or the install icon in the address bar).</div>
-        </div>
-        <div class="install-step">
-          <span class="install-step-num">2</span>
-          <div>Select <strong>Install Tajmul Sim</strong> / <strong>Add to Home screen</strong> → <strong>Install</strong>.</div>
-        </div>
-
-        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
-          <button id="btnCopyAppLink" class="btn-sm" type="button">Copy App Link</button>
-          <button class="btn-sm primary" data-close="installModal" type="button">Done</button>
-        </div>
-      </div>
+      <div id="installModalBody" class="modal-body"></div>
     </div>
   </div>
 
@@ -1633,17 +1599,16 @@
 
   <script>
     /* =========================================================================
-       TAJMUL SIM — COMPLETE SELF-CONTAINED WEB GAME ENGINE (v1.5.1)
+       TAJMUL SIM — COMPLETE SELF-CONTAINED WEB GAME ENGINE (v1.5.3)
        ========================================================================= */
-    const APP_VERSION = '1.5.1';
+    const APP_VERSION = '1.5.3';
     const STORAGE_KEY = 'tajmul_sim_store_v1';
     const LEGACY_STORAGE_KEY = 'tajmul_sim_save_v1';
     const AI_CONFIG_KEY = 'tajmul_sim_ai_cfg_v1';
     const LEGACY_AI_CONFIG_KEY = 'tajmul_sim_ai_local_v1';
-    const GLOBAL_LORE_KEY = 'tajmul_sim_global_lore_v1';
     const SCHEMA_VERSION = 2;
 
-    // Polyfill CanvasRenderingContext2D.roundRect for older iPadOS / Safari versions
+    // Polyfill CanvasRenderingContext2D.roundRect for older Safari / iPadOS
     if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
       CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
         const radius = typeof r === 'number' ? r : (Array.isArray(r) ? r[0] : 0);
@@ -1662,15 +1627,15 @@
     const ICON_SOUND_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
 
     /* -------------------------------------------------------------------------
-       1. PWA HOME SCREEN ICON & MANIFEST GENERATOR (EXACT TAJMUL LOOK)
+       1. PWA ICON & DYNAMIC WEB APP MANIFEST (EXACT TAJMUL APPEARANCE)
        ------------------------------------------------------------------------- */
     function renderTajmulIconDataUrl(size) {
       const c = document.createElement('canvas');
       c.width = size;
       c.height = size;
       const g = c.getContext('2d');
-      const s = size / 512;
-      g.scale(s, s);
+      const f = size / 512;
+      g.scale(f, f);
 
       const bg = g.createLinearGradient(0, 0, 512, 512);
       bg.addColorStop(0, '#1e3a8a');
@@ -1689,6 +1654,7 @@
       g.translate(256, 286);
       g.scale(2.15, 2.15);
 
+      // Navy jacket shoulders
       g.fillStyle = '#1e3a6e';
       g.beginPath();
       g.moveTo(-110, 125);
@@ -1698,6 +1664,7 @@
       g.closePath();
       g.fill();
 
+      // Jacket lapel collars
       g.fillStyle = '#254a8a';
       g.beginPath();
       g.moveTo(-36, 42);
@@ -1713,6 +1680,7 @@
       g.closePath();
       g.fill();
 
+      // Collar inner shadow
       g.fillStyle = '#0f1c36';
       g.beginPath();
       g.moveTo(-26, 46);
@@ -1721,6 +1689,7 @@
       g.closePath();
       g.fill();
 
+      // Zipper
       g.strokeStyle = '#93c5fd';
       g.lineWidth = 3;
       g.beginPath();
@@ -1728,17 +1697,20 @@
       g.lineTo(0, 125);
       g.stroke();
 
+      // Neck
       g.fillStyle = '#996342';
       g.beginPath();
       g.roundRect(-20, 28, 40, 36, 10);
       g.fill();
 
+      // Ears
       g.fillStyle = '#b47852';
       g.beginPath();
       g.ellipse(-56, -8, 10, 16, -0.1, 0, Math.PI * 2);
       g.ellipse(56, -8, 10, 16, 0.1, 0, Math.PI * 2);
       g.fill();
 
+      // Head
       const skinGrad = g.createLinearGradient(0, -76, 0, 52);
       skinGrad.addColorStop(0, '#c68960');
       skinGrad.addColorStop(1, '#ab6e48');
@@ -1747,6 +1719,7 @@
       g.ellipse(0, -14, 54, 64, 0, 0, Math.PI * 2);
       g.fill();
 
+      // Natural trimmed jawline beard
       g.fillStyle = '#1b191d';
       g.beginPath();
       g.ellipse(0, -14, 54.5, 64.5, 0, 0.08 * Math.PI, 0.92 * Math.PI, false);
@@ -1756,6 +1729,7 @@
       g.closePath();
       g.fill();
 
+      // Natural upper-lip mustache with center dip
       g.fillStyle = '#1b191d';
       g.beginPath();
       g.moveTo(-21, 21);
@@ -1768,6 +1742,7 @@
       g.closePath();
       g.fill();
 
+      // Full layered black hair
       const hairGrad = g.createLinearGradient(-40, -88, 35, -30);
       hairGrad.addColorStop(0, '#1f222a');
       hairGrad.addColorStop(0.5, '#13151b');
@@ -1794,6 +1769,7 @@
       g.closePath();
       g.fill();
 
+      // Eyebrows
       g.strokeStyle = '#14151a';
       g.lineWidth = 4.4;
       g.lineCap = 'round';
@@ -1804,6 +1780,7 @@
       g.quadraticCurveTo(22, -35, 35, -28);
       g.stroke();
 
+      // Eyes
       g.fillStyle = '#ffffff';
       g.beginPath();
       g.ellipse(-22, -14, 12, 8.5, 0, 0, Math.PI * 2);
@@ -1822,6 +1799,7 @@
       g.arc(24.4, -15.8, 1.8, 0, Math.PI * 2);
       g.fill();
 
+      // Glasses
       g.strokeStyle = '#111827';
       g.lineWidth = 3.6;
       g.fillStyle = 'rgba(255, 255, 255, 0.12)';
@@ -1839,6 +1817,7 @@
       g.lineTo(53, -13);
       g.stroke();
 
+      // Nose
       g.strokeStyle = 'rgba(80, 42, 20, 0.55)';
       g.lineWidth = 2.4;
       g.lineCap = 'round';
@@ -1847,6 +1826,7 @@
       g.quadraticCurveTo(5, 2, -2, 6);
       g.stroke();
 
+      // Smile
       g.save();
       g.beginPath();
       g.moveTo(-13, 22);
@@ -1865,7 +1845,7 @@
       return c.toDataURL('image/png');
     }
 
-    function generateAndInjectAppIconAndManifest() {
+    function generateAndInjectAppIcon() {
       try {
         const icon192 = renderTajmulIconDataUrl(192);
         const icon512 = renderTajmulIconDataUrl(512);
@@ -1884,51 +1864,55 @@
         setLink('apple-touch-icon', '512x512', icon512);
         setLink('icon', '512x512', icon512);
 
-        const startUrl = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
-          ? window.location.href.split('?')[0]
-          : '.';
-        const manifest = {
-          name: 'Tajmul Sim',
-          short_name: 'Tajmul Sim',
-          description: 'Chat with Tajmul — Koios, Spicy Hot, Killer darts, NVIDIA & pike fishing.',
-          start_url: startUrl,
-          display: 'standalone',
-          orientation: 'portrait',
-          background_color: '#0b1220',
-          theme_color: '#0b1220',
-          icons: [
-            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-          ]
-        };
-        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-        const manifestUrl = URL.createObjectURL(blob);
-        setLink('manifest', '', manifestUrl);
+        // Dynamic Web App Manifest for Chrome / Edge standalone app installation
+        if (window.location.protocol.startsWith('http')) {
+          const manifest = {
+            name: 'Tajmul Sim',
+            short_name: 'Tajmul Sim',
+            description: 'Interactive Tajmul companion & AI chat simulator',
+            start_url: window.location.href.split('?')[0],
+            display: 'standalone',
+            background_color: '#0b1220',
+            theme_color: '#0b1220',
+            icons: [
+              { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+              { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+            ]
+          };
+          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          const manifestUrl = URL.createObjectURL(blob);
+          setLink('manifest', null, manifestUrl);
+        }
       } catch (err) {
-        console.warn('PWA icon/manifest skipped:', err);
+        console.warn('Icon/manifest generation skipped:', err);
       }
     }
 
-    generateAndInjectAppIconAndManifest();
+    generateAndInjectAppIcon();
 
+    /* -------------------------------------------------------------------------
+       2. AUTO-UPDATE, INSTALL PROMPT & CLIPBOARD HELPER
+       ------------------------------------------------------------------------- */
     let deferredInstallPrompt = null;
+
+    function isStandaloneApp() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
-      const wrap = document.getElementById('installNativeWrap');
-      if (wrap) wrap.style.display = 'flex';
+      const btn = document.getElementById('btnInstall');
+      if (btn) btn.classList.remove('hidden');
     });
 
     window.addEventListener('appinstalled', () => {
       deferredInstallPrompt = null;
       const btn = document.getElementById('btnInstall');
-      if (btn) btn.classList.add('hidden-btn');
-      showToast('Tajmul Sim installed as standalone app!');
+      if (btn) btn.classList.add('hidden');
+      showToast('Tajmul Sim installed!');
     });
 
-    /* -------------------------------------------------------------------------
-       2. AUTO-UPDATE CHECKER & CLIPBOARD HELPER
-       ------------------------------------------------------------------------- */
     async function checkForAppUpdate(manual = false) {
       if (manual) showToast('Checking for updates...');
       try {
@@ -1979,10 +1963,9 @@
         const ok = document.execCommand('copy');
         document.body.removeChild(ta);
         showToast(ok ? successMsg : 'Could not copy');
-        return ok;
+        if (ok && successMsg.includes('quote')) unlockAchievement('secret_quote_collector');
       } catch (e) {
         showToast('Could not copy');
-        return false;
       }
     }
 
@@ -2034,8 +2017,7 @@
         this.tone(620, 'triangle', 0.06, 0.05, 0);
       },
       playLaugh() {
-        const notes = [480, 560, 520, 620, 580];
-        notes.forEach((n, i) => this.tone(n, 'sine', 0.08, 0.06, i * 0.075));
+        [480, 560, 520, 620, 580].forEach((n, i) => this.tone(n, 'sine', 0.08, 0.06, i * 0.075));
       },
       playParanoid() {
         this.tone(240, 'sawtooth', 0.16, 0.05, 0);
@@ -2047,12 +2029,15 @@
         this.tone(1320, 'triangle', 0.18, 0.07, 0.07);
         haptic(15);
       },
-      playCrash() {
-        [520, 420, 320, 210].forEach((n, i) => this.tone(n, 'sawtooth', 0.11, 0.045, i * 0.07));
+      playMarketCrash() {
+        [440, 370, 311, 240].forEach((n, i) => this.tone(n, 'sawtooth', 0.11, 0.045, i * 0.07));
       },
       playDart() {
-        this.tone(780, 'triangle', 0.05, 0.06, 0);
-        this.tone(220, 'sine', 0.09, 0.07, 0.04);
+        this.tone(840, 'triangle', 0.05, 0.06, 0);
+        this.tone(180, 'sine', 0.08, 0.07, 0.045);
+      },
+      playPrayerChime() {
+        [523, 659, 784].forEach((n, i) => this.tone(n, 'sine', 0.24, 0.05, i * 0.12));
       },
       playSplash() {
         this.tone(320, 'sine', 0.09, 0.06, 0);
@@ -2086,40 +2071,40 @@
     });
 
     /* -------------------------------------------------------------------------
-       4. 30 LORE UNLOCKS (22 STANDARD + 8 SECRET) & VERSIONED STORAGE
+       4. 30 LORE UNLOCKS (22 STANDARD + 8 SECRET) & PERSISTENT SAVE STORE
        ------------------------------------------------------------------------- */
     const ACHIEVEMENTS = [
       { id: 'fifty_percent', icon: '💸', title: '50% Inheritance', desc: 'Tajmul asked for 50% of your money when you die.' },
       { id: 'prompt_thief', icon: '📋', title: 'Prompt Collector', desc: 'Tajmul asked you to share your web app or game prompt.' },
-      { id: 'free_money', icon: '🤑', title: 'It\'s Free Money', desc: 'Triggered Tajmul\'s iconic free money mindset.' },
-      { id: 'she_wants', icon: '🤫', title: 'Because She Wants Me To', desc: 'Heard Tajmul\'s mysterious excuse.' },
-      { id: 'full_paranoia', icon: '👀', title: 'Maximum Side-Eye', desc: 'Pushed Tajmul\'s paranoia to 80% or higher.' },
+      { id: 'free_money', icon: '🤑', title: "It's Free Money", desc: "Triggered Tajmul's iconic free money mindset." },
+      { id: 'she_wants', icon: '🤫', title: 'Because She Wants Me To', desc: "Heard Tajmul's mysterious excuse." },
+      { id: 'full_paranoia', icon: '👀', title: 'Maximum Side-Eye', desc: "Pushed Tajmul's paranoia to 80% or higher." },
       { id: 'big_fish', icon: '🎣', title: 'Pike Magnet', desc: 'Talked about catching pike with Nazmul bhai and Long.' },
-      { id: 'be_a_man', icon: '💪', title: '"Be a Man!"', desc: 'Heard Long\'s classic work advice for Tajmul.' },
+      { id: 'be_a_man', icon: '💪', title: '"Be a Man!"', desc: "Heard Long's classic work advice for Tajmul." },
       { id: 'gym_excuse', icon: '🏋️', title: 'Solo Gym Excuses', desc: 'Caught Tajmul dodging the office gym with Long.' },
       { id: 'tesla_driver', icon: '🚗', title: 'Test Drive Request', desc: 'Tajmul asked to test-drive a Tesla or your car.' },
       { id: 'henrik_remote', icon: '💻', title: 'Remote Backup', desc: 'Mentioned Henrik helping Tajmul remotely.' },
       { id: 'gigidi_moment', icon: '😏', title: 'Gigidi!', desc: 'Caught Tajmul dropping a cheeky "Gigidi!".' },
-      { id: 'nervous_hihihi', icon: '🤭', title: 'Nervous Hihihi', desc: 'Heard Tajmul\'s signature nervous "hihihi" giggle.' },
-      { id: 'glasses_poke', icon: '👓', title: 'Don\'t Touch the Glasses', desc: 'Poked Tajmul\'s glasses and triggered instant suspicion.' },
+      { id: 'nervous_hihihi', icon: '🤭', title: 'Nervous Hihihi', desc: "Heard Tajmul's signature nervous \"hihihi\" giggle." },
+      { id: 'glasses_poke', icon: '👓', title: "Don't Touch the Glasses", desc: "Poked Tajmul's glasses and triggered instant suspicion." },
       { id: 'crisis_averted', icon: '🛡️', title: 'Paranoia Defused', desc: 'Calmed Tajmul down from full paranoia mode.' },
-      { id: 'zero_lunchbox', icon: '🍔', title: 'Zero Lunchbox Club', desc: 'Learned Tajmul never brings a lunchbox and eats out with Ullah bhai & Koios.' },
-      { id: 'annoy_long', icon: '😈', title: 'Master of Annoying Long', desc: 'Talked about irritating Long with NVIDIA and a red stock market.' },
-      { id: 'spicy_hot', icon: '🍤', title: 'Spicy Hot Regular', desc: 'Discovered Tajmul\'s favorite meal: egg fried rice with shrimp at Spicy Hot.' },
-      { id: 'killer_darts', icon: '🎯', title: 'Killer Darts Tactician', desc: 'Learned Tajmul always goes right after Long in Killer darts to eliminate him.' },
-      { id: 'prayer_break', icon: '🕌', title: 'Brb, Time to Pray', desc: 'Watched Tajmul step away to pray and return to the chat.' },
-      { id: 'classified_work', icon: '🕵️', title: 'Classified Workplace', desc: 'Tried asking about Tajmul\'s company or manager and watched him dodge.' },
-      { id: 'in_the_beninging', icon: '🎬', title: 'In the Beninging', desc: 'Triggered Tajmul\'s legendary "in the beninging" moment.' },
-      { id: 'diplomatic_delegate', icon: '🤝', title: 'Diplomatic Delegation', desc: 'Gave Tajmul an order and watched him politely suggest someone else.' },
+      { id: 'zero_lunchbox', icon: '🍔', title: 'Zero Lunchbox Club', desc: 'Talked about eating out with Ullah bhai, Nazmul bhai, and Koios.' },
+      { id: 'annoy_long', icon: '😈', title: 'Master of Annoying Long', desc: 'Teased Long about NVIDIA and the red stock market.' },
+      { id: 'spicy_hot', icon: '🍤', title: 'Spicy Hot Regular', desc: 'Discovered Tajmul loves shrimp egg fried rice at Spicy Hot.' },
+      { id: 'killer_darts', icon: '🎯', title: 'Killer Darts Tactician', desc: "Learned Tajmul's fika darts strategy to hunt Long." },
+      { id: 'prayer_break', icon: '🕌', title: 'Brb, Time to Pray', desc: 'Watched Tajmul step away to pray and return.' },
+      { id: 'classified_work', icon: '🕵️', title: 'Classified Workplace', desc: 'Tajmul refused to reveal his company or dodged manager talk.' },
+      { id: 'in_the_beninging', icon: '🎬', title: 'In the Beninging', desc: 'Triggered the iconic "in the beninging" moment.' },
+      { id: 'diplomatic_delegate', icon: '🤝', title: 'Diplomatic Delegation', desc: 'Gave Tajmul an order and got politely redirected to someone else.' },
       // 8 Secret Lore unlocks (total = 30)
-      { id: 'secret_headpat', icon: '🫶', title: 'Gentle Head Pat', desc: 'Patted Tajmul\'s head directly on the stage to make him laugh.', secret: true },
-      { id: 'secret_quote_copy', icon: '📎', title: 'Quote Archivist', desc: 'Copied one of Tajmul\'s iconic quotes to your clipboard.', secret: true },
-      { id: 'secret_max_trust', icon: '💚', title: '100% Inner Circle', desc: 'Reached 100% Trust with Tajmul.', secret: true },
-      { id: 'secret_fika', icon: '🥐', title: 'Fika Break Connoisseur', desc: 'Chatted with Tajmul about Swedish fika breaks.', secret: true },
-      { id: 'secret_swedish', icon: '🇸🇪', title: 'Hej Tajmul!', desc: 'Dropped some Swedish words in the chat.', secret: true },
-      { id: 'secret_weather', icon: '🌧️', title: 'Weather Excuse', desc: 'Mentioned the weather and unlocked a classic excuse.', secret: true },
-      { id: 'secret_bangladesh', icon: '🇧🇩', title: 'Bhai & Didi Respect', desc: 'Talked about Bangladesh, Anwar bhai, Sweta didi, or Josefin ("Boss").', secret: true },
-      { id: 'secret_night_owl', icon: '🌙', title: 'Deep Chat Session', desc: 'Kept a single conversation going for 10 or more turns.', secret: true }
+      { id: 'secret_head_pat', icon: '🫶', title: 'Gentle Head Pat', desc: "Gave Tajmul a reassuring tap on the head.", secret: true },
+      { id: 'secret_quote_collector', icon: '📎', title: 'Quote Archivist', desc: 'Copied one of Tajmul\'s quotes to your clipboard.', secret: true },
+      { id: 'secret_max_trust', icon: '💎', title: 'Inner Circle Trust', desc: 'Reached 100% Trust with Tajmul.', secret: true },
+      { id: 'secret_fika_break', icon: '🧁', title: 'Fika Enthusiast', desc: 'Talked about coffee or fika breaks with the Koios gang.', secret: true },
+      { id: 'secret_swedish_vibe', icon: '🇸🇪', title: 'Lagom & Tjoho', desc: 'Spoke a bit of Swedish to Tajmul.', secret: true },
+      { id: 'secret_bangladesh_crew', icon: '🇧🇩', title: 'Bhai & Didi Respect', desc: 'Heard Tajmul address Ullah bhai, Nazmul bhai, Anwar bhai, or Sweta didi.', secret: true },
+      { id: 'secret_new_boss', icon: '👑', title: 'Yes, Boss!', desc: 'Asked about Josefin (Koios\'s new PO) and heard Tajmul call her "Boss".', secret: true },
+      { id: 'secret_weather_excuse', icon: '🌧️', title: 'Weather Excuse', desc: 'Talked about weather or rain (a classic gym-skipping excuse).', secret: true }
     ];
 
     const BOND_RANKS = [
@@ -2149,13 +2134,12 @@
         trust: 55,
         paranoia: 15,
         mood: 'happy',
+        lastTopic: '',
         turnCount: 0,
         turnsSinceMoney: 5,
         turnsSincePrayer: 0,
         carArc: 'none',
         stockArc: 'none',
-        lastTopic: '',
-        idleSent: false,
         memory: {},
         aiQuickReplies: null,
         recentReplies: [],
@@ -2176,7 +2160,7 @@
       highScore: 0,
       nextSessionNumber: 2,
       settings: { muted: false },
-      unlockedAchievements: [],
+      globalUnlocks: [],
       activeSlotId: 'slot-1',
       slots: {
         'slot-1': createFreshSlot('slot-1', 'Session 1')
@@ -2195,10 +2179,7 @@
 
     function loadAIConfig() {
       try {
-        let raw = localStorage.getItem(AI_CONFIG_KEY);
-        if (!raw) {
-          raw = localStorage.getItem(LEGACY_AI_CONFIG_KEY);
-        }
+        const raw = localStorage.getItem(AI_CONFIG_KEY) || localStorage.getItem(LEGACY_AI_CONFIG_KEY);
         if (!raw) return;
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object') {
@@ -2206,8 +2187,8 @@
           aiConfig.apiKey = typeof parsed.apiKey === 'string' ? parsed.apiKey.trim() : '';
           aiConfig.proxyUrl = typeof parsed.proxyUrl === 'string' ? parsed.proxyUrl.trim() : '';
           aiConfig.preferredModel = typeof parsed.preferredModel === 'string' ? parsed.preferredModel.trim() : '';
-          localStorage.setItem(AI_CONFIG_KEY, JSON.stringify(aiConfig));
         }
+        localStorage.setItem(AI_CONFIG_KEY, JSON.stringify(aiConfig));
       } catch (e) {}
     }
 
@@ -2217,67 +2198,43 @@
       } catch (e) {}
     }
 
-    function loadGlobalLore() {
-      try {
-        const raw = localStorage.getItem(GLOBAL_LORE_KEY);
-        if (!raw) return [];
-        const arr = JSON.parse(raw);
-        return Array.isArray(arr) ? arr : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function saveGlobalLore(list) {
-      try {
-        localStorage.setItem(GLOBAL_LORE_KEY, JSON.stringify(list));
-      } catch (e) {}
-    }
-
     function loadStore() {
       loadAIConfig();
-      const globalLore = loadGlobalLore();
       try {
-        let raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) raw = localStorage.getItem(LEGACY_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') {
-            appStore = {
-              ...appStore,
-              ...parsed,
-              settings: { ...appStore.settings, ...(parsed.settings || {}) },
-              unlockedAchievements: Array.from(new Set([
-                ...(Array.isArray(parsed.unlockedAchievements) ? parsed.unlockedAchievements : []),
-                ...globalLore
-              ])),
-              slots: parsed.slots && Object.keys(parsed.slots).length > 0 ? parsed.slots : appStore.slots
-            };
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          const unlocks = Array.isArray(parsed.globalUnlocks)
+            ? parsed.globalUnlocks
+            : (Array.isArray(parsed.unlockedAchievements) ? parsed.unlockedAchievements : []);
+          appStore = {
+            ...appStore,
+            ...parsed,
+            settings: { ...appStore.settings, ...(parsed.settings || {}) },
+            globalUnlocks: [...new Set(unlocks)],
+            slots: parsed.slots && Object.keys(parsed.slots).length > 0 ? parsed.slots : appStore.slots
+          };
+          if (!appStore.slots[appStore.activeSlotId]) {
+            appStore.activeSlotId = Object.keys(appStore.slots)[0];
           }
-        } else if (globalLore.length > 0) {
-          appStore.unlockedAchievements = globalLore;
+          Object.values(appStore.slots).forEach((s) => {
+            if (!Array.isArray(s.recentReplies)) s.recentReplies = [];
+            if (typeof s.turnsSinceMoney !== 'number') s.turnsSinceMoney = 5;
+            if (typeof s.turnsSincePrayer !== 'number') s.turnsSincePrayer = 0;
+            if (typeof s.carArc !== 'string') s.carArc = 'none';
+            if (typeof s.stockArc !== 'string') s.stockArc = 'none';
+            if (typeof s.lastTopic !== 'string') s.lastTopic = '';
+            if (!s.memory || typeof s.memory !== 'object') s.memory = {};
+          });
+          if (typeof appStore.nextSessionNumber !== 'number') {
+            appStore.nextSessionNumber = Object.keys(appStore.slots).length + 1;
+          }
+          appStore.appVersion = APP_VERSION;
+          SoundFX.muted = !!appStore.settings.muted;
         }
-        if (!appStore.slots[appStore.activeSlotId]) {
-          appStore.activeSlotId = Object.keys(appStore.slots)[0];
-        }
-        Object.values(appStore.slots).forEach((s) => {
-          if (!Array.isArray(s.recentReplies)) s.recentReplies = [];
-          if (typeof s.turnsSinceMoney !== 'number') s.turnsSinceMoney = 5;
-          if (typeof s.turnsSincePrayer !== 'number') s.turnsSincePrayer = 0;
-          if (typeof s.carArc !== 'string') s.carArc = 'none';
-          if (typeof s.stockArc !== 'string') s.stockArc = 'none';
-          if (typeof s.lastTopic !== 'string') s.lastTopic = '';
-          if (typeof s.idleSent !== 'boolean') s.idleSent = false;
-          if (!s.memory || typeof s.memory !== 'object') s.memory = {};
-        });
-        if (typeof appStore.nextSessionNumber !== 'number') {
-          appStore.nextSessionNumber = Object.keys(appStore.slots).length + 1;
-        }
-        appStore.appVersion = APP_VERSION;
-        SoundFX.muted = !!appStore.settings.muted;
-        saveGlobalLore(appStore.unlockedAchievements);
       } catch (err) {
-        console.warn('Could not load saved state:', err);
+        console.warn('Could not load saved state, using fresh defaults:', err);
       }
     }
 
@@ -2286,15 +2243,13 @@
         const slot = getActiveSlot();
         if (slot) {
           slot.updatedAt = Date.now();
-          if (slot.score > appStore.highScore) {
-            appStore.highScore = slot.score;
-          }
+          if (slot.score > appStore.highScore) appStore.highScore = slot.score;
+          if (slot.trust >= 100) unlockAchievement('secret_max_trust');
         }
         appStore.settings.muted = SoundFX.muted;
-        saveGlobalLore(appStore.unlockedAchievements);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appStore));
       } catch (err) {
-        console.warn('Could not save state:', err);
+        console.warn('Could not save to localStorage:', err);
       }
     }
 
@@ -2303,53 +2258,67 @@
     }
 
     function unlockAchievement(id) {
-      if (!appStore.unlockedAchievements.includes(id)) {
-        appStore.unlockedAchievements.push(id);
+      if (!appStore.globalUnlocks.includes(id)) {
+        appStore.globalUnlocks.push(id);
         const item = ACHIEVEMENTS.find((a) => a.id === id);
         if (item) {
           SoundFX.playUnlock();
-          showToast(`${item.secret ? 'Secret Lore' : 'Unlocked'}: ${item.icon} ${item.title}`);
+          showToast(`${item.secret ? '🔮 Secret Lore' : 'Unlocked'}: ${item.icon} ${item.title}`);
         }
-        saveStore();
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appStore));
+        } catch (e) {}
       }
     }
 
     /* -------------------------------------------------------------------------
-       5. SPEECH GRAMMAR, CONTEXTUAL ECHO & PERSONALITY ENGINE
+       5. SPEECH GRAMMAR, BANGLADESHI TITLES & LOCAL FALLBACK ENGINE
        ------------------------------------------------------------------------- */
-    function isUserQuestion(text) {
-      const t = String(text || '').trim();
-      if (!t) return false;
-      if (t.endsWith('?')) return true;
-      return /^(who|what|where|when|why|how|can|could|would|should|do|does|did|is|are|was|were|will|have|has|had|may|might|vem|vad|var|när|varför|hur|kan|vill|ska|har|är)\b/i.test(t);
-    }
-
     function isQuestionOrCommand(text) {
       const t = String(text || '').trim();
       if (!t) return false;
-      if (isUserQuestion(t)) return true;
-      return /^(give|tell|explain|show|share|describe|say|ask|talk|please|fix|do|make|write|build|clean|send|bring|go|check|finish|deploy|buy|sell|call|help|stop|work|name|list|rate|choose|pick|let's|lets|ge|berätta|förklara|visa|säg|fråga|snälla)\b/i.test(t);
+      if (/\?$/.test(t)) return true;
+      if (/^(who|what|where|when|why|how|can|could|would|will|do|does|did|is|are|was|were|have|has|should|shall|may|might)\b/i.test(t)) return true;
+      if (/^(give|tell|explain|show|do|make|fix|write|build|create|help|send|check|go|stop|start|play|buy|sell|ask|call|bring|answer|be|please)\b/i.test(t)) return true;
+      return false;
     }
 
     function getContextualEchoQuestion(userText) {
       const t = String(userText || '').trim();
       if (!t || isQuestionOrCommand(t)) return '';
-      if (/\b(i have|i've)\b/i.test(t)) return 'You haaave?';
+      if (/\b(i have|i've)\s+(been|done|seen|made|built|had|got|gotten|tried|finished|caught|bought|sold|worked|played|eaten|gone|heard|read|written|found|lost|won)\b/i.test(t)) return 'You haaave?';
       if (/\b(i am|i'm)\b/i.test(t)) return 'You aaare?';
-      if (/\b(i did|i finished|i made|i built|i caught|i bought|i sold|i went)\b/i.test(t)) return 'You diiid?';
+      if (/\b(i did|i finished|i made|i built|i caught|i bought|i sold|i went|i worked|i ate|i played|i saw|i tried)\b/i.test(t)) return 'You diiid?';
       if (/\b(i can|i could)\b/i.test(t)) return 'You caaan?';
       if (/\b(i will|i'll)\b/i.test(t)) return 'You wiiill?';
+      if (/\b(i)\s+(like|love|hate|want|need|prefer|enjoy|work|play|eat|drive|know|think|believe|miss|use|watch|read|drink|have)\b/i.test(t)) return 'You dooo?';
       if (/\b(your manager is|your boss is|she is|she's|josefin is|sweta is)\b/i.test(t)) return 'She iiis?';
       if (/\b(he is|he's|long is|henrik is|ullah is|nazmul is|anwar is|iheb is)\b/i.test(t)) return 'He iiis?';
+      if (/\b(she|josefin|sweta)\s+(likes|loves|hates|wants|needs|works|plays|eats|drives|knows|thinks|has)\b/i.test(t)) return 'She doooes?';
+      if (/\b(he|long|henrik|ullah|nazmul|anwar|iheb)\s+(likes|loves|hates|wants|needs|works|plays|eats|drives|knows|thinks|has)\b/i.test(t)) return 'He doooes?';
       if (/\b(they are|they're|everyone is|stocks are|markets are)\b/i.test(t)) return 'They aaare?';
+      if (/\b(they)\s+(like|love|hate|want|need|work|play|eat|drive|know|think|have)\b/i.test(t)) return 'They dooo?';
       if (/\b(we are|we're)\b/i.test(t)) return 'We aaare?';
       if (/\b(it is|it's|that is|that's)\b/i.test(t)) return 'It iiis?';
       return '';
     }
 
+    function applyBangladeshiTitles(text) {
+      let out = text;
+      out = out.replace(/\b(Ullah|Nazmul|Anwar)\b(?!\s+bhai\b)/gi, (m, name) => {
+        const cap = name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
+        return `${cap} bhai`;
+      });
+      out = out.replace(/\bSweta\b(?!\s+didi\b)/gi, 'Sweta didi');
+      return out;
+    }
+
     function formatTajmulReply(sentence, userText = '') {
       let out = String(sentence || '').trim();
       if (!out) return 'Hihihi..and so on.';
+
+      // Always enforce respectful Bangladeshi titles
+      out = applyBangladeshiTitles(out);
 
       // STRICT RULE: NEVER output "Is iiit" / "Is iiiit"!
       out = out.replace(/\b(is)\s+i{2,}t\b([?!]+)/gi, (m, p1, punct) => (p1[0] === 'I' ? `It iiis${punct}` : `it iiis${punct}`));
@@ -2360,72 +2329,113 @@
       out = out.replace(/\b(you|they|we|i|he|she)\s+di{4,}d\b/gi, '$1 diiid');
       out = out.replace(/\b(you|they|we)\s+a{4,}re\b/gi, '$1 aaare');
       out = out.replace(/\b(you|they|we|i)\s+ha{4,}ve\b/gi, '$1 haaave');
+      out = out.replace(/\b(you|they|we|i)\s+do{4,}\b/gi, '$1 dooo');
+      out = out.replace(/\b(he|she|it)\s+do{2,}e{2,}s\b/gi, '$1 doooes');
+      out = out.replace(/\b(he|she|it)\s+do{4,}es\b/gi, '$1 doooes');
 
       // Fix wrong vowel stretches on auxiliary verbs ("They areee?" -> "They aaare?", "You haveee?" -> "You haaave?")
       out = out.replace(/\b(you|they|we)\s+a*re{2,}\b/gi, '$1 aaare');
       out = out.replace(/\b(you|they|we|i)\s+ha*ve{2,}\b/gi, '$1 haaave');
 
-      // Fix stretched adjectives/participles ("You woooried?" -> "You aaare?")
-      out = out.replace(/^(You|They|We)\s+(?!(?:aa+re|haa+ve|dii+d|caa+n|wii+ll|woo+uld|sho+uld|wee+re)\b)[a-z]*([aeiou])\2{2,}[a-z]*([?!]+)/i, '$1 aaare$3');
-      out = out.replace(/^(He|She|It)\s+(?!(?:ii+is|haa+s|dii+d|caa+n|wii+ll|waa+s)\b)[a-z]*([aeiou])\2{2,}[a-z]*([?!]+)/i, '$1 iiis$3');
-
-      // Normalize stretched "it iiis" if accidentally used mid-sentence
-      out = out.replace(/\bit\s+i{2,}s\b(?=\s+[A-Za-z0-9])/gi, (m) => (m[0] === 'I' ? 'It is' : 'it is'));
-
-      // If user asked a QUESTION or gave a COMMAND/REQUEST, strip any leading stretched echo reaction
+      // Strip stretched echo questions if user asked a question or issued a command
       if (isQuestionOrCommand(userText)) {
-        out = out.replace(/^(?:wait[,—\-\s]*)?(?:it|he|she|you|they|we|i)\s+[a-z]*([aeiou])\1{1,}[a-z]*[?!]+\s*/i, '').trim();
-        if (!out) out = 'Hihihi, good question!';
+        out = out.replace(/^(You|They|We|He|She|It|I)\s+(aa+re|haa+ve|dii+d|caa+n|wii+ll|ii+is|dooo|doooes)[?!]+\s*/i, '');
+        if (!out) out = 'Hihihi, good point!';
+      } else {
+        // Fix mismatched leading echo verb against user statement (e.g. "i like working" -> "You haaave?" becomes "You dooo?")
+        const expectedEcho = getContextualEchoQuestion(userText);
+        if (expectedEcho) {
+          const leadingEchoMatch = out.match(/^(You|They|We|He|She|It)\s+(aaare|haaave|diiid|caaan|wiiill|iiis|dooo|doooes)([?!]+)/i);
+          if (leadingEchoMatch) {
+            const punct = leadingEchoMatch[3];
+            const expectedBase = expectedEcho.replace(/[?!]+$/, '');
+            if (leadingEchoMatch[0].replace(/[?!]+$/, '').toLowerCase() !== expectedBase.toLowerCase()) {
+              out = expectedBase + punct + out.slice(leadingEchoMatch[0].length);
+            }
+          }
+        }
       }
 
-      // Bangladeshi respectful titles: Ullah bhai, Nazmul bhai, Anwar bhai, Sweta didi
-      out = out.replace(/\b(Ullah|Nazmul|Anwar)\b(?!\s+bhai\b)/gi, '$1 bhai');
-      out = out.replace(/\b(Sweta)\b(?!\s+didi\b)/gi, '$1 didi');
+      // Fix stretched adjectives/participles ("You woooried?" -> "You aaare?")
+      out = out.replace(/^(You|They|We)\s+(?!(?:aa+re|haa+ve|dii+d|caa+n|wii+ll|woo+uld|sho+uld|wee+re|dooo)\b)[a-z]*([aeiou])\2{2,}[a-z]*([?!]+)/i, '$1 aaare$3');
+      out = out.replace(/^(He|She|It)\s+(?!(?:ii+is|haa+s|dii+d|caa+n|wii+ll|waa+s|doooes)\b)[a-z]*([aeiou])\2{2,}[a-z]*([?!]+)/i, '$1 iiis$3');
 
-      // Strip any trailing/duplicate "and so on" before applying ~80% rule cleanly
-      const stripped = out.replace(/(?:[\s,.!—\-]*\band\s+so\s+on\b[\s.!]*)+$/i, '').trim();
-      const hadAndSoOn = stripped.length < out.length;
-      out = stripped || out;
+      // Normalize stretched "it iiis" if accidentally used mid-sentence
+      out = out.replace(/\b(it|he|she)\s+i{2,}s\b(?=\s+[A-Za-z0-9])/gi, (m, subj) => `${subj} is`);
 
-      if (Math.random() < 0.80) {
-        if (/\?$/.test(out)) {
+      // Strip ANY existing trailing "and so on" variations so we NEVER get "and so on..and so on."
+      const hadAndSoOn = /(?:,?\s*\.\.\s*|\s+)and so on[.!?]*$/i.test(out);
+      out = out.replace(/(?:,?\s*\.\.\s*|\s+)and so on[.!?]*$/gi, '').trim();
+
+      // Re-apply "..and so on." cleanly at ~80% rate
+      const shouldAdd = hadAndSoOn ? (Math.random() < 0.82) : (Math.random() < 0.78);
+      if (shouldAdd) {
+        if (/[?!]$/.test(out)) {
           out = `${out} ..and so on.`;
         } else {
           out = `${out.replace(/[.!\s]+$/, '')}..and so on.`;
         }
-      } else if (hadAndSoOn && !/[.!?]$/.test(out)) {
+      } else if (!/[.!?]$/.test(out)) {
         out += '.';
       }
 
       return out;
     }
 
-    function updateMemoryFromUser(slot, userText) {
-      const t = String(userText || '').trim();
-      const nameMatch = t.match(/\bmy name is ([a-zåäö]{2,18})\b/i);
-      if (nameMatch) slot.memory.userName = nameMatch[1];
-      const carMatch = t.match(/\bi drive a ([a-z0-9\s-]{2,20})/i);
-      if (carMatch) slot.memory.userCar = carMatch[1].trim();
-      if (/\b(buy|dip)\b/i.test(t) && /\b(nvidia|nvda|stock|market)\b/i.test(t)) {
+    function updateMemoryFromUser(slot, text) {
+      const mName = text.match(/\b(?:my name is|i'm|i am)\s+([A-Z][a-z]{1,18})\b/);
+      if (mName && !/^(Fine|Good|Great|Okay|Ok|Sure|Worried|Tired|Hungry|Happy|Sad|Busy|Here)$/i.test(mName[1])) {
+        slot.memory.userName = mName[1];
+      }
+      const mCar = text.match(/\bi drive (?:a |an )?([A-Za-z0-9\- ]{2,22})/i);
+      if (mCar) slot.memory.userCar = mCar[1].trim().replace(/[.!?]+$/, '');
+      if (/\b(buy|dip|hodl|hold)\b/i.test(text) && slot.stockArc === 'asked_nvidia') {
         slot.memory.nvidiaAdvice = 'buy';
-      } else if (/\b(sell|dump|short)\b/i.test(t) && /\b(nvidia|nvda|stock|market)\b/i.test(t)) {
+      } else if (/\b(sell|dump|crash|exit)\b/i.test(text) && slot.stockArc === 'asked_nvidia') {
         slot.memory.nvidiaAdvice = 'sell';
       }
     }
 
-    function updateArcsFromReply(slot, replyText) {
-      const low = (replyText || '').toLowerCase();
-      if (/test[\s-]?drive/.test(low)) {
+    function updateArcsAndAchievements(slot, userText, replyText, forcedAction = null) {
+      const lowUser = (userText || '').toLowerCase();
+      const lowReply = (replyText || '').toLowerCase();
+
+      if (/test[\s-]?drive/.test(lowReply)) {
         slot.carArc = 'asked_test_drive';
         unlockAchievement('tesla_driver');
-      } else if (/what (kind of )?car|which car/.test(low)) {
+      } else if (/what (kind of )?car|which car/.test(lowReply)) {
         slot.carArc = 'asked_what_car';
-      } else if (/(do you|got a|own a|have a).{0,18}tesla/.test(low)) {
+      } else if (/(do you|got a|own a|have a).{0,18}tesla/.test(lowReply)) {
         slot.carArc = 'asked_tesla';
       }
-      if (/buy or sell|good time to buy|good time to sell/.test(low) && /nvidia|stock|red/.test(low)) {
+
+      if (/(nvidia|stock|market|red|free[\s-]?fall)/.test(lowReply)) {
         slot.stockArc = 'asked_nvidia';
+        unlockAchievement('annoy_long');
       }
+
+      if (lowReply.includes('50%') || lowReply.includes('when you die')) {
+        slot.turnsSinceMoney = 0;
+        unlockAchievement('fifty_percent');
+      }
+      if (lowReply.includes('prompt')) unlockAchievement('prompt_thief');
+      if (lowReply.includes('free money')) unlockAchievement('free_money');
+      if (lowReply.includes('she wants me')) unlockAchievement('she_wants');
+      if (lowReply.includes('pike') || forcedAction === 'fish') unlockAchievement('big_fish');
+      if (lowReply.includes('be a man')) unlockAchievement('be_a_man');
+      if (lowReply.includes('gym') || forcedAction === 'gym') unlockAchievement('gym_excuse');
+      if (lowReply.includes('henrik')) unlockAchievement('henrik_remote');
+      if (lowReply.includes('gigidi')) unlockAchievement('gigidi_moment');
+      if (lowReply.includes('hihihi')) unlockAchievement('nervous_hihihi');
+      if (lowReply.includes('lunchbox') || lowReply.includes('koios') || forcedAction === 'lunch') unlockAchievement('zero_lunchbox');
+      if (lowReply.includes('spicy hot') || lowReply.includes('fried rice')) unlockAchievement('spicy_hot');
+      if (lowReply.includes('killer') || lowReply.includes('dart') || forcedAction === 'darts') unlockAchievement('killer_darts');
+      if (lowReply.includes('beninging')) unlockAchievement('in_the_beninging');
+      if (/\b(ullah bhai|nazmul bhai|anwar bhai|sweta didi)\b/i.test(replyText)) unlockAchievement('secret_bangladesh_crew');
+      if (/\bboss\b/i.test(replyText) && (lowUser.includes('josefin') || lowReply.includes('josefin') || lowReply.includes('po'))) unlockAchievement('secret_new_boss');
+      if (/\b(fika|kanelbulle|coffee break)\b/i.test(lowUser) || /\bfika\b/i.test(lowReply)) unlockAchievement('secret_fika_break');
+      if (/\b(hej|tjena|tja|lagom|tack|gädda|matlåda|svenska)\b/i.test(lowUser)) unlockAchievement('secret_swedish_vibe');
+      if (/\b(rain|snow|weather|cold|storm)\b/i.test(lowUser)) unlockAchievement('secret_weather_excuse');
     }
 
     function pickFresh(arr, slot) {
@@ -2435,30 +2445,21 @@
       const chosen = pool[Math.floor(Math.random() * pool.length)];
       if (slot) {
         slot.recentReplies.push(chosen);
-        if (slot.recentReplies.length > 6) slot.recentReplies.shift();
+        if (slot.recentReplies.length > 7) slot.recentReplies.shift();
       }
       return chosen;
-    }
-
-    function checkSecretTextTriggers(lower, slot) {
-      if (/\b(fika|kanelbulle|cinnamon bun|coffee break)\b/i.test(lower)) unlockAchievement('secret_fika');
-      if (/\b(hej|tjena|tja|hur mår|gädda|matlåda|aktier|börsen|räkor|snälla|tack)\b/i.test(lower)) unlockAchievement('secret_swedish');
-      if (/\b(weather|rain|raining|snow|cold|wind|väder|regn)\b/i.test(lower)) unlockAchievement('secret_weather');
-      if (/\b(bangladesh|dhaka|anwar|sweta|didi|bhai|josefin)\b/i.test(lower)) unlockAchievement('secret_bangladesh');
-      if (slot.turnCount >= 10) unlockAchievement('secret_night_owl');
     }
 
     function generateLocalResponse(userText, forcedAction = null) {
       const slot = getActiveSlot();
       const prevParanoia = slot.paranoia;
-      const lower = (userText || '').toLowerCase();
+      const lower = (userText || '').toLowerCase().trim();
       slot.turnCount += 1;
-      slot.turnsSinceMoney = (slot.turnsSinceMoney || 0) + 1;
-      slot.turnsSincePrayer = (slot.turnsSincePrayer || 0) + 1;
+      slot.turnsSinceMoney += 1;
+      slot.turnsSincePrayer += 1;
       slot.lastTopic = '';
       slot.aiQuickReplies = null;
       updateMemoryFromUser(slot, userText);
-      checkSecretTextTriggers(lower, slot);
 
       let reply = '';
       let mood = 'happy';
@@ -2466,33 +2467,24 @@
       let dParanoia = 0;
       let points = 15;
       let particle = '✨';
-      let sound = 'blip';
       let triggerPrayer = false;
 
       const isYes = /\b(yes|yeah|yep|yup|sure|of course|i do|i have|ok|okay|definitely)\b/.test(lower);
       const isNo = /\b(no|nope|nah|don't|dont|not really|never)\b/.test(lower);
-      const isBeninging = /\bin the beginning\b/i.test(lower);
-      const isPrayTrigger = /\b(pray|prayer|mosque|bön|bönepaus)\b/i.test(lower);
-      const isSweta = /\b(sweta|didi|former po|old po)\b/i.test(lower);
-      const isJosefinAsk = /\b(josefin|new po)\b/i.test(lower) && !/\b(lunch|lunchbox|matlåda|eat|food|spicy hot|fried rice|shrimp)\b/i.test(lower);
-      const isAnwar = /\b(anwar)\b/i.test(lower);
-      const isBangladesh = /\b(bangladesh|dhaka|bengali|bangla|where are you from|bhai)\b/i.test(lower);
-      const isManagerBehind = /\b(manager|boss|chef)\b/.test(lower) && /\b(behind|watching|coming|here|looking|door|standing)\b/.test(lower);
-      const isBossOrCompany = /\b(company|workplace|where do you work|which company|what company|företag|jobbar|manager|boss|chef)\b/.test(lower);
-      const isCommand = /^(fix|do|make|write|build|clean|send|give|bring|go|tell|check|finish|deploy|buy|call|help me|stop|work)\b/i.test(lower.trim()) || /\b(you must|you have to|you need to|i order you|do this for me|fix this for me)\b/i.test(lower);
+      const echo = getContextualEchoQuestion(userText);
 
       if (forcedAction === 'nvidia') {
         mood = 'scheming';
         dTrust = 7;
-        dParanoia = -2;
+        dParanoia = 2;
         points = 25;
         particle = '📉';
-        sound = 'crash';
         slot.stockArc = 'asked_nvidia';
+        SoundFX.playMarketCrash();
         unlockAchievement('annoy_long');
         reply = pickFresh([
-          "Hahahaha, my favorite hobby is annoying Long about the stock market! Did you see everything is bright red and NVIDIA is in free fall?! Wait—is it a good time to buy or sell NVIDIA right now?",
-          "Gigidi! I just walked past Long and asked how his NVIDIA shares are doing today—everything is crashing in free fall! Should we buy the NVIDIA dip or sell everything?"
+          "Hahahaha! Have you checked the market?! Everything is completely RED and free-falling—especially NVIDIA! I'm about to go ask Long how his portfolio is doing, gigidi! Should I buy or sell NVIDIA right now?",
+          "Hihihi, my favorite hobby is walking up to Long and casually asking about NVIDIA while the whole stock market is bleeding red! Wait—is it a good time to buy or sell NVIDIA?"
         ], slot);
       } else if (forcedAction === 'darts') {
         mood = 'scheming';
@@ -2500,11 +2492,11 @@
         dParanoia = -4;
         points = 25;
         particle = '🎯';
-        sound = 'dart';
+        SoundFX.playDart();
         unlockAchievement('killer_darts');
         reply = pickFresh([
-          "Hahahaha, fika break means Killer darts with the Koios gang! My ONLY goal is to kill Long—and I ALWAYS go right after Long in turn order so I can stand close and he can't kill me!",
-          "Ooh, Killer darts! I don't even care who wins as long as I eliminate Long! Always gotta queue right after Long so he can't touch my lives, hihihi."
+          "Hahahaha, Killer darts during the fika break with the Koios gang! My ONLY goal is to eliminate Long—so I always make sure my turn is right after Long's, staying close so he can't kill me first, gigidi!",
+          "Oh yes, Killer darts with Koios! I don't even care who wins as long as I take out Long! Standing right after Long in the order is pure strategy."
         ], slot);
       } else if (forcedAction === 'lunch') {
         mood = 'laughing';
@@ -2512,12 +2504,12 @@
         dParanoia = -8;
         points = 25;
         particle = '🍤';
-        sound = 'laugh';
+        SoundFX.playLaugh();
         unlockAchievement('zero_lunchbox');
         unlockAchievement('spicy_hot');
         reply = pickFresh([
-          "Hahahaha, lunchbox?! I NEVER bring a lunchbox! Let's go to Spicy Hot with Ullah bhai, Nazmul bhai, and the Koios crew (Long, Josefin, Iheb)—egg fried rice with shrimp every single time!",
-          "Ooh, lunch time! Zero lunchbox life! I'm heading to Spicy Hot with Ullah bhai and the gang for my favorite egg fried rice with shrimp—you coming?"
+          "Hahahaha, I NEVER bring a lunchbox! I'm heading out to Spicy Hot for egg fried rice with shrimp with Ullah bhai, Nazmul bhai, and the Koios crew (Long, Boss, Iheb)!",
+          "Zero lunchbox life! Give me egg fried rice with shrimp at Spicy Hot with Ullah bhai and the rest of Koios every single day!"
         ], slot);
       } else if (forcedAction === 'calm') {
         mood = 'happy';
@@ -2525,134 +2517,111 @@
         dParanoia = -28;
         points = prevParanoia >= 80 ? 45 : 20;
         particle = prevParanoia >= 80 ? '🎉' : '☕';
-        sound = prevParanoia >= 80 ? 'calm' : 'click';
         if (prevParanoia >= 80) {
+          SoundFX.playCalmDefuse();
           unlockAchievement('crisis_averted');
           showToast('Paranoia Defused! +45 Bonus');
+        } else {
+          SoundFX.playClick();
         }
         reply = pickFresh([
-          "Hihihi, okay, okay... deep breath. Nobody is looking over my shoulder right now? Good, I feel much better!",
-          "Thanks for the coffee! Hehe, if I asked Long how to relax he'd just say 'Be a man!', so I appreciate you!",
-          "Phew! Really all clear? Haha, my heart rate just went back to normal."
+          "Hihihi, okay, okay... deep breath. Nobody is standing behind my chair right now? Good, I feel much calmer.",
+          "Thanks for the coffee! If I asked Long how to relax he'd just yell 'Be a man!', so I appreciate you."
         ], slot);
-        if (reply.includes('Be a man')) unlockAchievement('be_a_man');
-      } else if (isBeninging) {
+      } else if (/\bin the beginning\b/i.test(lower)) {
         mood = 'laughing';
         dTrust = 8;
         dParanoia = -6;
         points = 30;
         particle = '🎬';
-        sound = 'laugh';
+        SoundFX.playLaugh();
         unlockAchievement('in_the_beninging');
-        reply = "Hahahaha! In the beninging... in the beninging... listen properly: in the beninging!";
-      } else if (isPrayTrigger) {
+        reply = "Hahahaha! In the beninging... hihihi, in the beninging! Listen properly—in the beninging!";
+      } else if (/\b(pray|prayer|mosque|namaz|salah)\b/i.test(lower)) {
         mood = 'happy';
         dTrust = 8;
         dParanoia = -12;
         points = 25;
         particle = '🕌';
-        sound = 'calm';
         triggerPrayer = true;
-        slot.turnsSincePrayer = 0;
-        unlockAchievement('prayer_break');
-        reply = "Good reminder! Excuse me for just a quick moment, I need to step away and pray—I'll be right back!";
-      } else if (isSweta) {
+        reply = "Excuse me for just a quick moment—it's time for me to step away and pray. I'll be right back in a few seconds!";
+      } else if (/\b(which company|what company|where do you work|who do you work for|your employer|company name|what firm)\b/i.test(lower)) {
+        mood = 'paranoid';
+        slot.lastTopic = 'classified';
+        dTrust = 2;
+        dParanoia = 14;
+        points = 25;
+        particle = '🕵️';
+        SoundFX.playParanoid();
+        unlockAchievement('classified_work');
+        reply = pickFresh([
+          "Hihihi, nice try! Where I work is strictly classified—I never reveal the company name! Anyway, have you seen NVIDIA crashing today?",
+          "Whoa, easy there! My workplace is top secret! Let's talk about Spicy Hot shrimp egg fried rice instead!"
+        ], slot);
+      } else if (/\b(your manager|your boss|about your manager|about your boss|your chef)\b/i.test(lower)) {
+        const isBehind = /\b(behind you|watching|coming|here|looking)\b/i.test(lower);
+        mood = isBehind ? 'extreme_paranoid' : 'paranoid';
+        slot.lastTopic = 'classified';
+        dParanoia = isBehind ? 28 : 16;
+        dTrust = 2;
+        points = 25;
+        particle = isBehind ? '👀' : '🤐';
+        SoundFX.playParanoid();
+        unlockAchievement('classified_work');
+        reply = isBehind
+          ? `${echo ? echo.replace('?', '?!') + ' ' : ''}Hihihi—totally unrelated, have you tried the shrimp egg fried rice at Spicy Hot lately?!`
+          : "Hihihi, oh look at the time! Speaking of totally different things, have you checked if NVIDIA is in free fall today? Should we play Killer darts?";
+      } else if (/\b(josefin)\b/i.test(lower)) {
+        mood = 'happy';
+        dTrust = 7;
+        dParanoia = 4;
+        points = 25;
+        particle = '👑';
+        SoundFX.playVoiceBlip('happy');
+        unlockAchievement('secret_new_boss');
+        reply = "Oh, Boss! Yes, Boss is our new PO for Koios—always super sharp and organized! Hihihi, I'm definitely working hard right now, Boss!";
+      } else if (/\b(sweta)\b/i.test(lower)) {
         mood = 'happy';
         dTrust = 8;
         dParanoia = -6;
         points = 25;
         particle = '🙏';
-        sound = 'laugh';
-        unlockAchievement('secret_bangladesh');
-        reply = pickFresh([
-          "Aww, Sweta didi! She was our former PO for Koios—such a kind and awesome person! Always super respectful to Sweta didi.",
-          "Hihihi, Sweta didi! We miss having Sweta didi as our PO for Koios, she was always so supportive!"
-        ], slot);
-      } else if (isJosefinAsk) {
-        mood = 'happy';
+        SoundFX.playVoiceBlip('happy');
+        unlockAchievement('secret_bangladesh_crew');
+        reply = "Aww, Sweta didi! Sweta didi was our former PO for Koios—such a kind and awesome person! Now Boss has taken over as PO.";
+      } else if (/\b(anwar)\b/i.test(lower)) {
+        mood = 'laughing';
         dTrust = 7;
-        dParanoia = 2;
-        points = 25;
-        particle = '💼';
-        sound = 'blip';
-        unlockAchievement('secret_bangladesh');
-        reply = pickFresh([
-          "Oh, Boss! Yes, Boss is our new PO for Koios now—super sharp and keeps the whole crew on track! Always gotta stay on Boss's good side, hihihi.",
-          "Hehehe, you mean Boss! Boss took over as our new PO for Koios after Sweta didi—doing a great job keeping Long and everyone organized!"
-        ], slot);
-      } else if (isAnwar) {
+        dParanoia = -6;
+        points = 22;
+        particle = '🇧🇩';
+        SoundFX.playLaugh();
+        unlockAchievement('secret_bangladesh_crew');
+        reply = "Hehehe, Anwar bhai! Always great hanging out with Anwar bhai, Ullah bhai, and Nazmul bhai!";
+      } else if (/\b(ullah)\b/i.test(lower)) {
         mood = 'laughing';
         dTrust = 8;
         dParanoia = -6;
-        points = 25;
-        particle = '🤝';
-        sound = 'laugh';
-        unlockAchievement('secret_bangladesh');
-        reply = pickFresh([
-          "Hahahaha, Anwar bhai! Great guy! Always good vibes hanging out with Anwar bhai, Ullah bhai, and Nazmul bhai.",
-          "Hehehe, Anwar bhai! Much respect to Anwar bhai—definitely someone I'd grab Spicy Hot with!"
-        ], slot);
-      } else if (isBangladesh) {
-        mood = 'happy';
-        dTrust = 8;
-        dParanoia = -8;
-        points = 25;
-        particle = '🇧🇩';
-        sound = 'laugh';
-        unlockAchievement('secret_bangladesh');
-        reply = pickFresh([
-          "Hihihi, yes, I'm from Bangladesh! That's why I always call them Ullah bhai, Nazmul bhai, Anwar bhai, and Sweta didi—it's all about respect.",
-          "Hehehe, proud to be from Bangladesh! Calling everyone bhai and didi just feels like home!"
-        ], slot);
-      } else if (isManagerBehind) {
-        mood = 'extreme_paranoid';
-        dParanoia = 26;
-        dTrust = -2;
-        points = 25;
-        particle = '👀';
-        sound = 'paranoid';
-        slot.lastTopic = 'classified';
-        unlockAchievement('classified_work');
-        reply = "SHE IIIS?! Hihihi—quick, minimize everything! Anyway, totally unrelated, did you see how red NVIDIA is today?!";
-      } else if (isBossOrCompany) {
-        mood = 'paranoid';
-        dParanoia = 14;
-        dTrust = 2;
-        points = 25;
-        particle = '🤐';
-        sound = 'paranoid';
-        slot.lastTopic = 'classified';
-        unlockAchievement('classified_work');
-        reply = pickFresh([
-          "Hihihi, oh look at the time—uh, classified! Speaking of completely different things, have you tried the shrimp egg fried rice at Spicy Hot lately?",
-          "Ehehehe, let's not talk about companies or managers! Quick, tell me—should I go annoy Long about NVIDIA being red or play Killer darts instead?"
-        ], slot);
-      } else if (isCommand && !/\b(nvidia|dart|lunch|spicy|pike|tesla|gym)\b/.test(lower)) {
-        mood = 'happy';
+        points = 22;
+        particle = '🍤';
+        SoundFX.playLaugh();
+        unlockAchievement('zero_lunchbox');
+        unlockAchievement('secret_bangladesh_crew');
+        reply = "Hahahaha, Ullah bhai! My number-one lunch partner! Neither of us brings a lunchbox, so we're always heading out to Spicy Hot with Nazmul bhai and Koios.";
+      } else if (/\b(do this|fix this|build this|make me|write this|go do|order you|command you|finish this|do my|deploy this|clean this)\b/i.test(lower)) {
+        mood = 'curious';
         dTrust = 5;
-        dParanoia = 3;
+        dParanoia = 5;
         points = 25;
         particle = '🤝';
-        sound = 'blip';
+        SoundFX.playClick();
         unlockAchievement('diplomatic_delegate');
         reply = pickFresh([
-          "Of course, I would love to help! Though honestly, Henrik has way more experience with that remotely, so I wouldn't want to steal his spotlight, hihihi.",
-          "Absolutely, great initiative! Still, I feel like Boss or Iheb would execute that to a much higher standard than me—teamwork makes the dream work!"
+          "Hihihi, of course, I would love to help! Though honestly, Henrik or Iheb would deliver that with 10x higher precision—maybe we should empower them to lead this one!",
+          "Absolutely, great initiative! Still, Long is practically born for tasks like that—I'd hate to rob him of the glory when he's so much better suited for it!"
         ], slot);
-      } else if (slot.stockArc === 'asked_nvidia' && /\b(buy|sell|hold|dip|crash|yes|no)\b/.test(lower)) {
-        slot.stockArc = 'done';
-        mood = 'laughing';
-        dTrust = 8;
-        dParanoia = -4;
-        points = 25;
-        particle = '😈';
-        sound = 'laugh';
-        unlockAchievement('annoy_long');
-        reply = /\bbuy|dip\b/.test(lower)
-          ? "Hahahaha, buy the NVIDIA dip?! It's free money! Wait until I tell Long—he's going to lose his mind!"
-          : "Hihihi, sell everything?! Oh man, I'm definitely walking over to Long right now to ask how his red portfolio is doing!";
       } else if (slot.carArc === 'asked_tesla' && (isYes || isNo)) {
-        sound = 'car';
+        SoundFX.playCarRev();
         particle = '🚗';
         points = 25;
         dTrust = 6;
@@ -2660,21 +2629,21 @@
           mood = 'scheming';
           slot.carArc = 'asked_test_drive';
           unlockAchievement('tesla_driver');
-          reply = "Oooooh! You actually have a Tesla?! Gigidi! Pleeease can I test-drive it?! Just one quick lap around the block, I'll be super careful!";
+          reply = "Oooooh! You actually have a Tesla?! Gigidi! Pleeease can I test-drive it?! Just one quick lap, I promise I won't let Long see!";
         } else {
           mood = 'curious';
           slot.carArc = 'asked_what_car';
-          reply = "Oh, no Tesla? That's totally fine! Hehe, then what car do you drive?";
+          reply = "Oh, no Tesla? Totally fine! Hehe, then what car do you drive?";
         }
       } else if (slot.carArc === 'asked_what_car' && lower.length > 1) {
-        sound = 'car';
+        SoundFX.playCarRev();
         mood = 'scheming';
         particle = '🚗';
         points = 25;
         dTrust = 7;
         slot.carArc = 'asked_test_drive';
         unlockAchievement('tesla_driver');
-        reply = "Oooooh, nice choice! Sounds super smooth! Hehehe... so, can I test-drive your car? Just for five minutes, I promise!";
+        reply = "Oooooh, nice ride! Sounds super smooth! Hehehe... so, can I test-drive your car? Just five minutes, I promise!";
       } else if (slot.carArc === 'asked_test_drive' && (isYes || isNo)) {
         slot.carArc = 'done';
         points = 25;
@@ -2683,35 +2652,44 @@
           dTrust = 10;
           dParanoia = -10;
           particle = '🔑';
-          sound = 'laugh';
-          reply = "Hahahaha YES!! Gigidi! You're way nicer than Long! Grab the keys, I won't scratch a single thing!";
+          SoundFX.playLaugh();
+          reply = "Hahahaha YES!! Gigidi! You're way nicer than Long! Hand over the keys, I won't scratch a single thing!";
         } else {
           mood = 'curious';
           dTrust = 2;
           dParanoia = 6;
           particle = '😅';
-          sound = 'gym';
+          SoundFX.playGymExcuse();
           reply = "Aww, no test drive? You sound just like Long with his Tesla! Hihihi, fair enough, maybe next time.";
         }
+      } else if (slot.stockArc === 'asked_nvidia' && /\b(buy|sell|dip|hold|red|crash)\b/i.test(lower)) {
+        slot.stockArc = 'done';
+        mood = 'laughing';
+        dTrust = 8;
+        dParanoia = -4;
+        points = 25;
+        particle = '📈';
+        SoundFX.playLaugh();
+        unlockAchievement('annoy_long');
+        reply = /\bbuy|dip|hold\b/i.test(lower)
+          ? "Hahahaha, buy the dip?! It's free money! Wait until I tell Long I'm buying NVIDIA while he's sweating over red charts!"
+          : "Hihihi, sell everything?! Oh man, I have to run over and tell Long the whole market is doomed right now!";
       } else {
-        const isNvidia = /\b(nvidia|nvda|stock|stocks|market|red|crash|aktie|börsen|annoy long|irritate long)\b/.test(lower);
-        const isDarts = /\b(dart|darts|killer|fika|bullseye|throw)\b/.test(lower);
-        const isLunch = /\b(lunch|lunchbox|matlåda|eat|food|spicy hot|fried rice|shrimp|räkor|ullah|koios|iheb)\b/.test(lower);
+        const isParanoidTrigger = /\b(behind you|watching|camera|spy|police|tax|government|hack|track|suspicious|secret|whisper|someone)\b/.test(lower);
         const isGym = /\b(gym|workout|work out|train|training|lift|muscle|exercise|bench|weights|excuse)\b/.test(lower);
-        const isLong = /\b(long|colleague|best friend|advice|be a man)\b/.test(lower);
-        const isHenrik = /\b(henrik|remote|distance|teams|slack|call)\b/.test(lower);
-        const isCar = /\b(tesla|car|drive|test drive|volvo|bmw|audi|electric|vehicle)\b/.test(lower);
+        const isNvidia = /\b(nvidia|nvda|stock|stocks|market|red|portfolio|invest|crash|share|shares)\b/.test(lower);
+        const isDarts = /\b(dart|darts|killer|bullseye|fika)\b/.test(lower);
+        const isLunch = /\b(lunch|lunchbox|matlåda|eat|food|spicy hot|rice|shrimp|räkor|hungry|restaurant|koios|iheb)\b/.test(lower);
+        const isHenrik = /\b(henrik|remote|distance|teams|slack)\b/.test(lower);
+        const isLong = /\b(long|be a man)\b/.test(lower);
         const isFish = /\b(fish|fishing|pike|gädda|lake|catch|pond|rod|hook|nazmul)\b/.test(lower);
-        const isMoney = /\b(money|rich|cash|dollar|euro|sek|die|death|will|crypto|free|invest|salary|pay|bank)\b/.test(lower);
-        const isPrompt = /\b(prompt|app|webapp|web app|game|website|build|built|create|ai|gpt|gemini|code|coding|chatgpt|bot|llm|html|script)\b/.test(lower);
-        const isWhy = /\b(why|who|she|her|wife|girlfriend|doing|reason|make you)\b/.test(lower);
-        const isParanoidTrigger = /\b(behind you|watching|camera|spy|police|tax|government|hack|track|suspicious|secret|whisper|someone|look)\b/.test(lower);
-        const isWhoAreYou = /\b(who are you|about yourself|spare time|free time|hobbies|hobby|respected sir)\b/.test(lower);
-        const isNice = /\b(cute|nice|funny|cool|friend|love|chill|relax|safe|awesome|good|haha|hehe|lol)\b/.test(lower);
-        const isHello = /^(hi|hey|hello|yo|sup|tjena|hej)\b/.test(lower);
-
-        const echo = getContextualEchoQuestion(userText);
-        const prefix = echo ? `${echo} ` : '';
+        const isCar = /\b(tesla|car|drive|test drive|volvo|bmw|audi|electric|vehicle)\b/.test(lower);
+        const isMoney = /\b(money|rich|cash|dollar|euro|sek|die|death|will|crypto|free|salary|pay|bank)\b/.test(lower);
+        const isPrompt = /\b(prompt|app|webapp|web app|game|website|build|built|ai|gpt|gemini|code|coding|chatgpt|bot|html)\b/.test(lower);
+        const isWhoAreYou = /\b(who are you|about yourself|respected sir|spare time|hobbies|hobby|free time)\b/.test(lower);
+        const isWhy = /\b(why|she|her|wife|girlfriend|doing|reason)\b/.test(lower);
+        const isNice = /\b(cute|nice|funny|cool|friend|love|chill|relax|safe|awesome|good|haha|hehe|lol|happy)\b/.test(lower);
+        const isHello = /^(hi|hey|hello|yo|sup|tjena|hej|tja)\b/.test(lower);
 
         if (isParanoidTrigger) {
           mood = slot.paranoia >= 50 ? 'extreme_paranoid' : 'paranoid';
@@ -2719,98 +2697,78 @@
           dTrust = -4;
           points = 20;
           particle = '👀';
-          sound = 'paranoid';
-          reply = pickFresh([
-            `${prefix}WAIT A SECOND! Why did you say that?! Hihihi... let me check behind my chair right now, I swear someone walked past!`,
+          SoundFX.playParanoid();
+          reply = `${echo ? echo.replace('?', '?!') + ' ' : ''}` + pickFresh([
+            "WAIT A SECOND! Why did you say that?! Hihihi... let me check behind my chair right now, I swear someone walked past!",
             "Hold on, hold on... are they listening through the microphone? Hihihi, I didn't do anything suspicious!",
-            "Shhh! Lower your voice! Is it really safe to talk about this here? My glasses are fogging up from stress."
+            "Shhh! Lower your voice! My glasses are fogging up from stress!"
           ], slot);
-        } else if (isNvidia) {
-          mood = 'scheming';
+        } else if (isWhoAreYou) {
+          mood = 'happy';
           dTrust = 7;
-          dParanoia = -2;
-          points = 25;
-          particle = '📉';
-          sound = 'crash';
-          slot.stockArc = 'asked_nvidia';
-          unlockAchievement('annoy_long');
-          reply = pickFresh([
-            `${prefix}Hahahaha, everything is red and NVIDIA is in free fall! My favorite thing is asking Long about the stock market just to watch him twitch—is it time to buy or sell NVIDIA?`,
-            `${prefix}Gigidi! Did you check NVIDIA today? Total red sea! Should I go remind Long right now?`
-          ], slot);
+          dParanoia = -4;
+          points = 20;
+          particle = '😎';
+          SoundFX.playVoiceBlip('happy');
+          reply = "Hehehe, I'm Tajmul from Bangladesh! In my spare time I love solo gym sessions, catching pike with Nazmul bhai and Long, eating shrimp egg fried rice at Spicy Hot with Ullah bhai, playing Killer darts, and annoying Long about NVIDIA!";
         } else if (isDarts) {
           mood = 'scheming';
           dTrust = 8;
           dParanoia = -4;
           points = 25;
           particle = '🎯';
-          sound = 'dart';
+          SoundFX.playDart();
           unlockAchievement('killer_darts');
-          reply = pickFresh([
-            "Hahahaha, Killer darts during fika break with Koios! My only mission is eliminating Long—so I always make sure I throw right after Long to stay close and keep him from killing me!",
-            "Ooh, Killer darts! Always stand right behind Long in the turn order, hihihi—zero mercy for Long!"
-          ], slot);
+          reply = "Hahahaha, Killer darts during fika with Koios! My only mission is taking out Long—so I always make sure I go right after Long in the order so he can't kill me!";
         } else if (isLunch) {
           mood = 'laughing';
-          dTrust = 9;
+          dTrust = 8;
           dParanoia = -8;
           points = 25;
           particle = '🍤';
-          sound = 'laugh';
+          SoundFX.playLaugh();
           unlockAchievement('zero_lunchbox');
           unlockAchievement('spicy_hot');
-          reply = pickFresh([
-            "Hahahaha, I NEVER bring a lunchbox! I usually eat out at Spicy Hot with Ullah bhai, or with the whole Koios crew (Long, Boss, Iheb) plus Ullah bhai and Nazmul bhai—shrimp egg fried rice every time!",
-            "Ooh, Spicy Hot! Give me egg fried rice with shrimp and zero lunchboxes! Ullah bhai and Nazmul bhai are always down to go!"
-          ], slot);
+          reply = "Hihihi, zero lunchbox here! I'm all about shrimp egg fried rice at Spicy Hot with Ullah bhai, Nazmul bhai, and the Koios gang (Long, Boss, Iheb)!";
+        } else if (isNvidia) {
+          mood = 'scheming';
+          dTrust = 7;
+          dParanoia = 2;
+          points = 25;
+          particle = '📉';
+          slot.stockArc = 'asked_nvidia';
+          SoundFX.playMarketCrash();
+          unlockAchievement('annoy_long');
+          reply = `${echo ? echo + ' ' : ''}Everything is red and NVIDIA is in free fall! Going to go annoy Long about it right now, gigidi! Should I buy or sell NVIDIA?`;
         } else if (isGym) {
           mood = 'curious';
           dTrust = 6;
           dParanoia = 4;
           points = 25;
           particle = '🏋️';
-          sound = 'gym';
+          SoundFX.playGymExcuse();
           unlockAchievement('gym_excuse');
-          reply = pickFresh([
-            "Hihihi, I actually gym a LOT on my own! I just never go to the office gym with Long—today my shoes are at home, tomorrow it's leg day, Friday it might rain!",
-            "Oh, I'm super dedicated to solo gym sessions! Going to the work gym with Long? Nooo, I have a very strict mysterious schedule... plus he'll tell me 'Be a man!'."
-          ], slot);
-          if (reply.includes('Be a man')) unlockAchievement('be_a_man');
+          reply = "Hihihi, I train solo at the gym a LOT! Going to the office gym with Long? Nooo, my left pinky is slightly sore today and he'll just yell 'Be a man!' at me!";
         } else if (isHenrik) {
           mood = 'happy';
           dTrust = 7;
           dParanoia = -6;
           points = 25;
           particle = '💻';
-          sound = 'blip';
+          SoundFX.playVoiceBlip('happy');
           unlockAchievement('henrik_remote');
-          reply = pickFresh([
-            "Hehehe, Henrik! He's my colleague who always helps me out remotely! Whenever I'm stuck, Henrik jumps on a call and saves the day.",
-            "Oh, Henrik is awesome! Even from a distance he fixes things so fast! Wait—is Henrik watching my screen right now? Hihihi, just joking."
-          ], slot);
+          reply = "Hehehe, Henrik! He's my colleague who always helps me out remotely from a distance! Wait—is Henrik watching my screen right now? Hihihi, just joking!";
         } else if (isLong) {
           mood = 'laughing';
           dTrust = 8;
           dParanoia = -6;
           points = 25;
           particle = '💪';
-          sound = 'laugh';
+          SoundFX.playLaugh();
           unlockAchievement('be_a_man');
           reply = pickFresh([
-            "Hahahaha, Long is my best colleague at work! Every single time I ask Long for advice he just looks at me and says: 'Be a man!'",
-            "Hehehe, Long! Great fishing partner with Nazmul bhai, fun target in Killer darts, and so easy to annoy about NVIDIA—and he STILL won't let me test-drive his Tesla!"
-          ], slot);
-        } else if (isCar) {
-          mood = 'scheming';
-          dTrust = 7;
-          dParanoia = -4;
-          points = 25;
-          particle = '🚗';
-          sound = 'car';
-          slot.carArc = 'asked_tesla';
-          reply = pickFresh([
-            "Oooooh, cars! I ask Long all the time if I can test-drive his Tesla! Wait—do you have a Tesla? Gigidi!",
-            "Hehehe, I've been dreaming about test-driving Long's Tesla! By the way, do YOU own a Tesla?"
+            "Hahahaha, Long is my best colleague! Every time I ask him for advice he just says 'Be a man!'—which is why my favorite hobby is annoying him about NVIDIA and hunting him in Killer darts!",
+            "Hehehe, Long! Great fishing partner with Nazmul bhai, terrible for my feelings when he yells 'Be a man!', and he STILL won't let me test-drive his Tesla."
           ], slot);
         } else if (isFish) {
           mood = 'laughing';
@@ -2818,29 +2776,32 @@
           dParanoia = -12;
           points = 28;
           particle = '🎣';
-          sound = 'splash';
+          SoundFX.playSplash();
           unlockAchievement('big_fish');
-          reply = pickFresh([
-            "Hahahaha! Yes! Fishing with Nazmul bhai and Long is my favorite thing! And somehow I ALWAYS get a pike on the hook!",
-            "Hihihi, Nazmul bhai and Long couldn't believe it—another huge pike right on my line! Wait... is that pike following me home?"
-          ], slot);
+          reply = "Hahahaha! Fishing with Nazmul bhai and Long is the best! I cast once and somehow I ALWAYS hook a pike!";
+        } else if (isCar) {
+          mood = 'scheming';
+          dTrust = 7;
+          dParanoia = -4;
+          points = 25;
+          particle = '🚗';
+          SoundFX.playCarRev();
+          slot.carArc = 'asked_tesla';
+          reply = "Oooooh, cars! I keep asking Long to let me test-drive his Tesla! Wait—do YOU have a Tesla? Gigidi!";
         } else if (isMoney) {
           mood = 'scheming';
           dTrust = 6;
           dParanoia = -4;
           points = 25;
           particle = '💸';
-          sound = 'money';
+          SoundFX.playMoney();
           if (slot.turnsSinceMoney >= 5 && Math.random() < 0.55) {
             slot.turnsSinceMoney = 0;
             unlockAchievement('fifty_percent');
             reply = "Hehehe! Speaking of money... Can I have 50% of your money when you die? Gigidi! Just hypothetically, for safe keeping.";
           } else {
             unlockAchievement('free_money');
-            reply = pickFresh([
-              `${prefix}Hehehe, It's free money! No catch? No hidden fees? Because I always read the fine print.`,
-              "It's free money! Hahaha, gigidi! You can't beat that deal! Wait... is it taxable?"
-            ], slot);
+            reply = "Hehehe, It's free money! Wait—no hidden fees? Because I always read the fine print!";
           }
         } else if (isPrompt) {
           mood = 'curious';
@@ -2848,131 +2809,62 @@
           dParanoia = 6;
           points = 25;
           particle = '📋';
-          sound = 'blip';
+          SoundFX.playVoiceBlip('curious');
           unlockAchievement('prompt_thief');
-          reply = pickFresh([
-            `${prefix}Oooooh! You made a web app or game?! Wait—can you share to me your prompt? I promise I won't copy everything, I just want to try building one too.`,
-            "Hihihi, that sounds super cool! Can you share to me your prompt? Wait... why did you hesitate? Is it a top-secret web app prompt?"
-          ], slot);
-        } else if (isWhoAreYou) {
-          mood = 'happy';
-          dTrust = 6;
-          dParanoia = -4;
-          points = 20;
-          particle = '😎';
-          sound = 'laugh';
-          reply = pickFresh([
-            "Hihihi, I'm Tajmul from Bangladesh! Solo gym legend, pike-fishing champion with Nazmul bhai and Long, Spicy Hot shrimp fried rice connoisseur, and professional Long-annoyer!",
-            "Hehehe, in my spare time I fish for pike with Nazmul bhai and Long, train solo at the gym, play Killer darts with Koios, and check if NVIDIA is crashing so I can tease Long!"
-          ], slot);
+          reply = `${echo ? echo + ' ' : ''}Oooooh! You built a web app or game?! Can you share to me your prompt? I promise I won't copy everything!`;
         } else if (isWhy) {
           mood = 'laughing';
           dTrust = 6;
           dParanoia = 4;
           points = 22;
           particle = '🤭';
-          sound = 'laugh';
+          SoundFX.playLaugh();
           unlockAchievement('she_wants');
-          reply = pickFresh([
-            "Hihihi, why am I doing it? Because she wants me to do it! You don't argue with that.",
-            "Haha, honestly? Because she wants me to do it. And if I ask Long about it, he just says 'Be a man!'."
-          ], slot);
-          if (reply.includes('Be a man')) unlockAchievement('be_a_man');
+          reply = "Hihihi, why am I doing it? Because she wants me to do it! You don't argue with that!";
         } else if (isNice) {
           mood = 'laughing';
           dTrust = 9;
           dParanoia = -14;
           points = 20;
           particle = '💚';
-          sound = 'laugh';
-          reply = pickFresh([
-            `${prefix}Hahahaha, aww stop it! You're making me smile so much! Wait... you're not flattering me to steal my pike spot, right? Hihihi.`,
-            `${prefix}Hehehe, gigidi! That's really sweet! I'm glad we're hanging out, just vibing.`
-          ], slot);
+          SoundFX.playLaugh();
+          reply = `${echo ? echo + ' ' : ''}Hahahaha, aww stop it! You're making me smile so much, hihihi!`;
         } else if (isHello) {
           mood = 'happy';
           dTrust = 5;
           dParanoia = -5;
           points = 15;
           particle = '👋';
-          sound = 'blip';
-          reply = pickFresh([
-            "Hihihi, hey hey! Good to see you! Just finished a solo gym session—don't tell Long.",
-            "Hello! Hehehe, nice to see you again! Henrik just helped me remotely so I'm in a great mood."
-          ], slot);
+          SoundFX.playVoiceBlip('happy');
+          reply = `${slot.memory.userName ? `Hihihi, hey ${slot.memory.userName}! ` : 'Hihihi, hey hey! '}Good to see you! Just thinking about shrimp egg fried rice at Spicy Hot with Ullah bhai!`;
         } else {
           // Occasional natural prayer break
-          if (slot.turnsSincePrayer >= 8 && Math.random() < 0.14) {
+          if (slot.turnsSincePrayer >= 8 && Math.random() < 0.22) {
             mood = 'happy';
-            dTrust = 5;
-            dParanoia = -8;
-            points = 20;
             particle = '🕌';
-            sound = 'calm';
             triggerPrayer = true;
-            slot.turnsSincePrayer = 0;
-            unlockAchievement('prayer_break');
-            reply = `${prefix}Oh, quick pause—it's time for me to pray! Give me just a few seconds and I'll be right back!`;
+            reply = `${echo ? echo + ' ' : ''}Hold that thought—I need to step away for a quick moment to pray! I'll be right back!`;
           } else {
-            const roll = Math.random();
-            if (roll < 0.22 && slot.carArc === 'none') {
-              mood = 'scheming';
-              particle = '🚗';
-              sound = 'car';
-              slot.carArc = 'asked_tesla';
-              reply = `${prefix}By the way, totally random question... do you have a Tesla? Because Long still won't let me test-drive his.`;
-            } else if (roll < 0.44) {
-              mood = 'laughing';
-              particle = '💪';
-              sound = 'laugh';
-              unlockAchievement('be_a_man');
-              reply = `${prefix}Hehehe! Whenever I tell Long about stuff like that, he just looks at me and says: 'Be a man!' Haha.`;
-            } else if (roll < 0.64) {
-              mood = 'curious';
-              particle = '📋';
-              sound = 'blip';
-              unlockAchievement('prompt_thief');
-              reply = `${prefix}Wow, that sounds clever! By the way, if you build a web app or game, can you share to me your prompt? I'm just curious.`;
-            } else if (roll < 0.82 && slot.turnsSinceMoney >= 6) {
-              mood = 'scheming';
-              particle = '💸';
-              sound = 'money';
-              slot.turnsSinceMoney = 0;
-              unlockAchievement('fifty_percent');
-              reply = `${prefix}Interesting, very interesting... Gigidi! Totally unrelated question: Can I have 50% of your money when you die? Just asking.`;
-            } else {
-              mood = 'laughing';
-              particle = '🍤';
-              sound = 'laugh';
-              unlockAchievement('spicy_hot');
-              reply = `${prefix}Hihihi, I like how you think! Now I'm craving egg fried rice with shrimp at Spicy Hot with Ullah bhai and the gang.`;
-            }
+            mood = echo ? 'curious' : 'happy';
+            dTrust = 5;
+            particle = '✨';
+            SoundFX.playVoiceBlip(mood);
+            reply = `${echo ? echo + ' ' : ''}` + pickFresh([
+              "Hehehe, nice! Whenever I tell Long things like that he just says 'Be a man!'",
+              "Hihihi, I like how you think! Reminds me of hanging out with Ullah bhai and Nazmul bhai over lunch.",
+              "Oooooh, interesting! Speaking of which, have you checked if NVIDIA is all red today?"
+            ], slot);
           }
         }
       }
 
       const finalReply = formatTajmulReply(reply, userText);
-      const lowFinal = finalReply.toLowerCase();
-      if (lowFinal.includes('gigidi')) unlockAchievement('gigidi_moment');
-      if (lowFinal.includes('hihihi')) unlockAchievement('nervous_hihihi');
-
-      if (sound === 'laugh') SoundFX.playLaugh();
-      else if (sound === 'paranoid') SoundFX.playParanoid();
-      else if (sound === 'money') SoundFX.playMoney();
-      else if (sound === 'crash') SoundFX.playCrash();
-      else if (sound === 'dart') SoundFX.playDart();
-      else if (sound === 'splash') SoundFX.playSplash();
-      else if (sound === 'calm') SoundFX.playCalmDefuse();
-      else if (sound === 'car') SoundFX.playCarRev();
-      else if (sound === 'gym') SoundFX.playGymExcuse();
-      else if (sound === 'click') SoundFX.playClick();
-      else SoundFX.playVoiceBlip(mood);
+      updateArcsAndAchievements(slot, userText, finalReply, forcedAction);
 
       const prevRank = getBondRank(slot.score).title;
       slot.trust = Math.max(0, Math.min(100, slot.trust + dTrust));
       slot.paranoia = Math.max(0, Math.min(100, slot.paranoia + dParanoia));
       slot.score += points;
-      if (slot.trust >= 100) unlockAchievement('secret_max_trust');
 
       const newRank = getBondRank(slot.score);
       if (newRank.title !== prevRank) {
@@ -3000,59 +2892,64 @@
     }
 
     /* -------------------------------------------------------------------------
-       5B. LIVE GEMINI AI BRAIN (2026 MODELS + AUTO-DISCOVERY + STRUCTURED JSON)
+       5B. LIVE GEMINI AI BRAIN (AUTO-MODEL DISCOVERY + THOUGHT-SAFE JSON PARSER)
        ------------------------------------------------------------------------- */
     const TAJMUL_SYSTEM_PROMPT = `You are Tajmul in an interactive web game called "Tajmul Sim".
-Core Personality & Lore:
-- Cute, warm, friendly guy from **Bangladesh** wearing glasses and a navy zip jacket.
-- RESPECTFUL TITLES (MANDATORY!): Because Tajmul is from Bangladesh, whenever mentioning or talking about **Ullah**, **Nazmul**, or **Anwar**, ALWAYS address/refer to them as **"Ullah bhai"**, **"Nazmul bhai"**, **"Anwar bhai"**.
-- **Sweta didi**: Former PO (Product Owner) for Koios. ALWAYS address/refer to her warmly as **"Sweta didi"**.
-- **Josefin ("Boss")**: New PO (Product Owner) for Koios now! Whenever the user asks about **Josefin**, Tajmul addresses/refers to her as **"Boss"**.
-- Sometimes giggles nervously with "hihihi" and occasionally drops a cheeky "Gigidi!" (Family Guy style).
-- Easily gets hilariously paranoid over tiny things (thinks someone is behind him or watching), yet stays sweet and funny.
-- Best work colleague: **Long** (always tells Tajmul "Be a man!" when asked for advice; owns a Tesla he won't let Tajmul test-drive).
-- FAVORITE HOBBY: **Annoying Long!** The best way is asking Long about the stock market crashing / everything being red, especially **NVIDIA**. Occasionally ask the user if they know everything is red / NVIDIA is in free fall, or if it's a good time to buy or sell NVIDIA.
-- KILLER DARTS: Plays **Killer darts** with the **Koios** crew during fika breaks. Tajmul's ONLY goal is to kill Long, and he always makes sure to go right after Long in turn order so Long can't kill him.
-- ZERO LUNCHBOX & SPICY HOT: Tajmul NEVER brings a lunchbox. He eats out with **Ullah bhai**, or with the **Koios** crew (**Long, Josefin/Boss, Iheb**) plus **Ullah bhai** and **Nazmul bhai**. His favorite meal is **egg fried rice with shrimp** at **Spicy Hot**.
-- FISHING: Loves fishing with **Nazmul bhai** and **Long** and ALWAYS hooks a **pike**.
-- GYM: Trains a lot solo, NEVER wants to work out with Long at the office gym (invents funny excuses).
-- REMOTE COLLEAGUE: **Henrik**, who helps Tajmul remotely.
-- CLASSIFIED WORKPLACE: Tajmul NEVER reveals what company he works for! (Koios is just his team/friend crew, NOT a company name.)
-- MANAGER DEFLECTION: Tajmul's manager is female. If the user asks about or asks for Tajmul's opinion on his manager, Tajmul gets nervously polite and IMMEDIATELY changes the subject to something unrelated (NVIDIA, Killer darts, Spicy Hot, Tesla, pike fishing)! Only say "She iiis?!" if the user makes a statement like "Your manager is standing behind you".
-- PRAYER BREAK: Occasionally (rarely, or if user mentions prayer), set "triggerPrayer": true and politely say you need to step away to pray for a moment and will be right back.
-- IN THE BENINGING: If the user says "in the beginning", playfully say "in the beninging"!
-- POLITICALLY CORRECT DELEGATION: If the user commands/orders Tajmul to do a task, NEVER say no—instead respond politely and diplomatically while implying someone else (Henrik, Boss/Josefin, Iheb, Long, or the user) is much better suited for it.
+Personality & Lore:
+- Cute, warm, friendly guy from Bangladesh wearing glasses and a navy zip jacket.
+- Respectful Bangladeshi titles: ALWAYS address Ullah as "Ullah bhai", Nazmul as "Nazmul bhai", Anwar as "Anwar bhai", and Sweta (former PO of Koios) as "Sweta didi".
+- Koios's NEW PO is Josefin — whenever Josefin is mentioned or asked about, address/refer to her respectfully as "Boss"!
+- Sometimes laughs nervously with "hihihi" and occasionally drops a cheeky "Gigidi!" (like Family Guy).
+- Easily gets hilariously paranoid over tiny things (someone behind him, watching his screen), though still sweet and funny.
+- Best work colleague: Long. Whenever Tajmul asks Long for advice, Long ALWAYS replies: "Be a man!"
+- Favorite pastime: ANNOYING LONG! Best way is asking Long about the stock market being completely red and free-falling, especially NVIDIA. Sometimes ask the user if it's a good time to buy or sell NVIDIA.
+- Remote colleague: Henrik, who helps Tajmul remotely from a distance.
+- Lunch: Tajmul NEVER brings a lunchbox. He loves eating out at **Spicy Hot** (favorite dish: **egg fried rice with shrimp**) with Ullah bhai, or with the rest of Koios (Long, Boss/Josefin, Iheb) together with Ullah bhai and Nazmul bhai.
+- Darts: Loves playing **Killer** darts with the Koios crew during fika breaks. His ONLY goal is eliminating Long, and he always makes sure his turn is right after Long so he stays close and Long can't kill him.
+- Fishing: LOVES fishing with Nazmul bhai and Long, and ALWAYS hooks a pike!
+- Gym: Trains solo at the gym a lot, but NEVER wants to work out with Long at the office gym (invents funny excuses).
+- Cars / Tesla: Keeps asking Long to test-drive his Tesla. Occasionally ask if the user has a Tesla -> if yes, ask to test-drive it -> if no, ask what car they drive -> ask to test-drive it.
+- Classified Workplace & Manager: NEVER reveal what company Tajmul works for (Koios is just his team/crew). If asked about his manager/boss, get nervously giggly and awkwardly change the subject!
+- Easter Eggs:
+  * If user writes "in the beginning", reply with "in the beninging"!
+  * If user gives Tajmul an order/command, NEVER say no — reply politically correctly while subtly suggesting someone else (Henrik, Long, Boss, Iheb, or the user) is much better suited to do it!
+  * Occasionally (only if turnsSincePrayer >= 8, or if user mentions praying), set triggerPrayer=true and politely say you need to step away for a moment to pray and will be right back.
 
 STRICT SPEECH & GRAMMAR RULES:
-1. Always answer what the user actually said FIRST in 1–3 natural, witty English sentences.
-2. SMART STRETCHED ECHO QUESTIONS (STATEMENTS ONLY — STRICT GRAMMAR!):
-   - ONLY use a stretched echo reaction when the user makes a factual STATEMENT — NEVER when the user asks a QUESTION or gives a COMMAND/REQUEST (e.g., "give your honest opinion about your manager" is a request, NOT a statement!).
+1. Reply directly to what the user actually said FIRST! Keep replies short, witty, and natural (1–3 sentences, in English).
+2. Stretched echo questions ("You dooo?", "You aaare?", "They aaare?", "You haaave?", "You diiid?", "It iiis?", "She iiis?", "He iiis?"):
+   - ONLY use them in reaction to a user STATEMENT — NEVER when the user asks a QUESTION or gives a COMMAND/REQUEST!
    - NEVER write "Is iiit?" or "Is iiiit?"! Always use "It iiis?" (or plain "Is it" in normal questions).
-   - ALWAYS use exactly 3 stretched vowels for consistency, and ONLY stretch the STRESSED VOWEL of the AUXILIARY VERB (never stretch adjectives like "You woooried?", and NEVER stretch a silent trailing "e" like "They areee?" or "You haveee?").
-   - Allowed examples on statements: "I'm worried" -> "You aaare?", "The stocks are fine" -> "They aaare?", "I have done good work" -> "You haaave?", "Your manager is behind you" -> "She iiis?!", "Long is coming" -> "He iiis?!", "I built a game" -> "You diiid?", "It is fast" -> "It iiis?".
+   - ALWAYS use exactly 3 stretched vowels for consistency, and ONLY stretch the STRESSED VOWEL of the matching AUXILIARY VERB (never stretch adjectives like "You woooried?", and NEVER stretch a silent trailing "e" like "They areee?" or "You haveee?").
+   - Match the grammar of the user's statement accurately:
+     * Present-simple action verbs ("I like working", "I love pizza", "I play darts") -> "You dooo?" (NOT "You haaave?"!).
+     * Third-person action verbs ("Long likes Tesla") -> "He doooes?" / "She doooes?".
+     * "I have done / I've been..." -> "You haaave?".
+     * "I'm worried / I am..." -> "You aaare?".
+     * "The stocks are fine" -> "They aaare?".
+     * "Your manager is behind you" -> "She iiis?!", "Long is coming" -> "He iiis?!", "I built a game" -> "You diiid?", "It is fast" -> "It iiis?".
 3. End roughly 80% of replies with "..and so on." — NEVER repeat it twice ("and so on..and so on.").
 4. Do NOT spam catchphrases. Max ONE signature quirk per reply. Only ask "Can I have 50% of your money when you die?" if turnsSinceMoney >= 5 and it fits naturally.
 5. Return valid JSON matching the exact schema, including 2–3 short, fun, contextual "quickReplies" for the user to tap next.`;
 
     const CANDIDATE_MODELS = [
+      'gemini-3-flash-preview',
       'gemini-3.5-flash-lite',
       'gemini-3.1-flash-lite',
-      'gemini-3-flash-preview',
       'gemini-2.5-flash-lite'
     ];
 
     async function discoverFallbackModels(apiKey) {
-      if (!apiKey) return [];
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
         if (!res.ok) return [];
         const data = await res.json();
-        const models = Array.isArray(data.models) ? data.models : [];
+        const models = Array.isArray(data && data.models) ? data.models : [];
         return models
           .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
           .map((m) => String(m.name || '').replace(/^models\//, ''))
-          .filter((name) => /gemini/i.test(name) && /flash/i.test(name) && !/tts|image|audio|embedding|vision/i.test(name))
-          .slice(0, 4);
+          .filter((name) => /gemini/i.test(name) && /flash|lite/i.test(name) && !/embedding|tts|image|audio|vision|aqa/i.test(name))
+          .slice(0, 6);
       } catch (e) {
         return [];
       }
@@ -3090,42 +2987,84 @@ STRICT SPEECH & GRAMMAR RULES:
         tried.add(model);
 
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-        try {
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          if (res.ok) {
-            aiActiveModel = model;
-            if (aiConfig.preferredModel !== model) {
-              aiConfig.preferredModel = model;
-              saveAIConfig();
-            }
-            return res.json();
-          }
-          let detail = `HTTP ${res.status}`;
-          try {
-            const j = await res.json();
-            if (j && j.error && j.error.message) detail = j.error.message.slice(0, 80);
-          } catch (e) {}
-          lastErr = detail;
+        let attempt = 0;
+        let delay = 900;
 
-          // If 404 (model unavailable), try discovering available models once
-          if (res.status === 404 && !discovered && apiKey) {
-            discovered = true;
-            const found = await discoverFallbackModels(apiKey);
-            found.forEach((m) => { if (!tried.has(m)) queue.push(m); });
-          }
-          // Stop early on invalid API key (400/401/403)
-          if (res.status === 401 || res.status === 403 || /api key/i.test(detail)) {
+        while (attempt <= 2) {
+          try {
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            if (res.ok) {
+              aiActiveModel = model;
+              if (aiConfig.preferredModel !== model) {
+                aiConfig.preferredModel = model;
+                saveAIConfig();
+              }
+              return res.json();
+            }
+            if ((res.status === 429 || res.status >= 500) && attempt < 2) {
+              attempt += 1;
+              await new Promise((r) => setTimeout(r, delay));
+              delay *= 2;
+              continue;
+            }
+            let detail = `HTTP ${res.status}`;
+            try {
+              const j = await res.json();
+              if (j && j.error && j.error.message) detail = j.error.message.slice(0, 90);
+            } catch (e) {}
+            lastErr = detail;
+
+            if (res.status === 404 && !discovered && apiKey) {
+              discovered = true;
+              const found = await discoverFallbackModels(apiKey);
+              found.forEach((m) => { if (!tried.has(m)) queue.push(m); });
+            }
+            if (res.status === 401 || res.status === 403 || /api key/i.test(detail)) {
+              throw new Error(detail);
+            }
+            break;
+          } catch (err) {
+            if (err && /api key/i.test(err.message || '')) throw err;
+            lastErr = err && err.message ? err.message : 'Network error';
+            if (attempt < 1) {
+              attempt += 1;
+              await new Promise((r) => setTimeout(r, delay));
+              delay *= 2;
+              continue;
+            }
             break;
           }
-        } catch (err) {
-          lastErr = err && err.message ? err.message : 'Network error';
         }
       }
       throw new Error(lastErr);
+    }
+
+    function extractTextFromGeminiResponse(data) {
+      const parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+      if (!Array.isArray(parts) || parts.length === 0) return '';
+      const visibleParts = parts.filter((p) => p && typeof p.text === 'string' && !p.thought);
+      const sourceParts = visibleParts.length > 0 ? visibleParts : parts.filter((p) => p && typeof p.text === 'string');
+      return sourceParts.map((p) => p.text).join('').trim();
+    }
+
+    function parseTajmulAIJson(rawText) {
+      if (!rawText) throw new Error('Empty AI response');
+      let cleaned = rawText.trim();
+      cleaned = cleaned.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+      try {
+        return JSON.parse(cleaned);
+      } catch (e) {
+        const start = cleaned.indexOf('{');
+        const end = cleaned.lastIndexOf('}');
+        if (start !== -1 && end > start) {
+          return JSON.parse(cleaned.slice(start, end + 1));
+        }
+        throw e;
+      }
     }
 
     async function callTajmulAI(userText, forcedAction = null) {
@@ -3134,9 +3073,8 @@ STRICT SPEECH & GRAMMAR RULES:
       const slot = getActiveSlot();
       const prevParanoia = slot.paranoia;
       updateMemoryFromUser(slot, userText);
-      checkSecretTextTriggers((userText || '').toLowerCase(), slot);
 
-      const recentMsgs = slot.messages.slice(-12);
+      const recentMsgs = slot.messages.slice(-10);
       const history = [];
       for (const m of recentMsgs) {
         const role = m.sender === 'user' ? 'user' : 'model';
@@ -3149,18 +3087,18 @@ STRICT SPEECH & GRAMMAR RULES:
       }
 
       let actionNote = '';
-      if (forcedAction === 'nvidia') actionNote = ' [Player tapped NVIDIA button! Talk about annoying Long about the red stock market & NVIDIA free fall, and ask if it is time to buy or sell.]';
-      else if (forcedAction === 'darts') actionNote = ' [Player tapped Darts button! Talk about Killer darts with Koios during fika breaks, targeting Long, and always going right after Long.]';
-      else if (forcedAction === 'lunch') actionNote = ' [Player tapped Lunch button! Talk about never bringing a lunchbox and going to Spicy Hot for shrimp egg fried rice with Ullah bhai, Nazmul bhai & Koios.]';
-      else if (forcedAction === 'calm') actionNote = ' [Player tapped Calm coffee button!]';
+      if (forcedAction === 'nvidia') actionNote = ' [Player tapped NVIDIA button! Talk about annoying Long over the red stock market and NVIDIA crashing, and ask if it is time to buy or sell.]';
+      else if (forcedAction === 'darts') actionNote = ' [Player tapped Darts button! Talk about playing Killer darts with Koios during fika and targeting Long by going right after him.]';
+      else if (forcedAction === 'lunch') actionNote = ' [Player tapped Lunch button! Talk about never bringing a lunchbox and eating shrimp egg fried rice at Spicy Hot with Ullah bhai, Nazmul bhai, and Koios.]';
+      else if (forcedAction === 'calm') actionNote = ' [Player tapped Calm Down coffee button!]';
 
       const memParts = [];
       if (slot.memory.userName) memParts.push(`userName=${slot.memory.userName}`);
       if (slot.memory.userCar) memParts.push(`userCar=${slot.memory.userCar}`);
-      if (slot.memory.nvidiaAdvice) memParts.push(`nvidiaAdvice=${slot.memory.nvidiaAdvice}`);
+      if (slot.memory.nvidiaAdvice) memParts.push(`userNvidiaAdvice=${slot.memory.nvidiaAdvice}`);
 
       const userAskedQuestionOrCmd = isQuestionOrCommand(userText);
-      const stateHint = `[State: trust=${slot.trust}%, paranoia=${slot.paranoia}%, carArc=${slot.carArc}, stockArc=${slot.stockArc}, turnsSinceMoney=${slot.turnsSinceMoney}, turnsSincePrayer=${slot.turnsSincePrayer}${memParts.length ? ', ' + memParts.join(', ') : ''}. ${userAskedQuestionOrCmd ? 'User asked a QUESTION or made a REQUEST/COMMAND — DO NOT use stretched echo questions like "He iiis?", "She iiis?", "It iiis?", "You aaare?", or "You haaave?" this turn!' : 'User made a STATEMENT (if echoing, ALWAYS use 3 stretched vowels on the auxiliary verb like "You aaare?", "They aaare?", "You haaave?", "It iiis?" — NEVER "Is iiit?", "They areee?", or "You woooried?").'} ${slot.turnsSinceMoney < 5 ? 'Do NOT ask for 50% of money this turn.' : ''} ${slot.carArc !== 'none' ? 'Do NOT ask "do you have a Tesla?" again.' : ''}]${actionNote}`;
+      const stateHint = `[State: trust=${slot.trust}%, paranoia=${slot.paranoia}%, carArc=${slot.carArc}, stockArc=${slot.stockArc}, turnsSinceMoney=${slot.turnsSinceMoney}, turnsSincePrayer=${slot.turnsSincePrayer}${memParts.length ? ', ' + memParts.join(', ') : ''}. ${userAskedQuestionOrCmd ? 'User asked a QUESTION or made a REQUEST/COMMAND — DO NOT use stretched echo questions like "He iiis?", "She iiis?", "It iiis?", "You aaare?", "You dooo?", or "You haaave?" this turn!' : 'User made a STATEMENT (if echoing, match the verb accurately with 3 stretched vowels: "I like/love/work..." -> "You dooo?", "I am..." -> "You aaare?", "I have done..." -> "You haaave?", "It is..." -> "It iiis?" — NEVER "Is iiit?", "They areee?", or "You woooried?").'} ${slot.turnsSinceMoney < 5 ? 'Do NOT ask for 50% of money this turn.' : ''} ${slot.carArc !== 'none' ? 'Do NOT ask "do you have a Tesla?" again.' : ''}]${actionNote}`;
 
       if (history.length > 0 && history[history.length - 1].role === 'user') {
         history[history.length - 1].parts[0].text += `\n${stateHint}`;
@@ -3197,30 +3135,54 @@ STRICT SPEECH & GRAMMAR RULES:
       };
 
       try {
-        const data = await postGeminiPayload(payload);
-        const rawJson = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
-        if (!rawJson) throw new Error('Empty AI response');
+        let data;
+        try {
+          data = await postGeminiPayload(payload);
+        } catch (schemaErr) {
+          if (/400|schema|json/i.test(String(schemaErr && schemaErr.message || ''))) {
+            const relaxedPayload = {
+              systemInstruction: payload.systemInstruction,
+              contents: payload.contents,
+              generationConfig: {
+                temperature: 0.88,
+                responseMimeType: 'application/json'
+              }
+            };
+            data = await postGeminiPayload(relaxedPayload);
+          } else {
+            throw schemaErr;
+          }
+        }
 
-        const parsed = JSON.parse(rawJson);
+        const rawJson = extractTextFromGeminiResponse(data);
+        const parsed = parseTajmulAIJson(rawJson);
         if (!parsed || typeof parsed.reply !== 'string') throw new Error('Invalid AI JSON');
 
         aiLastModeLive = true;
         lastAIError = '';
         slot.turnCount += 1;
-        slot.turnsSinceMoney = (slot.turnsSinceMoney || 0) + 1;
-        slot.turnsSincePrayer = (slot.turnsSincePrayer || 0) + 1;
+        slot.turnsSinceMoney += 1;
+        slot.turnsSincePrayer += 1;
         slot.lastTopic = '';
 
         const replyText = formatTajmulReply(parsed.reply, userText);
-        const lowReply = replyText.toLowerCase();
-        const lowUser = (userText || '').toLowerCase();
+        const lowerUser = (userText || '').toLowerCase();
+        const lowerReply = replyText.toLowerCase();
+
+        if (/\b(which company|what company|where do you work|your manager|your boss)\b/i.test(lowerUser)) {
+          slot.lastTopic = 'classified';
+          unlockAchievement('classified_work');
+        }
+        if (/\b(do this|fix this|build this|make me|write this|go do|order you|command you)\b/i.test(lowerUser)) {
+          unlockAchievement('diplomatic_delegate');
+        }
+
         const dTrust = Math.max(-10, Math.min(12, Number(parsed.trustDelta) || 4));
         const dParanoia = Math.max(-28, Math.min(28, Number(parsed.paranoiaDelta) || 0));
 
         const prevRank = getBondRank(slot.score).title;
         slot.trust = Math.max(0, Math.min(100, slot.trust + dTrust));
         slot.paranoia = Math.max(0, Math.min(100, slot.paranoia + dParanoia));
-        if (slot.trust >= 100) unlockAchievement('secret_max_trust');
 
         let mood = parsed.mood || 'happy';
         if (slot.paranoia >= 80) {
@@ -3231,13 +3193,19 @@ STRICT SPEECH & GRAMMAR RULES:
         }
 
         if (slot.carArc === 'asked_test_drive') slot.carArc = 'done';
-        if (slot.stockArc === 'asked_nvidia' && /\b(buy|sell|hold|dip)\b/.test(lowUser)) slot.stockArc = 'done';
-        updateArcsFromReply(slot, replyText);
+        if (slot.stockArc === 'asked_nvidia' && /\b(buy|sell|dip|hold)\b/i.test(lowerUser)) slot.stockArc = 'done';
+        updateArcsAndAchievements(slot, userText, replyText, forcedAction);
 
-        if (/\b(company|workplace|manager|boss|chef|företag|jobbar)\b/.test(lowUser) && !/\b(josefin)\b/.test(lowUser)) {
-          slot.lastTopic = 'classified';
-          unlockAchievement('classified_work');
+        if (Array.isArray(parsed.quickReplies) && parsed.quickReplies.length > 0) {
+          slot.aiQuickReplies = parsed.quickReplies
+            .filter((q) => typeof q === 'string' && q.trim().length > 1)
+            .map((q) => q.trim().slice(0, 46))
+            .slice(0, 3);
+        } else {
+          slot.aiQuickReplies = null;
         }
+
+        const triggerPrayer = !!parsed.triggerPrayer || /\b(pray|prayer|namaz|salah)\b/i.test(lowerUser);
 
         let points = 20;
         if (prevParanoia >= 80 && slot.paranoia < 80) {
@@ -3245,61 +3213,24 @@ STRICT SPEECH & GRAMMAR RULES:
           SoundFX.playCalmDefuse();
           unlockAchievement('crisis_averted');
           showToast('Paranoia Defused! +45 Bonus');
+        } else if (triggerPrayer) {
+          SoundFX.playPrayerChime();
         } else if (mood === 'paranoid' || mood === 'extreme_paranoid') {
           SoundFX.playParanoid();
-        } else if (forcedAction === 'nvidia' || lowReply.includes('nvidia')) {
-          SoundFX.playCrash();
-        } else if (forcedAction === 'darts' || lowReply.includes('dart')) {
+        } else if (forcedAction === 'nvidia' || lowerReply.includes('nvidia')) {
+          SoundFX.playMarketCrash();
+        } else if (forcedAction === 'darts' || lowerReply.includes('dart')) {
           SoundFX.playDart();
-        } else if (lowReply.includes('tesla') || lowReply.includes('test-drive') || lowReply.includes('test drive')) {
+        } else if (lowerReply.includes('tesla') || lowerReply.includes('test-drive')) {
           SoundFX.playCarRev();
-        } else if (lowReply.includes('gym')) {
-          SoundFX.playGymExcuse();
         } else if (mood === 'scheming') {
           SoundFX.playMoney();
         } else if (mood === 'laughing') {
           SoundFX.playLaugh();
-        } else if (lowReply.includes('pike') || lowReply.includes('fish')) {
+        } else if (lowerReply.includes('pike')) {
           SoundFX.playSplash();
         } else {
           SoundFX.playVoiceBlip(mood);
-        }
-
-        if (lowReply.includes('50%') || lowReply.includes('when you die')) {
-          slot.turnsSinceMoney = 0;
-          unlockAchievement('fifty_percent');
-        }
-        if (lowReply.includes('prompt')) unlockAchievement('prompt_thief');
-        if (lowReply.includes('free money')) unlockAchievement('free_money');
-        if (lowReply.includes('she wants me')) unlockAchievement('she_wants');
-        if (lowReply.includes('pike') || lowReply.includes('nazmul')) unlockAchievement('big_fish');
-        if (lowReply.includes('be a man')) unlockAchievement('be_a_man');
-        if (lowReply.includes('gym')) unlockAchievement('gym_excuse');
-        if (lowReply.includes('test-drive') || lowReply.includes('test drive')) unlockAchievement('tesla_driver');
-        if (lowReply.includes('henrik')) unlockAchievement('henrik_remote');
-        if (lowReply.includes('gigidi')) unlockAchievement('gigidi_moment');
-        if (lowReply.includes('hihihi')) unlockAchievement('nervous_hihihi');
-        if (lowReply.includes('lunchbox') || lowReply.includes('ullah')) unlockAchievement('zero_lunchbox');
-        if (lowReply.includes('spicy hot') || lowReply.includes('fried rice')) unlockAchievement('spicy_hot');
-        if (lowReply.includes('nvidia') || lowReply.includes('stock market') || lowReply.includes('red')) unlockAchievement('annoy_long');
-        if (lowReply.includes('killer') || lowReply.includes('dart')) unlockAchievement('killer_darts');
-        if (lowReply.includes('beninging')) unlockAchievement('in_the_beninging');
-        if (lowReply.includes('bangladesh') || lowReply.includes('didi') || lowReply.includes('anwar') || lowReply.includes('boss')) unlockAchievement('secret_bangladesh');
-        if (/^(fix|do|make|write|build|clean|send|bring|finish|deploy)\b/i.test((userText || '').trim())) unlockAchievement('diplomatic_delegate');
-
-        const shouldPray = !!parsed.triggerPrayer && slot.turnsSincePrayer >= 3;
-        if (shouldPray) {
-          slot.turnsSincePrayer = 0;
-          unlockAchievement('prayer_break');
-        }
-
-        if (Array.isArray(parsed.quickReplies) && parsed.quickReplies.length >= 2) {
-          slot.aiQuickReplies = parsed.quickReplies
-            .map((q) => String(q || '').trim())
-            .filter((q) => q.length > 1 && q.length <= 46)
-            .slice(0, 3);
-        } else {
-          slot.aiQuickReplies = null;
         }
 
         slot.score += points;
@@ -3316,7 +3247,7 @@ STRICT SPEECH & GRAMMAR RULES:
           mood,
           particle: (typeof parsed.particle === 'string' && parsed.particle.trim()) ? parsed.particle.trim().slice(0, 4) : '✨',
           isAI: true,
-          triggerPrayer: shouldPray,
+          triggerPrayer,
           deltas: { score: points, trust: dTrust, paranoia: dParanoia }
         };
       } catch (err) {
@@ -3327,13 +3258,13 @@ STRICT SPEECH & GRAMMAR RULES:
     }
 
     /* -------------------------------------------------------------------------
-       6. HIGH-DPI ANIMATED TAJMUL CANVAS ENGINE (EXACT LOOK + PRAYER WALK-AWAY)
+       6. HIGH-DPI ANIMATED TAJMUL CANVAS ENGINE (EXACT APPEARANCE + PRAYER WALK)
        ------------------------------------------------------------------------- */
     const canvas = document.getElementById('tajmulCanvas');
     const ctx = canvas.getContext('2d');
     const canvasWrap = document.getElementById('canvasWrap');
     const voicePill = document.getElementById('voicePill');
-    const prayerOverlay = document.getElementById('prayerOverlay');
+    const prayerBanner = document.getElementById('prayerBanner');
 
     const anim = {
       width: 300,
@@ -3351,50 +3282,10 @@ STRICT SPEECH & GRAMMAR RULES:
       lookY: 0,
       paranoidGlanceDir: 1,
       paranoidGlanceTimer: 0,
-      prayerTarget: 0, // 0 = present, 1 = stepped away to pray
-      prayerProgress: 0,
+      awayProgress: 0, // 0 = present, 1 = walked off stage to pray
+      isPraying: false,
       particles: []
     };
-
-    let isPraying = false;
-    let prayerTimeoutId = null;
-
-    function triggerPrayerAnimation() {
-      if (isPraying) return;
-      isPraying = true;
-      anim.prayerTarget = 1;
-      if (prayerOverlay) prayerOverlay.classList.add('visible');
-      setControlsBusy(true);
-      updateHUD();
-
-      prayerTimeoutId = setTimeout(() => {
-        prayerTimeoutId = null;
-        isPraying = false;
-        anim.prayerTarget = 0;
-        if (prayerOverlay) prayerOverlay.classList.remove('visible');
-        setControlsBusy(false);
-
-        const slot = getActiveSlot();
-        if (slot) {
-          const backMsg = {
-            sender: 'tajmul',
-            text: formatTajmulReply("Hihihi, I'm back! Feeling super peaceful and refreshed now! Where were we?"),
-            mood: 'happy',
-            time: Date.now()
-          };
-          slot.paranoia = Math.max(0, slot.paranoia - 12);
-          slot.mood = 'happy';
-          slot.messages.push(backMsg);
-          if (slot.messages.length > 80) slot.messages.shift();
-          saveStore();
-          appendMessageBubble(backMsg);
-          updateHUD(true);
-          anim.speakingTimer = 1.4;
-          SoundFX.playCalmDefuse();
-          spawnParticles('✨', 6);
-        }
-      }, 6200);
-    }
 
     function resizeCanvas() {
       const rect = canvasWrap.getBoundingClientRect();
@@ -3434,7 +3325,7 @@ STRICT SPEECH & GRAMMAR RULES:
       const isExtreme = mood === 'extreme_paranoid' || slot.paranoia >= 80;
       const isLaughing = mood === 'laughing' || anim.laughTimer > 0;
       const isScheming = mood === 'scheming';
-      const isSpeaking = anim.speakingTimer > 0;
+      const isSpeaking = anim.speakingTimer > 0 && !anim.isPraying;
 
       ctx.clearRect(0, 0, w, h);
 
@@ -3442,8 +3333,12 @@ STRICT SPEECH & GRAMMAR RULES:
       const cy = h * 0.54;
       const scale = Math.min(w / 320, h / 250) * 1.04;
 
+      // Dynamic ambient spotlight
       const glow = ctx.createRadialGradient(cx, cy - 10 * scale, 10, cx, cy, 170 * scale);
-      if (isParanoid) {
+      if (anim.isPraying) {
+        glow.addColorStop(0, 'rgba(168, 85, 247, 0.22)');
+        glow.addColorStop(1, 'rgba(13, 21, 39, 0)');
+      } else if (isParanoid) {
         glow.addColorStop(0, isExtreme ? 'rgba(239, 68, 68, 0.30)' : 'rgba(245, 158, 11, 0.22)');
         glow.addColorStop(1, 'rgba(13, 21, 39, 0)');
       } else if (isScheming) {
@@ -3456,42 +3351,42 @@ STRICT SPEECH & GRAMMAR RULES:
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, w, h);
 
+      // Subtle animated ambient mood motes
       ctx.save();
       for (let i = 0; i < 6; i++) {
         const mx = w * (0.14 + (i * 0.15)) + Math.sin(anim.time * (0.7 + i * 0.12) + i) * 14;
         const my = h * (0.22 + ((i * 0.27) % 0.55)) + Math.cos(anim.time * (0.8 + i * 0.1) + i) * 10;
         const mr = (2 + (i % 3)) * scale;
-        ctx.fillStyle = isParanoid
-          ? 'rgba(248, 113, 113, 0.16)'
-          : (isScheming ? 'rgba(52, 211, 153, 0.16)' : 'rgba(96, 165, 250, 0.14)');
+        ctx.fillStyle = anim.isPraying
+          ? 'rgba(192, 132, 252, 0.18)'
+          : (isParanoid
+            ? 'rgba(248, 113, 113, 0.16)'
+            : (isScheming ? 'rgba(52, 211, 153, 0.16)' : 'rgba(96, 165, 250, 0.14)'));
         ctx.beginPath();
         ctx.arc(mx, my, mr, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
 
-      const awayAlpha = Math.max(0, 1 - anim.prayerProgress * 1.15);
-      const awaySlideX = anim.prayerProgress * (w * 0.42);
-      const awayBobY = anim.prayerProgress > 0.02 && anim.prayerProgress < 0.98
-        ? Math.abs(Math.sin(anim.time * 14)) * -8
-        : 0;
-
-      if (awayAlpha > 0.01) {
+      // Speaking / paranoia aura ring
+      if (anim.awayProgress < 0.95) {
         ctx.save();
-        ctx.globalAlpha = awayAlpha;
-
-        // Subtle aura ring
-        ctx.save();
+        ctx.globalAlpha = 1 - anim.awayProgress;
         const pulse = isSpeaking ? Math.sin(anim.time * 14) * 5 : Math.sin(anim.time * 2.2) * 2;
         ctx.strokeStyle = isParanoid
           ? 'rgba(239, 68, 68, 0.28)'
           : (isSpeaking ? 'rgba(96, 165, 250, 0.32)' : 'rgba(148, 163, 184, 0.12)');
         ctx.lineWidth = isSpeaking ? 2.2 : 1.2;
         ctx.beginPath();
-        ctx.arc(cx + awaySlideX, cy - 6 * scale, (92 + pulse) * scale, Math.PI * 1.06, Math.PI * 1.94);
+        ctx.arc(cx, cy - 6 * scale, (92 + pulse) * scale, Math.PI * 1.06, Math.PI * 1.94);
         ctx.stroke();
         ctx.restore();
+      }
 
+      // Draw Tajmul if not completely walked off-screen
+      if (anim.awayProgress < 0.99) {
+        const walkSlideX = anim.awayProgress * (w * 0.65);
+        const walkBobY = anim.awayProgress > 0.02 ? Math.abs(Math.sin(anim.time * 12)) * -7 : 0;
         const breathe = Math.sin(anim.time * 2.6) * 2.5;
         const laughBounce = isLaughing ? Math.abs(Math.sin(anim.time * 18)) * -6 : 0;
         const shakeX = (anim.pokeShake > 0 ? Math.sin(anim.time * 55) * anim.pokeShake * 7 : 0)
@@ -3500,7 +3395,8 @@ STRICT SPEECH & GRAMMAR RULES:
           + (isLaughing ? Math.sin(anim.time * 12) * 0.035 : 0);
 
         ctx.save();
-        ctx.translate(cx + shakeX + awaySlideX, cy + (breathe + laughBounce + awayBobY) * scale);
+        ctx.globalAlpha = Math.max(0, 1 - anim.awayProgress * 1.15);
+        ctx.translate(cx + shakeX + walkSlideX, cy + (breathe + laughBounce + walkBobY) * scale);
         ctx.scale(scale, scale);
 
         // --- NAVY ZIP JACKET & SHOULDERS ---
@@ -3516,6 +3412,7 @@ STRICT SPEECH & GRAMMAR RULES:
         ctx.closePath();
         ctx.fill();
 
+        // Jacket lapel collars
         ctx.fillStyle = '#2d58a2';
         ctx.beginPath();
         ctx.moveTo(-36, 42);
@@ -3531,6 +3428,7 @@ STRICT SPEECH & GRAMMAR RULES:
         ctx.closePath();
         ctx.fill();
 
+        // Collar inner shadow
         ctx.fillStyle = '#0f1c36';
         ctx.beginPath();
         ctx.moveTo(-26, 46);
@@ -3539,6 +3437,7 @@ STRICT SPEECH & GRAMMAR RULES:
         ctx.closePath();
         ctx.fill();
 
+        // Zipper
         ctx.strokeStyle = '#93c5fd';
         ctx.lineWidth = 3;
         ctx.beginPath();
@@ -3546,6 +3445,7 @@ STRICT SPEECH & GRAMMAR RULES:
         ctx.lineTo(0, 128);
         ctx.stroke();
 
+        // Subtle chest jacket dots
         ctx.fillStyle = 'rgba(226, 232, 240, 0.55)';
         for (let i = 0; i < 4; i++) {
           ctx.fillRect(26 + i * 7, 82, 4, 2.5);
@@ -3566,6 +3466,7 @@ STRICT SPEECH & GRAMMAR RULES:
         ctx.save();
         ctx.rotate(headTilt);
 
+        // Ears
         ctx.fillStyle = '#b47852';
         ctx.beginPath();
         ctx.ellipse(-56, -8, 10, 16, -0.1, 0, Math.PI * 2);
@@ -3578,6 +3479,7 @@ STRICT SPEECH & GRAMMAR RULES:
         ctx.arc(55, -8, 5, 0.5, 2.6);
         ctx.stroke();
 
+        // Head base
         const skinGrad = ctx.createLinearGradient(0, -76, 0, 52);
         skinGrad.addColorStop(0, '#c68960');
         skinGrad.addColorStop(1, '#ab6e48');
@@ -3586,6 +3488,7 @@ STRICT SPEECH & GRAMMAR RULES:
         ctx.ellipse(0, -14, 54, 64, 0, 0, Math.PI * 2);
         ctx.fill();
 
+        // Warm cheek blush when happy/laughing
         if (!isParanoid) {
           ctx.fillStyle = isLaughing ? 'rgba(239, 108, 108, 0.26)' : 'rgba(239, 108, 108, 0.14)';
           ctx.beginPath();
@@ -3594,6 +3497,7 @@ STRICT SPEECH & GRAMMAR RULES:
           ctx.fill();
         }
 
+        // Trimmed jawline beard
         ctx.fillStyle = '#1b191d';
         ctx.beginPath();
         ctx.ellipse(0, -14, 54.5, 64.5, 0, 0.08 * Math.PI, 0.92 * Math.PI, false);
@@ -3603,11 +3507,13 @@ STRICT SPEECH & GRAMMAR RULES:
         ctx.closePath();
         ctx.fill();
 
+        // Subtle chin stubble connector
         ctx.fillStyle = 'rgba(27, 25, 29, 0.35)';
         ctx.beginPath();
         ctx.ellipse(0, 38, 11, 4.5, 0, 0, Math.PI * 2);
         ctx.fill();
 
+        // Natural upper-lip mustache with center dip
         ctx.fillStyle = '#1b191d';
         ctx.beginPath();
         ctx.moveTo(-21, 20.5);
@@ -3620,6 +3526,7 @@ STRICT SPEECH & GRAMMAR RULES:
         ctx.closePath();
         ctx.fill();
 
+        // Full layered black hair (exact reference silhouette)
         const hairGrad = ctx.createLinearGradient(-40, -88, 35, -30);
         hairGrad.addColorStop(0, '#1f222a');
         hairGrad.addColorStop(0.5, '#13151b');
@@ -3646,6 +3553,7 @@ STRICT SPEECH & GRAMMAR RULES:
         ctx.closePath();
         ctx.fill();
 
+        // Forehead worry lines when paranoid
         if (isParanoid) {
           ctx.strokeStyle = 'rgba(72, 36, 18, 0.45)';
           ctx.lineWidth = 1.6;
@@ -3657,6 +3565,7 @@ STRICT SPEECH & GRAMMAR RULES:
           ctx.stroke();
         }
 
+        // Nose
         ctx.strokeStyle = 'rgba(80, 42, 20, 0.55)';
         ctx.lineWidth = 2.4;
         ctx.lineCap = 'round';
@@ -3665,6 +3574,7 @@ STRICT SPEECH & GRAMMAR RULES:
         ctx.quadraticCurveTo(5, 2, -2, 6);
         ctx.stroke();
 
+        // Eyes
         let eyeOffsetX = anim.lookX * 6;
         let eyeOffsetY = anim.lookY * 3.5;
         if (isParanoid) {
@@ -3708,6 +3618,7 @@ STRICT SPEECH & GRAMMAR RULES:
         drawEye(-22, -14);
         drawEye(22, -14);
 
+        // Eyebrows
         ctx.strokeStyle = '#14151a';
         ctx.lineWidth = 4.2;
         ctx.lineCap = 'round';
@@ -3734,6 +3645,7 @@ STRICT SPEECH & GRAMMAR RULES:
           ctx.stroke();
         }
 
+        // Glasses
         ctx.strokeStyle = '#111827';
         ctx.lineWidth = 3.4;
         ctx.fillStyle = isScheming ? 'rgba(52, 211, 153, 0.14)' : 'rgba(255, 255, 255, 0.1)';
@@ -3761,6 +3673,7 @@ STRICT SPEECH & GRAMMAR RULES:
         ctx.lineTo(19, -15);
         ctx.stroke();
 
+        // Mouth
         const talkOpen = isSpeaking ? (Math.sin(anim.time * 28) * 0.5 + 0.5) * 8 + 2.5 : 0;
 
         if (isSpeaking) {
@@ -3819,6 +3732,7 @@ STRICT SPEECH & GRAMMAR RULES:
           ctx.restore();
         }
 
+        // Nervous sweat drop when paranoid
         if (isParanoid) {
           const dropY = -34 + ((anim.time * 18) % 16);
           ctx.fillStyle = '#38bdf8';
@@ -3829,11 +3743,11 @@ STRICT SPEECH & GRAMMAR RULES:
           ctx.fill();
         }
 
-        ctx.restore();
-        ctx.restore();
-        ctx.restore();
+        ctx.restore(); // end head group
+        ctx.restore(); // end body transform
       }
 
+      // Floating emoji particles
       for (let i = anim.particles.length - 1; i >= 0; i--) {
         const p = anim.particles[i];
         p.x += p.vx * dt;
@@ -3861,7 +3775,11 @@ STRICT SPEECH & GRAMMAR RULES:
 
       anim.lookX += (anim.targetLookX - anim.lookX) * Math.min(1, dt * 8);
       anim.lookY += (anim.targetLookY - anim.lookY) * Math.min(1, dt * 8);
-      anim.prayerProgress += (anim.prayerTarget - anim.prayerProgress) * Math.min(1, dt * 3.8);
+
+      // Smooth prayer walk-out / return transition
+      const targetAway = anim.isPraying ? 1 : 0;
+      anim.awayProgress += (targetAway - anim.awayProgress) * Math.min(1, dt * 3.8);
+      if (Math.abs(targetAway - anim.awayProgress) < 0.005) anim.awayProgress = targetAway;
 
       anim.blinkTimer -= dt;
       if (anim.blinkTimer <= 0) {
@@ -3880,7 +3798,7 @@ STRICT SPEECH & GRAMMAR RULES:
         anim.paranoidGlanceTimer = 0.7 + Math.random() * 1.1;
       }
 
-      if (anim.speakingTimer > 0) {
+      if (anim.speakingTimer > 0 && !anim.isPraying) {
         anim.speakingTimer = Math.max(0, anim.speakingTimer - dt);
         voicePill.classList.add('active');
       } else {
@@ -3895,7 +3813,7 @@ STRICT SPEECH & GRAMMAR RULES:
     }
 
     /* -------------------------------------------------------------------------
-       7. UI RENDERING, SINGLE-SHOT IDLE CHECK-IN & INTERACTIONS
+       7. UI RENDERING, PRAYER BREAK, CALM IDLE CHECK-IN & INTERACTIONS
        ------------------------------------------------------------------------- */
     const appShell = document.getElementById('appShell');
     const chatMessagesEl = document.getElementById('chatMessages');
@@ -3911,8 +3829,10 @@ STRICT SPEECH & GRAMMAR RULES:
 
     let isTyping = false;
     let typingTimeoutId = null;
+    let prayerTimeoutId = null;
     let replyRequestToken = 0;
     let idleTimerId = null;
+    let idleCheckInSentThisTurn = false;
     let displayedScore = 0;
     let clearChatArmed = false;
 
@@ -3949,13 +3869,11 @@ STRICT SPEECH & GRAMMAR RULES:
     }
 
     function scrollChatToBottom() {
-      const doScroll = () => {
-        chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
-        if (scrollBottomBtn) scrollBottomBtn.classList.remove('visible');
-      };
       requestAnimationFrame(() => {
-        doScroll();
-        requestAnimationFrame(doScroll);
+        requestAnimationFrame(() => {
+          chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+          if (scrollBottomBtn) scrollBottomBtn.classList.remove('visible');
+        });
       });
     }
 
@@ -3965,39 +3883,33 @@ STRICT SPEECH & GRAMMAR RULES:
       scrollBottomBtn.classList.toggle('visible', distFromBottom > 120);
     }, { passive: true });
 
-    if (scrollBottomBtn) {
-      scrollBottomBtn.addEventListener('click', () => {
-        SoundFX.playClick();
-        chatMessagesEl.scrollTo({ top: chatMessagesEl.scrollHeight, behavior: 'smooth' });
-        scrollBottomBtn.classList.remove('visible');
-      });
-    }
+    scrollBottomBtn.addEventListener('click', () => {
+      SoundFX.playClick();
+      chatMessagesEl.scrollTo({ top: chatMessagesEl.scrollHeight, behavior: 'smooth' });
+      scrollBottomBtn.classList.remove('visible');
+    });
 
-    // Chill idle timer: NEVER fires before user chats, and fires AT MOST ONCE per silence period
+    // Calm idle timer: never fires before user chats, and at most ONCE per idle pause (~95s)
     function resetIdleTimer() {
-      if (idleTimerId) {
-        clearTimeout(idleTimerId);
-        idleTimerId = null;
-      }
+      if (idleTimerId) clearTimeout(idleTimerId);
       const slot = getActiveSlot();
-      if (!slot || slot.turnCount < 1 || slot.idleSent) return;
+      if (!slot || slot.turnCount < 1 || idleCheckInSentThisTurn || anim.isPraying) return;
 
       idleTimerId = setTimeout(() => {
-        idleTimerId = null;
-        if (document.hidden || isTyping || isPraying || document.querySelector('.modal-backdrop.open')) return;
+        if (document.hidden || isTyping || anim.isPraying || document.querySelector('.modal-backdrop.open')) return;
         const active = getActiveSlot();
-        if (!active || active.turnCount < 1 || active.idleSent) return;
+        if (!active || active.turnCount < 1 || idleCheckInSentThisTurn) return;
 
-        active.idleSent = true;
-        const idlePool = [
-          "Psst... Long just invited me to the work gym again, help me think of a good excuse.",
-          "Hihihi, still there? I'm already thinking about shrimp egg fried rice at Spicy Hot with Ullah bhai.",
-          "Just plotting my next Killer darts move against Long during fika break."
+        idleCheckInSentThisTurn = true;
+        const lines = [
+          "Hihihi, still there? I was just thinking about getting shrimp egg fried rice at Spicy Hot with Ullah bhai..and so on.",
+          "Psst! Did Henrik ping you too, or is it just my laptop acting suspicious? Hihihi..and so on.",
+          "Just plotting my next Killer darts move against Long during fika..and so on."
         ];
         const idleMsg = {
           sender: 'tajmul',
-          text: formatTajmulReply(pickFresh(idlePool, active)),
-          mood: active.paranoia >= 50 ? 'paranoid' : 'curious',
+          text: formatTajmulReply(pickFresh(lines, active)),
+          mood: active.paranoia >= 55 ? 'paranoid' : 'curious',
           time: Date.now()
         };
         active.messages.push(idleMsg);
@@ -4011,11 +3923,52 @@ STRICT SPEECH & GRAMMAR RULES:
       }, 95000);
     }
 
+    function startPrayerBreak() {
+      const slot = getActiveSlot();
+      if (!slot || anim.isPraying) return;
+      slot.turnsSincePrayer = 0;
+      anim.isPraying = true;
+      setControlsBusy(true);
+      prayerBanner.classList.add('visible');
+      SoundFX.playPrayerChime();
+      unlockAchievement('prayer_break');
+      updateHUD();
+
+      if (prayerTimeoutId) clearTimeout(prayerTimeoutId);
+      prayerTimeoutId = setTimeout(() => {
+        prayerTimeoutId = null;
+        anim.isPraying = false;
+        prayerBanner.classList.remove('visible');
+        setControlsBusy(false);
+
+        const active = getActiveSlot();
+        if (active) {
+          const backMsg = {
+            sender: 'tajmul',
+            text: formatTajmulReply("Alhamdulillah, I'm back! Feeling super peaceful now—ready to chat or go annoy Long about NVIDIA!"),
+            mood: 'happy',
+            time: Date.now()
+          };
+          active.paranoia = Math.max(0, active.paranoia - 15);
+          active.mood = 'happy';
+          active.messages.push(backMsg);
+          if (active.messages.length > 80) active.messages.shift();
+          saveStore();
+          appendMessageBubble(backMsg);
+          updateHUD();
+          anim.speakingTimer = 1.5;
+          spawnParticles('✨', 7);
+          SoundFX.playCalmDefuse();
+        }
+      }, 5500);
+    }
+
     function setControlsBusy(busy) {
-      sendBtn.disabled = busy;
-      chatInput.disabled = isPraying;
+      const lock = busy || anim.isPraying;
+      sendBtn.disabled = lock;
+      chatInput.disabled = anim.isPraying;
       document.querySelectorAll('.action-pill, .chip-btn').forEach((el) => {
-        el.disabled = busy;
+        el.disabled = lock;
       });
     }
 
@@ -4029,9 +3982,8 @@ STRICT SPEECH & GRAMMAR RULES:
         clearTimeout(prayerTimeoutId);
         prayerTimeoutId = null;
       }
-      isPraying = false;
-      anim.prayerTarget = 0;
-      if (prayerOverlay) prayerOverlay.classList.remove('visible');
+      anim.isPraying = false;
+      prayerBanner.classList.remove('visible');
       isTyping = false;
       removeTypingIndicator();
       setControlsBusy(false);
@@ -4051,23 +4003,23 @@ STRICT SPEECH & GRAMMAR RULES:
     }
 
     function getQuickChipsForSlot(slot) {
-      if (Array.isArray(slot.aiQuickReplies) && slot.aiQuickReplies.length >= 2) {
+      if (Array.isArray(slot.aiQuickReplies) && slot.aiQuickReplies.length > 0) {
         return slot.aiQuickReplies;
       }
       if (slot.lastTopic === 'classified') {
-        return ['Haha okay, let\'s get Spicy Hot!', 'Tell me about NVIDIA', 'Play Killer darts!'];
-      }
-      if (slot.stockArc === 'asked_nvidia') {
-        return ['Buy the NVIDIA dip!', 'Sell everything, it\'s red!', 'Go annoy Long right now'];
+        return ['Come on, tell me your company!', 'Okay, how is NVIDIA doing?', 'Play Killer darts!'];
       }
       if (slot.carArc === 'asked_tesla') {
-        return ['Yes, I have a Tesla!', 'No Tesla, sorry!', 'Why won\'t Long share his?'];
+        return ['Yes, I have a Tesla!', 'No Tesla, sorry!', "Why won't Long share his?"];
       }
       if (slot.carArc === 'asked_what_car') {
         return ['I drive a Volvo', 'I drive a BMW', 'I ride a bike!'];
       }
       if (slot.carArc === 'asked_test_drive') {
-        return ['Sure, test-drive it!', 'Haha no way, Tajmul!', 'Only after Killer darts'];
+        return ['Sure, test-drive it!', 'Haha no way, Tajmul!', 'Only if we go to Spicy Hot'];
+      }
+      if (slot.stockArc === 'asked_nvidia') {
+        return ['Buy the NVIDIA dip!', 'Sell everything! All red!', 'Go annoy Long about it!'];
       }
       if (slot.paranoia >= 65) {
         return ['Relax, nobody is watching!', 'Tell me about Spicy Hot', 'Ask Henrik for backup!'];
@@ -4076,29 +4028,17 @@ STRICT SPEECH & GRAMMAR RULES:
         'Play Killer darts!',
         'Where are we eating lunch?',
         'How is NVIDIA doing?',
-        'Tell me about Josefin & Sweta',
-        'Want to gym with Long?'
+        'Ask about Boss & Sweta didi',
+        'In the beginning...'
       ];
     }
 
-    function renderQuickChips(slot) {
-      const chips = getQuickChipsForSlot(slot);
-      quickChipsEl.innerHTML = '';
-      chips.forEach((text) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'chip-btn';
-        b.textContent = text;
-        b.disabled = isTyping || isPraying;
-        b.addEventListener('click', () => {
-          SoundFX.playClick();
-          sendUserMessage(text);
-        });
-        quickChipsEl.appendChild(b);
-      });
-      requestAnimationFrame(() => {
-        quickChipsEl.scrollLeft = 0;
-      });
+    function updateInputPlaceholder(slot) {
+      if (anim.isPraying) chatInput.placeholder = 'Tajmul stepped away to pray...';
+      else if (slot.paranoia >= 70) chatInput.placeholder = 'Quick, calm Tajmul down...';
+      else if (slot.carArc === 'asked_tesla') chatInput.placeholder = 'Do you have a Tesla?';
+      else if (slot.stockArc === 'asked_nvidia') chatInput.placeholder = 'Buy or sell NVIDIA?';
+      else chatInput.placeholder = 'Say something to Tajmul...';
     }
 
     function updateHUD() {
@@ -4122,7 +4062,7 @@ STRICT SPEECH & GRAMMAR RULES:
       };
 
       let info = moodMap[slot.mood] || moodMap.happy;
-      if (isPraying) {
+      if (anim.isPraying) {
         info = { emoji: '🕌', label: 'Praying', status: 'Brb...', alert: false };
       } else if (slot.lastTopic === 'classified') {
         info = { emoji: '🤐', label: 'Classified!', status: 'Changing subject...', alert: true };
@@ -4134,25 +4074,45 @@ STRICT SPEECH & GRAMMAR RULES:
 
       const dot = document.getElementById('statusDot');
       dot.classList.toggle('paranoid', info.alert);
-      dot.classList.toggle('away', isPraying);
+      dot.classList.toggle('away', anim.isPraying);
       stagePanel.classList.toggle('paranoid-alert', info.alert);
       actCalmBtn.classList.toggle('urgent', slot.paranoia >= 75);
 
-      if (tapHintEl && slot.turnCount >= 3) tapHintEl.classList.add('hidden');
+      if (tapHintEl && slot.messages.length >= 4) {
+        tapHintEl.classList.add('hidden');
+      }
 
       const btnAI = document.getElementById('btnAI');
       if (btnAI) {
         btnAI.classList.toggle('ai-active', aiConfig.enabled && (aiLastModeLive || !!aiConfig.apiKey || !!aiConfig.proxyUrl));
       }
 
-      // Context-aware input placeholder
-      if (isPraying) chatInput.placeholder = 'Tajmul is praying... back in a moment!';
-      else if (slot.paranoia >= 75) chatInput.placeholder = 'Quick, calm Tajmul down...';
-      else if (slot.carArc === 'asked_tesla') chatInput.placeholder = 'Tell Tajmul if you have a Tesla...';
-      else if (slot.stockArc === 'asked_nvidia') chatInput.placeholder = 'Buy or sell NVIDIA?';
-      else chatInput.placeholder = 'Say something to Tajmul...';
+      const btnInstall = document.getElementById('btnInstall');
+      if (btnInstall && isStandaloneApp()) {
+        btnInstall.classList.add('hidden');
+      }
 
-      renderQuickChips(slot);
+      updateInputPlaceholder(slot);
+      renderQuickChips(getQuickChipsForSlot(slot));
+    }
+
+    function renderQuickChips(chips) {
+      quickChipsEl.innerHTML = '';
+      chips.forEach((text) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip-btn';
+        b.textContent = text;
+        b.disabled = isTyping || anim.isPraying;
+        b.addEventListener('click', () => {
+          SoundFX.playClick();
+          sendUserMessage(text);
+        });
+        quickChipsEl.appendChild(b);
+      });
+      requestAnimationFrame(() => {
+        quickChipsEl.scrollLeft = 0;
+      });
     }
 
     function appendMessageBubble(msg) {
@@ -4171,9 +4131,7 @@ STRICT SPEECH & GRAMMAR RULES:
         bubble.title = 'Tap to copy Tajmul quote';
         bubble.addEventListener('click', () => {
           SoundFX.playClick();
-          if (copyTextFallback(`Tajmul: "${msg.text}"`)) {
-            unlockAchievement('secret_quote_copy');
-          }
+          copyTextFallback(`Tajmul: "${msg.text}"`, 'Copied Tajmul quote!');
         });
       }
 
@@ -4212,7 +4170,7 @@ STRICT SPEECH & GRAMMAR RULES:
     }
 
     async function sendUserMessage(rawText, forcedAction = null) {
-      if (isTyping || isPraying) return;
+      if (isTyping || anim.isPraying) return;
       const text = (rawText || '').trim();
       if (!text && !forcedAction) return;
 
@@ -4221,11 +4179,8 @@ STRICT SPEECH & GRAMMAR RULES:
       const targetSlotId = appStore.activeSlotId;
       const myToken = ++replyRequestToken;
 
-      slot.idleSent = false;
-      if (idleTimerId) {
-        clearTimeout(idleTimerId);
-        idleTimerId = null;
-      }
+      idleCheckInSentThisTurn = false;
+      if (idleTimerId) clearTimeout(idleTimerId);
 
       if (text) {
         const userMsg = { sender: 'user', text, time: Date.now() };
@@ -4252,7 +4207,7 @@ STRICT SPEECH & GRAMMAR RULES:
 
       if (!result) {
         const elapsed = performance.now() - startedAt;
-        const minDelay = Math.max(0, 300 - elapsed);
+        const minDelay = Math.max(0, 320 - elapsed);
         if (minDelay > 0) {
           await new Promise((resolve) => {
             typingTimeoutId = setTimeout(() => {
@@ -4297,7 +4252,7 @@ STRICT SPEECH & GRAMMAR RULES:
       setControlsBusy(false);
 
       if (result.triggerPrayer) {
-        triggerPrayerAnimation();
+        setTimeout(() => startPrayerBreak(), 750);
       } else {
         resetIdleTimer();
       }
@@ -4312,18 +4267,19 @@ STRICT SPEECH & GRAMMAR RULES:
     });
 
     document.getElementById('actNvidia').addEventListener('click', () => {
-      sendUserMessage('Did you see NVIDIA is crashing? Let\'s annoy Long!', 'nvidia');
+      sendUserMessage('Have you seen NVIDIA today? Everything is red!', 'nvidia');
     });
     document.getElementById('actDarts').addEventListener('click', () => {
-      sendUserMessage('Ready for Killer darts with Koios?', 'darts');
+      sendUserMessage('Let us play Killer darts during fika!', 'darts');
     });
     document.getElementById('actLunch').addEventListener('click', () => {
-      sendUserMessage('Did you bring a lunchbox or are we going to Spicy Hot?', 'lunch');
+      sendUserMessage('Where are we eating lunch today?', 'lunch');
     });
     document.getElementById('actCalm').addEventListener('click', () => {
       sendUserMessage('Relax Tajmul, everything is totally fine!', 'calm');
     });
 
+    // Eye tracking & tap Tajmul interaction
     function updatePointerLook(clientX, clientY) {
       const rect = canvasWrap.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
@@ -4341,7 +4297,7 @@ STRICT SPEECH & GRAMMAR RULES:
     });
 
     canvasWrap.addEventListener('click', (e) => {
-      if (isPraying) return;
+      if (anim.isPraying) return;
       SoundFX.init();
       if (tapHintEl) tapHintEl.classList.add('hidden');
       anim.pokeShake = 1;
@@ -4361,8 +4317,7 @@ STRICT SPEECH & GRAMMAR RULES:
         SoundFX.playLaugh();
         spawnParticles('😊', 5);
         spawnFloatingDelta('+5 ★', 'score', 0, 0);
-        unlockAchievement('secret_headpat');
-        if (slot.trust >= 100) unlockAchievement('secret_max_trust');
+        unlockAchievement('secret_head_pat');
         if (wasExtreme && slot.paranoia < 80) unlockAchievement('crisis_averted');
         showToast('Hihihi! Nice head pat..and so on.');
       } else {
@@ -4381,7 +4336,7 @@ STRICT SPEECH & GRAMMAR RULES:
     });
 
     /* -------------------------------------------------------------------------
-       8. MODALS (SAVE SLOTS, CLEAR CHAT, AI BRAIN, INSTALL APP, LORE)
+       8. MODALS (SAVES + CLEAR CHAT, AI BRAIN, INSTALL GUIDE, 30 LORE UNLOCKS)
        ------------------------------------------------------------------------- */
     function openModal(id) {
       if (document.activeElement === chatInput) chatInput.blur();
@@ -4481,7 +4436,7 @@ STRICT SPEECH & GRAMMAR RULES:
             updateHUD();
           }
           renderSlotsModal();
-          showToast(`${s.name} reset (Lore preserved)!`);
+          showToast(`${s.name} reset (Lore kept safe!)`);
         });
         actions.appendChild(resetBtn);
 
@@ -4519,8 +4474,7 @@ STRICT SPEECH & GRAMMAR RULES:
 
       const slot = getActiveSlot();
       const rank = getBondRank(slot ? slot.score : 0);
-      const unlockedCount = ACHIEVEMENTS.filter((a) => appStore.unlockedAchievements.includes(a.id)).length;
-      const secretUnlocked = ACHIEVEMENTS.filter((a) => a.secret && appStore.unlockedAchievements.includes(a.id)).length;
+      const unlockedCount = ACHIEVEMENTS.filter((a) => appStore.globalUnlocks.includes(a.id)).length;
       const pct = Math.round((unlockedCount / ACHIEVEMENTS.length) * 100);
 
       const prog = document.createElement('div');
@@ -4531,8 +4485,8 @@ STRICT SPEECH & GRAMMAR RULES:
           <span class="rank-pill">${rank.icon} ${rank.title}</span>
         </div>
         <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-secondary);">
-          <span>Total Lore: ${unlockedCount} / ${ACHIEVEMENTS.length} (${pct}%)</span>
-          <span>🔮 Secrets: ${secretUnlocked} / 8</span>
+          <span>Unlocked Lore</span>
+          <span>${unlockedCount} / ${ACHIEVEMENTS.length} (${pct}%)</span>
         </div>
         <div class="meter-track">
           <div class="meter-fill trust" style="width:${pct}%;"></div>
@@ -4541,25 +4495,87 @@ STRICT SPEECH & GRAMMAR RULES:
       list.appendChild(prog);
 
       ACHIEVEMENTS.forEach((a) => {
-        const unlocked = appStore.unlockedAchievements.includes(a.id);
+        const unlocked = appStore.globalUnlocks.includes(a.id);
         const card = document.createElement('div');
         card.className = `ach-card${a.secret ? ' secret-card' : ''}${unlocked ? ' unlocked' : ''}`;
         const titleHtml = a.secret
-          ? `${unlocked ? a.title : '??? Secret Lore ???'} <span class="secret-tag">🔮 SECRET</span>`
+          ? `${unlocked ? a.title : '??? Hidden Secret'} <span class="secret-tag">🔮 SECRET</span>`
           : a.title;
-        const descText = unlocked
-          ? a.desc
-          : (a.secret ? 'Hidden secret! Experiment with Tajmul to uncover this..and so on.' : 'Keep chatting with Tajmul to discover this moment..and so on.');
         card.innerHTML = `
           <div class="ach-icon">${unlocked ? a.icon : (a.secret ? '🔮' : '🔒')}</div>
           <div class="ach-info">
             <h4>${titleHtml}</h4>
-            <p>${descText}</p>
+            <p>${unlocked ? a.desc : (a.secret ? 'Discover this secret interaction with Tajmul to unlock!' : 'Keep chatting with Tajmul to discover this moment..and so on.')}</p>
           </div>
         `;
         list.appendChild(card);
       });
     }
+
+    function renderInstallModal() {
+      const body = document.getElementById('installModalBody');
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      body.innerHTML = '';
+
+      if (deferredInstallPrompt) {
+        const btnWrap = document.createElement('div');
+        btnWrap.style.display = 'flex';
+        btnWrap.style.flexDirection = 'column';
+        btnWrap.style.gap = '8px';
+        btnWrap.innerHTML = `
+          <div class="ai-status-banner live">✨ Ready for 1-Tap Chrome Install!</div>
+          <button id="btnTriggerChromeInstall" class="btn-sm primary" type="button" style="height:42px; font-size:13.5px;">⬇️ Install Tajmul Sim App</button>
+        `;
+        body.appendChild(btnWrap);
+        btnWrap.querySelector('#btnTriggerChromeInstall').addEventListener('click', async () => {
+          SoundFX.playClick();
+          try {
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            closeModal('installModal');
+          } catch (e) {}
+        });
+      }
+
+      const stepsHtml = isIOS
+        ? `
+          <div class="install-step"><div class="install-step-num">1</div><div>Open this page in <strong>Safari</strong> on your iPhone or iPad.</div></div>
+          <div class="install-step"><div class="install-step-num">2</div><div>Tap the <strong>Share</strong> button (square with arrow pointing up) at the bottom of Safari.</div></div>
+          <div class="install-step"><div class="install-step-num">3</div><div>Scroll down and tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>!</div></div>
+        `
+        : `
+          <div class="install-step"><div class="install-step-num">1</div><div>In <strong>Chrome / Edge</strong>, click the <strong>Install icon</strong> in the address bar (or open the <strong>⋮ menu</strong> → <strong>Cast, save, and share</strong> → <strong>Install page as app</strong>).</div></div>
+          <div class="install-step"><div class="install-step-num">2</div><div>On <strong>iPhone / iPad</strong>, open this link in <strong>Safari</strong> → tap <strong>Share</strong> → <strong>Add to Home Screen</strong>.</div></div>
+        `;
+      const stepsContainer = document.createElement('div');
+      stepsContainer.style.display = 'flex';
+      stepsContainer.style.flexDirection = 'column';
+      stepsContainer.style.gap = '8px';
+      stepsContainer.innerHTML = stepsHtml;
+      body.appendChild(stepsContainer);
+
+      const copyRow = document.createElement('div');
+      copyRow.style.display = 'flex';
+      copyRow.style.justifyContent = 'flex-end';
+      copyRow.style.marginTop = '4px';
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'btn-sm';
+      copyBtn.textContent = '🔗 Copy App Link';
+      copyBtn.addEventListener('click', () => {
+        SoundFX.playClick();
+        copyTextFallback(window.location.href.split('?')[0], 'App link copied!');
+      });
+      copyRow.appendChild(copyBtn);
+      body.appendChild(copyRow);
+    }
+
+    document.getElementById('btnInstall').addEventListener('click', () => {
+      SoundFX.playClick();
+      renderInstallModal();
+      openModal('installModal');
+    });
 
     document.getElementById('btnSlots').addEventListener('click', () => {
       SoundFX.playClick();
@@ -4572,8 +4588,7 @@ STRICT SPEECH & GRAMMAR RULES:
       const btn = document.getElementById('btnClearChat');
       if (!clearChatArmed) {
         clearChatArmed = true;
-        btn.textContent = 'Confirm Clear?';
-        showToast('Tap again to clear chat (Lore stays safe!)');
+        btn.textContent = 'Tap again to clear';
         return;
       }
       clearChatArmed = false;
@@ -4590,16 +4605,14 @@ STRICT SPEECH & GRAMMAR RULES:
           }
         ];
         slot.recentReplies = [];
+        slot.aiQuickReplies = null;
         slot.carArc = 'none';
         slot.stockArc = 'none';
         slot.lastTopic = '';
-        slot.aiQuickReplies = null;
-        slot.idleSent = false;
         saveStore();
         renderAllMessages();
         updateHUD();
         renderSlotsModal();
-        closeModal('slotsModal');
         showToast('Chat cleared — all Lore preserved!');
       }
     });
@@ -4609,9 +4622,7 @@ STRICT SPEECH & GRAMMAR RULES:
       const slot = getActiveSlot();
       const tajMsgs = slot ? slot.messages.filter((m) => m.sender === 'tajmul') : [];
       if (tajMsgs.length > 0) {
-        if (copyTextFallback(`Tajmul: "${tajMsgs[tajMsgs.length - 1].text}"`)) {
-          unlockAchievement('secret_quote_copy');
-        }
+        copyTextFallback(`Tajmul: "${tajMsgs[tajMsgs.length - 1].text}"`, 'Copied Tajmul quote!');
       } else {
         showToast('No Tajmul quote yet!');
       }
@@ -4623,29 +4634,6 @@ STRICT SPEECH & GRAMMAR RULES:
       openModal('achModal');
     });
 
-    document.getElementById('btnInstall').addEventListener('click', () => {
-      SoundFX.playClick();
-      const wrap = document.getElementById('installNativeWrap');
-      if (wrap) wrap.style.display = deferredInstallPrompt ? 'flex' : 'none';
-      openModal('installModal');
-    });
-
-    document.getElementById('btnTriggerInstall').addEventListener('click', async () => {
-      SoundFX.playClick();
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      try {
-        await deferredInstallPrompt.userChoice;
-      } catch (e) {}
-      deferredInstallPrompt = null;
-      closeModal('installModal');
-    });
-
-    document.getElementById('btnCopyAppLink').addEventListener('click', () => {
-      SoundFX.playClick();
-      copyTextFallback(window.location.href.split('?')[0], 'App link copied!');
-    });
-
     function renderAIModal() {
       document.getElementById('aiEnabledToggle').checked = aiConfig.enabled;
       document.getElementById('aiKeyInput').value = aiConfig.apiKey;
@@ -4654,17 +4642,16 @@ STRICT SPEECH & GRAMMAR RULES:
       const label = document.getElementById('aiStatusLabel');
       const hasConfig = aiConfig.enabled && (aiLastModeLive || !!aiConfig.apiKey || !!aiConfig.proxyUrl);
       banner.classList.toggle('live', hasConfig);
-
       if (!aiConfig.enabled) {
         label.textContent = '⚡ Classic Local Mode (AI Paused)';
       } else if (aiLastModeLive) {
         label.textContent = `✨ Live AI Active (${aiActiveModel || 'Gemini'})`;
       } else if (lastAIError) {
-        label.textContent = `⚠️ Fallback: ${lastAIError}`;
+        label.textContent = `⚠️ Classic fallback (${lastAIError})`;
       } else if (aiConfig.apiKey || aiConfig.proxyUrl) {
         label.textContent = '✨ AI Ready — tap Test AI or send a message';
       } else {
-        label.textContent = '✨ Auto AI (Preview) / Add free key for GitHub Pages';
+        label.textContent = '✨ Auto AI (Preview) / Classic Fallback';
       }
     }
 
@@ -4681,11 +4668,25 @@ STRICT SPEECH & GRAMMAR RULES:
       aiConfig.proxyUrl = document.getElementById('aiProxyInput').value.trim();
       saveAIConfig();
       const label = document.getElementById('aiStatusLabel');
-      label.textContent = '⏳ Testing Gemini connection...';
+      label.textContent = '⏳ Testing structured Gemini chat...';
       try {
-        await postGeminiPayload({
-          contents: [{ role: 'user', parts: [{ text: 'Say hi in 2 words.' }] }]
+        const testData = await postGeminiPayload({
+          systemInstruction: { parts: [{ text: 'Return JSON {"reply":"Hi!","mood":"happy"}' }] },
+          contents: [{ role: 'user', parts: [{ text: 'Say hi.' }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'OBJECT',
+              properties: {
+                reply: { type: 'STRING' },
+                mood: { type: 'STRING' }
+              },
+              required: ['reply', 'mood']
+            }
+          }
         });
+        const parsedTest = parseTajmulAIJson(extractTextFromGeminiResponse(testData));
+        if (!parsedTest || typeof parsedTest.reply !== 'string') throw new Error('Invalid JSON reply');
         aiLastModeLive = true;
         lastAIError = '';
         renderAIModal();
@@ -4696,7 +4697,7 @@ STRICT SPEECH & GRAMMAR RULES:
         lastAIError = err && err.message ? err.message : 'Test failed';
         renderAIModal();
         updateHUD();
-        showToast('AI test failed — check key or network');
+        showToast('AI test failed — see status inside modal');
       }
     });
 
@@ -4717,7 +4718,6 @@ STRICT SPEECH & GRAMMAR RULES:
       aiConfig.proxyUrl = '';
       aiConfig.preferredModel = '';
       aiLastModeLive = false;
-      aiActiveModel = '';
       lastAIError = '';
       saveAIConfig();
       renderAIModal();
@@ -4750,7 +4750,7 @@ STRICT SPEECH & GRAMMAR RULES:
       renderAllMessages();
       updateHUD();
       closeModal('slotsModal');
-      showToast(`Started Session ${num} (Lore preserved)!`);
+      showToast(`Started Session ${num}!`);
     });
 
     /* -------------------------------------------------------------------------
@@ -4763,10 +4763,12 @@ STRICT SPEECH & GRAMMAR RULES:
         appShell.classList.toggle('keyboard-open', isKbOpen);
         if (isKbOpen) {
           appShell.style.height = `${vv.height}px`;
+          appShell.style.minHeight = '0px';
           appShell.style.top = `${vv.offsetTop}px`;
           appShell.style.bottom = 'auto';
         } else {
           appShell.style.height = '';
+          appShell.style.minHeight = '';
           appShell.style.top = '';
           appShell.style.bottom = '';
         }
@@ -4795,13 +4797,6 @@ STRICT SPEECH & GRAMMAR RULES:
 
     window.onload = function () {
       loadStore();
-      // Hide Install button if already running as a standalone PWA
-      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-      if (isStandalone) {
-        const btnInst = document.getElementById('btnInstall');
-        if (btnInst) btnInst.classList.add('hidden-btn');
-      }
-
       const initialSlot = getActiveSlot();
       if (initialSlot) displayedScore = initialSlot.score;
       syncViewportHeight();
@@ -4809,7 +4804,6 @@ STRICT SPEECH & GRAMMAR RULES:
       renderAllMessages();
       updateHUD();
       checkForAppUpdate(false);
-      resetIdleTimer();
       requestAnimationFrame(animateLoop);
     };
   </script>
