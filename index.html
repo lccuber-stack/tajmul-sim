@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Tajmul Sim" />
   <meta name="theme-color" content="#0b1220" />
-  <meta name="app-version" content="1.4.4" />
+  <meta name="app-version" content="1.4.5" />
   <title>Tajmul Sim</title>
   <style>
     /* =========================================================================
@@ -244,6 +244,47 @@
 
     .icon-btn.muted {
       color: #64748b;
+    }
+
+    .icon-btn.install-highlight {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(52, 211, 153, 0.5);
+      color: #a7f3d0;
+    }
+
+    .install-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .install-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(20, 30, 54, 0.78);
+      border: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #e2e8f0;
+    }
+
+    .install-step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(59, 130, 246, 0.25);
+      border: 1px solid rgba(96, 165, 250, 0.5);
+      color: #93c5fd;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      margin-top: 1px;
     }
 
     @media (min-width: 720px) {
@@ -1289,7 +1330,16 @@
           </svg>
         </button>
 
-        <button id="btnUpdate" class="icon-btn" type="button" title="Check for Updates (v1.4.4)" aria-label="Check for Updates">
+        <button id="btnInstall" class="icon-btn install-highlight" type="button" title="Install App (Chrome & iOS)" aria-label="Install App">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span class="btn-label">App</span>
+        </button>
+
+        <button id="btnUpdate" class="icon-btn" type="button" title="Check for Updates (v1.4.5)" aria-label="Check for Updates">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
             <polyline points="21 3 21 9 15 9"/>
@@ -1409,9 +1459,36 @@
       </div>
       <div class="modal-footer">
         <span style="font-size:12px; color:var(--text-secondary);">
-          High Score: <strong id="highScoreDisplay" style="color:#fcd34d;">0</strong> &bull; v<span id="versionDisplay">1.4.4</span>
+          High Score: <strong id="highScoreDisplay" style="color:#fcd34d;">0</strong> &bull; v<span id="versionDisplay">1.4.5</span>
         </span>
         <button class="btn-secondary" type="button" data-close="savesModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSTALL APP MODAL (CHROME STANDALONE + iOS HOME SCREEN) -->
+  <div id="installModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Install Tajmul Sim">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">📲 Install Tajmul Sim App</div>
+        <button class="modal-close" type="button" data-close="installModal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="installIntroBox" class="ai-status-box live">
+          Run Tajmul Sim full-screen as a standalone app with its own home screen icon!
+        </div>
+
+        <div id="installPromptWrap" style="display:none;">
+          <button id="btnTriggerInstall" class="btn-primary" type="button" style="width:100%; height:42px; font-size:14px;">
+            ⬇️ Install Standalone App Now
+          </button>
+        </div>
+
+        <div id="installSteps" class="install-steps"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnCopyAppUrl" class="btn-secondary" type="button">🔗 Copy Link</button>
+        <button class="btn-secondary" type="button" data-close="installModal">Close</button>
       </div>
     </div>
   </div>
@@ -1464,9 +1541,9 @@
 
   <script>
     /* =========================================================================
-       TAJMUL SIM — COMPLETE SELF-CONTAINED WEB GAME ENGINE (v1.4.4)
+       TAJMUL SIM — COMPLETE SELF-CONTAINED WEB GAME ENGINE (v1.4.5)
        ========================================================================= */
-    const APP_VERSION = '1.4.4';
+    const APP_VERSION = '1.4.5';
     const STORAGE_KEY = 'tajmul_sim_store_v1';
     const LEGACY_STORAGE_KEY = 'tajmul_sim_save_v1';
     const AI_CONFIG_KEY = 'tajmul_sim_ai_cfg_v1';
@@ -1735,6 +1812,40 @@
         setLink('apple-touch-icon', '180x180');
         setLink('apple-touch-icon', '512x512');
         setLink('icon', '512x512');
+
+        // Also generate a 192x192 PNG and inject a dynamic Web App Manifest for Chrome standalone install
+        const c192 = document.createElement('canvas');
+        c192.width = 192;
+        c192.height = 192;
+        c192.getContext('2d').drawImage(c, 0, 0, 192, 192);
+        const dataUrl192 = c192.toDataURL('image/png');
+
+        if (window.location.protocol.startsWith('http')) {
+          const manifestObj = {
+            name: 'Tajmul Sim',
+            short_name: 'Tajmul Sim',
+            description: 'Chat with Tajmul — your giggly, slightly paranoid colleague!',
+            start_url: window.location.href.split('#')[0],
+            scope: './',
+            display: 'standalone',
+            orientation: 'portrait-primary',
+            background_color: '#0b1220',
+            theme_color: '#0b1220',
+            icons: [
+              { src: dataUrl192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+              { src: dataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+            ]
+          };
+          const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+          const manifestUrl = URL.createObjectURL(manifestBlob);
+          let manifestLink = document.querySelector('link[rel="manifest"]');
+          if (!manifestLink) {
+            manifestLink = document.createElement('link');
+            manifestLink.rel = 'manifest';
+            document.head.appendChild(manifestLink);
+          }
+          manifestLink.href = manifestUrl;
+        }
       } catch (_) {}
     }
     generateAndInjectAppIcon();
@@ -2145,9 +2256,24 @@
     /* =========================================================================
        TAJMUL REPLY POST-PROCESSOR
        ========================================================================= */
-    function formatTajmulReply(text, forceAndSoOn = null) {
+    function isUserQuestion(text) {
+      const t = String(text || '').trim();
+      if (!t) return false;
+      if (t.endsWith('?')) return true;
+      return /^(can|could|would|will|do|does|did|is|are|was|were|have|has|had|should|shall|may|might|what|who|where|when|why|how|which|whose|whom|want to|wanna|got any|ever)\b/i.test(t);
+    }
+
+    function formatTajmulReply(text, forceAndSoOn = null, userText = '') {
       let out = String(text || '').trim().replace(/\s+/g, ' ');
-      if (!out) return "Hihihi, wait... what did you say? It iiiis?..and so on.";
+      if (!out) return "Hihihi, wait... what did you say?..and so on.";
+
+      // Enforce strict rule: NEVER open with a stretched echo question when the user asked a question!
+      if (isUserQuestion(userText)) {
+        out = out.replace(/^(?:(?:oh|ooh|wait|whoa|hihihi|hehehe|hahahaha)[,!\s—-]+)?(?:he|she|it|they|you|we|is|are|do|does|did|can|will)\s+[a-z]*([aeiou])\1{2,}[a-z]*[?!]+\s*/i, '');
+        if (out) {
+          out = out.charAt(0).toUpperCase() + out.slice(1);
+        }
+      }
 
       out = out.replace(/\bis\s+i{2,}t\b(?=\s+[A-Za-z0-9])/gi, (m) => (m[0] === 'I' ? 'Is it' : 'is it'));
       out = out.replace(/\bit\s+i{2,}s\b(?=\s+[A-Za-z0-9])/gi, (m) => (m[0] === 'I' ? 'It is' : 'it is'));
@@ -2194,11 +2320,11 @@
     }
 
     /* =========================================================================
-       CONTEXT-AWARE STRETCHED ECHO HELPER (e.g. "You haaave?", "She iiiiis?")
+       CONTEXT-AWARE STRETCHED ECHO HELPER (STATEMENTS ONLY — NEVER QUESTIONS!)
        ========================================================================= */
     function getContextualEchoQuestion(userText) {
       const t = String(userText || '').trim();
-      if (!t || t.endsWith('?')) return '';
+      if (!t || isUserQuestion(t)) return '';
       if (/\b(i have|i've)\b/i.test(t)) return 'You haaave?';
       if (/\b(i am|i'm)\b/i.test(t)) return 'You aaaare?';
       if (/\b(i did|i finished|i made|i built|i caught|i bought|i sold|i went)\b/i.test(t)) return 'You diiiid?';
@@ -2225,14 +2351,17 @@ CONVERSATION INTELLIGENCE & NATURALNESS:
 PERSONALITY & SPEECH PATTERNS:
 - Cute, warm, laughs often ("Hehehe", "Hahahaha"), occasionally drops a nervous "hihihi" giggle or a playful Family Guy-style "Gigidi!" when it fits.
 - Gets hilariously paranoid about small things (people looking over his shoulder, microphones, cameras, taxes, fine print).
-- SMART STRETCHED ECHO QUESTIONS: When reacting with surprise, curiosity, or paranoia to a statement the user makes, match the EXACT grammar, pronoun, and verb of what they said and stretch the vowel! Examples:
-  * User: "I have done good work today" -> "You haaave?"
-  * User: "Your manager is standing behind you" -> "She iiiiis?!"
-  * User: "Long is coming over" -> "He iiiiis?!"
-  * User: "I built a new game" -> "You diiiid?"
-  * User: "They are watching us" -> "They aaaare?!"
-  * User: "It is really fast" -> "It iiiiis?"
-  * NEVER stretch words awkwardly in the middle of a normal sentence; ONLY use a stretched echo as a short standalone reaction question (or ending on "it iiiiis!").
+- SMART STRETCHED ECHO QUESTIONS (STATEMENTS ONLY!):
+  * ONLY use a stretched echo reaction when the user makes a STATEMENT (påstående) — NEVER when the user asks a QUESTION!
+  * Example of WRONG usage: User asks "Can Henrik really fix it?" -> NEVER reply "He iiiiis?!" or "It iiiiis?!", because the user asked a question, not a statement! Just answer their question directly.
+  * Examples of CORRECT usage (only on statements):
+    - User statement: "I have done good work today" -> "You haaave?"
+    - User statement: "Your manager is standing behind you" -> "She iiiiis?!"
+    - User statement: "Long is coming over" -> "He iiiiis?!"
+    - User statement: "I built a new game" -> "You diiiid?"
+    - User statement: "They are watching us" -> "They aaaare?!"
+    - User statement: "It is really fast" -> "It iiiiis?"
+  * NEVER stretch words awkwardly in the middle of a normal sentence; ONLY use a stretched echo as a short standalone reaction to a statement (or ending on "it iiiiis!").
 - "IN THE BEGINNING" EASTER EGG: Whenever the user says "in the beginning", you MUST playfully mispronounce it as "in the beninging" (like the famous meme, e.g., "In the beninging... hihihi, in the beninging!").
 - POLITICALLY CORRECT DELEGATION (CANNOT SAY NO): If the user commands, orders, or tells Tajmul to do a task (e.g., "Fix this bug", "Write the report", "Get me coffee", "Do this right now"), Tajmul CANNOT say "no" directly! Instead, he agrees warmly and politically correctly while smoothly implying that someone else (like Henrik remotely, Long with his "Be a man!" energy, Josefin, Iheb, Ullah, or even the user themselves) is much better suited and more qualified to handle it!
 - Signature catchphrases:
@@ -2363,8 +2492,8 @@ TAJMUL'S WORLD & COLLEAGUES:
       if (slot.userCarModel) memParts.push(`userCar=${slot.userCarModel}`);
       if (slot.memory?.nvidiaAdvice) memParts.push(`nvidiaAdvice=${slot.memory.nvidiaAdvice}`);
       if (slot.memory?.lastTopic) memParts.push(`lastTopic=${slot.memory.lastTopic}`);
-
-      const stateHint = `[State: trust=${slot.trust}%, paranoia=${slot.paranoia}%, carArc=${slot.carArc}, stockArc=${slot.stockArc}, turnsSinceMoney=${slot.turnsSinceMoney}${memParts.length ? ', ' + memParts.join(', ') : ''}. ${slot.turnsSinceMoney < 5 ? 'Do NOT ask for 50% of money this turn.' : ''} ${slot.carArc !== 'none' ? 'Do NOT ask "do you have a Tesla?" again.' : ''}]`;
+      const userAskedQuestion = isUserQuestion(userText);
+      const stateHint = `[State: trust=${slot.trust}%, paranoia=${slot.paranoia}%, carArc=${slot.carArc}, stockArc=${slot.stockArc}, turnsSinceMoney=${slot.turnsSinceMoney}${memParts.length ? ', ' + memParts.join(', ') : ''}. ${userAskedQuestion ? 'User asked a QUESTION — DO NOT use stretched echo questions like "He iiiiis?", "She iiiiis?", "It iiiiis?", or "You haaave?" this turn!' : 'User made a STATEMENT.'} ${slot.turnsSinceMoney < 5 ? 'Do NOT ask for 50% of money this turn.' : ''} ${slot.carArc !== 'none' ? 'Do NOT ask "do you have a Tesla?" again.' : ''}]`;
       if (history.length > 0 && history[history.length - 1].role === 'user') {
         history[history.length - 1].parts[0].text += '\n' + stateHint;
       } else {
@@ -2976,12 +3105,18 @@ TAJMUL'S WORLD & COLLEAGUES:
             dParanoia = 5;
             particle = '🤔';
             sound = 'blip';
-            const smartEcho = echoQ || 'Is iiiit?';
-            reply = pickFresh([
-              `Ooh, ${smartEcho} Wait, let me think about that... did Henrik mention this on our remote call earlier..and so on.`,
-              `Hehehe, really? ${smartEcho} That's kinda wild! Wait—should I be worried about this?`,
-              "Hihihi, I like how you think! By the way, if you ever build a cool web app or game, can you share to me your prompt..and so on."
-            ], slot);
+            if (echoQ) {
+              reply = pickFresh([
+                `Ooh, ${echoQ} Wait, let me think about that... did Henrik mention this on our remote call earlier..and so on.`,
+                `Hehehe, really? ${echoQ} That's kinda wild! Wait—should I be worried about this?`
+              ], slot);
+            } else {
+              reply = pickFresh([
+                "Hihihi, good question! Wait, let me think about that... did Henrik mention this on our remote call earlier..and so on.",
+                "Hehehe, honestly I'm not 100% sure! Maybe we should ask Henrik remotely—or Long, though he'll just yell 'Be a man!'",
+                "Hihihi, I like how you think! By the way, if you ever build a cool web app or game, can you share to me your prompt..and so on."
+              ], slot);
+            }
           } else {
             mood = 'laughing';
             dTrust = 6;
@@ -3206,7 +3341,7 @@ TAJMUL'S WORLD & COLLEAGUES:
 
       const prevParanoia = slot.paranoia;
       const prevRank = getRankForScore(slot.score).title;
-      const finalReply = formatTajmulReply(result.reply);
+      const finalReply = formatTajmulReply(result.reply, null, clean);
 
       const rl = finalReply.toLowerCase();
       if (rl.includes('50% of your money')) { slot.turnsSinceMoney = 0; unlockAchievement('fifty_percent'); }
@@ -4496,21 +4631,6 @@ TAJMUL'S WORLD & COLLEAGUES:
       showToast(`Reset ${name} (Lore kept!)`);
     });
 
-    document.getElementById('btnResetSlot').addEventListener('click', () => {
-      SoundFX.playClick();
-      cancelPendingReply();
-      const current = getActiveSlot();
-      const name = current ? current.name : 'Session 1';
-      appStore.slots[appStore.activeSlotId] = createFreshSlot(appStore.activeSlotId, name);
-      displayedScore = 0;
-      saveStore();
-      renderAllMessages();
-      updateHUD(true);
-      renderSavesModal();
-      closeModal('savesModal');
-      showToast(`Reset ${name}`);
-    });
-
     document.getElementById('btnCopyQuote').addEventListener('click', () => {
       SoundFX.playClick();
       const slot = getActiveSlot();
@@ -4566,6 +4686,111 @@ TAJMUL'S WORLD & COLLEAGUES:
       showToast('Cleared local API key & proxy');
     });
 
+    /* =========================================================================
+       PWA STANDALONE INSTALL (CHROME ONE-TAP + iOS ADD TO HOME SCREEN GUIDE)
+       ========================================================================= */
+    let deferredInstallPrompt = null;
+    const btnInstall = document.getElementById('btnInstall');
+    const installPromptWrap = document.getElementById('installPromptWrap');
+    const btnTriggerInstall = document.getElementById('btnTriggerInstall');
+    const installStepsEl = document.getElementById('installSteps');
+    const installIntroBox = document.getElementById('installIntroBox');
+
+    function isStandaloneMode() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function isIOSDevice() {
+      return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+
+    function updateInstallButtonVisibility() {
+      if (!btnInstall) return;
+      btnInstall.style.display = isStandaloneMode() ? 'none' : 'inline-flex';
+    }
+
+    function renderInstallModal() {
+      const ios = isIOSDevice();
+      const hasNativePrompt = !!deferredInstallPrompt;
+
+      installPromptWrap.style.display = hasNativePrompt ? 'block' : 'none';
+      installStepsEl.innerHTML = '';
+
+      let steps = [];
+      if (hasNativePrompt) {
+        installIntroBox.textContent = 'Chrome detected! Tap the button below to install Tajmul Sim as a standalone app right away.';
+        steps = [
+          'Tap <strong>"Install Standalone App Now"</strong> above and confirm.',
+          'Tajmul Sim will open in its own app window with its custom icon on your desktop or home screen.'
+        ];
+      } else if (ios) {
+        installIntroBox.textContent = 'On iPhone & iPad, add Tajmul Sim to your Home Screen via Safari for the full-screen app experience:';
+        steps = [
+          'Make sure Tajmul Sim is open in <strong>Safari</strong> (tap <em>Copy Link</em> below if you are in another browser).',
+          'Tap the <strong>Share</strong> button <strong>(⬆️)</strong> at the bottom or top bar of Safari.',
+          'Scroll down and tap <strong>"Add to Home Screen"</strong> (<em>Lägg till på hemskärmen</em>).',
+          'Tap <strong>"Add"</strong> — Tajmul Sim now launches as a full-screen standalone app!'
+        ];
+      } else {
+        installIntroBox.textContent = 'Install Tajmul Sim as a standalone app in Chrome (Desktop or Android):';
+        steps = [
+          'Open Tajmul Sim in <strong>Google Chrome</strong> over HTTPS (e.g. your GitHub Pages link).',
+          'Click the <strong>Install icon (⊕ / 🖥️⬇️)</strong> on the right side of Chrome\'s address bar — or open Chrome\'s <strong>⋮ menu</strong>.',
+          'Choose <strong>"Install Tajmul Sim"</strong> (or <em>Cast, save, and share → Install page as app</em>).',
+          'Tajmul Sim now opens in its own standalone window with its custom icon!'
+        ];
+      }
+
+      steps.forEach((html, idx) => {
+        const row = document.createElement('div');
+        row.className = 'install-step';
+        row.innerHTML = `<div class="install-step-num">${idx + 1}</div><div>${html}</div>`;
+        installStepsEl.appendChild(row);
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      updateInstallButtonVisibility();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      updateInstallButtonVisibility();
+      closeModal('installModal');
+      showToast('🎉 Tajmul Sim installed as standalone app!');
+    });
+
+    if (btnInstall) {
+      btnInstall.addEventListener('click', () => {
+        SoundFX.playClick();
+        renderInstallModal();
+        openModal('installModal');
+      });
+    }
+
+    if (btnTriggerInstall) {
+      btnTriggerInstall.addEventListener('click', async () => {
+        SoundFX.playClick();
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        try {
+          const choice = await deferredInstallPrompt.userChoice;
+          if (choice && choice.outcome === 'accepted') {
+            showToast('Installing Tajmul Sim...');
+          }
+        } catch (_) {}
+        deferredInstallPrompt = null;
+        renderInstallModal();
+      });
+    }
+
+    document.getElementById('btnCopyAppUrl').addEventListener('click', () => {
+      SoundFX.playClick();
+      copyTextFallback(window.location.href.split('#')[0]);
+    });
+
     if (typeof ResizeObserver !== 'undefined') {
       new ResizeObserver(() => resizeCanvas()).observe(canvasWrap);
     }
@@ -4579,6 +4804,7 @@ TAJMUL'S WORLD & COLLEAGUES:
         displayedScore = initialSlot.score;
         scoreDisplayEl.textContent = displayedScore;
       }
+      updateInstallButtonVisibility();
       syncViewportHeight();
       resizeCanvas();
       renderAllMessages();
