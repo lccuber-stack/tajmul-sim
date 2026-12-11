@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Tajmul Sim" />
   <meta name="theme-color" content="#0b1220" />
-  <meta name="app-version" content="1.5.9" />
+  <meta name="app-version" content="1.6.1" />
   <title>Tajmul Sim</title>
 
   <style>
@@ -1430,7 +1430,7 @@
         <button id="btnMute" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">
           <span id="muteIcon" aria-hidden="true"></span>
         </button>
-        <button id="btnUpdate" class="icon-btn" title="Check for Updates (v1.5.9)" aria-label="Check for Updates">
+        <button id="btnUpdate" class="icon-btn" title="Check for Updates (v1.6.0)" aria-label="Check for Updates">
           <svg viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
             <polyline points="21 3 21 9 15 9"/>
@@ -1526,7 +1526,7 @@
       <div class="modal-body">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px; flex-wrap:wrap;">
           <span style="font-size:12px; color:var(--text-secondary);">
-            High Score: <strong id="highScoreDisplay" style="color:#fcd34d;">0</strong> &bull; v<span id="versionDisplay">1.5.9</span>
+            High Score: <strong id="highScoreDisplay" style="color:#fcd34d;">0</strong> &bull; v<span id="versionDisplay">1.6.1</span>
           </span>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button id="btnClearChat" class="btn-sm danger" type="button">🧹 Clear Chat</button>
@@ -1619,9 +1619,9 @@
 
   <script>
     /* =========================================================================
-       TAJMUL SIM — COMPLETE SELF-CONTAINED WEB GAME ENGINE (v1.5.9)
+       TAJMUL SIM — COMPLETE SELF-CONTAINED WEB GAME ENGINE (v1.6.1)
        ========================================================================= */
-    const APP_VERSION = '1.5.9';
+    const APP_VERSION = '1.6.1';
     const STORAGE_KEY = 'tajmul_sim_store_v1';
     const LEGACY_STORAGE_KEY = 'tajmul_sim_save_v1';
     const AI_CONFIG_KEY = 'tajmul_sim_ai_cfg_v1';
@@ -2304,55 +2304,54 @@
       return false;
     }
 
+    function isDirectCommandToTajmul(text) {
+      const t = String(text || '').trim();
+      if (!t) return false;
+      // Exclude playful game/chat invites and calming phrases
+      if (/\b(play\s+(killer\s+)?darts|go\s+fishing|eat\s+lunch|calm\s+down|relax|check\s+(if\s+)?nvidia|tell\s+me\s+about|in\s+the\s+beginning|pray)\b/i.test(t)) {
+        return false;
+      }
+      // Exclude sharing something the user built ("I made a web app")
+      if (/^(i|we)\s+(made|built|created|coded|wrote|fixed)\b/i.test(t)) {
+        return false;
+      }
+      // Match natural English orders, requests, and task delegations
+      if (/^(?:please\s+|just\s+|tajmul,?\s+|go\s+)?(fix|build|make|write|code|deploy|clean|send|finish|complete|handle|solve|debug|review|refactor|update|create|prepare|organize|bring|get|fetch|grab|carry|wash|cook|buy|order|call|email|ping|schedule|book|do)\s+(me|this|that|it|the|my|our|some|a|an)\b/i.test(t)) {
+        return true;
+      }
+      if (/\b(i order you|i command you|i need you to|you have to|you must|you need to|do this for me|do that for me|do it for me|do my|fix this|fix that|fix it|fix the|build this|build that|make me|get me|bring me|write this|write the|handle this|take care of|can you (?:fix|build|write|do|make|get|bring|handle|deploy|clean|send|finish)|could you (?:fix|build|write|do|make|get|bring|handle|deploy|clean|send|finish))\b/i.test(t)) {
+        return true;
+      }
+      return false;
+    }
+
     function unstretchNormalSentenceWords(text) {
-      return String(text || '').replace(/\b[a-z']*([aeiou])\1{2,}[a-z']*\b/gi, (word) => {
+      return text.replace(/\b([a-zA-Z]*([aeiouAEIOU])\2{2,}[a-zA-Z']*)\b/g, (word) => {
         const lower = word.toLowerCase();
-        const isAllCaps = word === word.toUpperCase() && /[A-Z]/.test(word);
-        const isCap = !isAllCaps && word[0] === word[0].toUpperCase();
-        const map = [
-          [/^a+m$/, 'am'],
-          [/^a+re+$/, 'are'],
-          [/^a+re+n't$/, "aren't"],
-          [/^ha+ve+$/, 'have'],
-          [/^ha+ve+n't$/, "haven't"],
-          [/^ha+s$/, 'has'],
-          [/^ha+sn't$/, "hasn't"],
-          [/^di+d$/, 'did'],
-          [/^di+dn't$/, "didn't"],
-          [/^ca+n$/, 'can'],
-          [/^ca+n't$/, "can't"],
-          [/^wi+ll$/, 'will'],
-          [/^wo+n't$/, "won't"],
-          [/^i+s$/, 'is'],
-          [/^i+sn't$/, "isn't"],
-          [/^do+$/, 'do'],
-          [/^do+n't$/, "don't"],
-          [/^do+e+s$/, 'does'],
-          [/^do+e+sn't$/, "doesn't"],
-          [/^wa+s$/, 'was'],
-          [/^wa+sn't$/, "wasn't"],
-          [/^we+re+$/, 'were'],
-          [/^we+re+n't$/, "weren't"],
-          [/^re+a+lly$/, 'really'],
-          [/^ple+a+se+$/, 'please'],
-          [/^so+$/, 'so'],
-          [/^no+$/, 'no'],
-          [/^o+h$/, 'oh'],
-          [/^ye+s$/, 'yes'],
-          [/^co+l$/, 'cool'],
-          [/^go+d$/, 'good'],
-          [/^to+$/, 'too'],
-          [/^fre+$/, 'free'],
-          [/^ne+d$/, 'need'],
-          [/^fe+l$/, 'feel'],
-          [/^se+$/, 'see']
-        ];
-        let replacement = '';
-        for (const [re, fixed] of map) {
-          if (re.test(lower)) {
-            replacement = fixed;
-            break;
-          }
+        const isAllCaps = word === word.toUpperCase();
+        const isCap = word[0] === word[0].toUpperCase();
+        const exactMap = {
+          aaare: 'are', aaam: 'am', haaave: 'have', haaas: 'has',
+          diiid: 'did', iiis: 'is', dooo: 'do', doooes: 'does',
+          waaas: 'was', weeere: 'were', caaan: 'can', wiiill: 'will',
+          reeeally: 'really', sooo: 'so', nooo: 'no', yeees: 'yes',
+          tooo: 'too', goood: 'good', coool: 'cool', pleeease: 'please'
+        };
+        let replacement = exactMap[lower];
+        if (!replacement) {
+          replacement = lower
+            .replace(/^([a-z]*)a{3,}re(n't)?$/, '$1are$2')
+            .replace(/^([a-z]*)i{3,}s(n't)?$/, '$1is$2')
+            .replace(/^([a-z]*)di{3,}d(n't)?$/, '$1did$2')
+            .replace(/^([a-z]*)do{3,}(es)?(n't)?$/, '$1do$2$3')
+            .replace(/^([a-z]*)ha{3,}ve(n't)?$/, '$1have$2')
+            .replace(/^([a-z]*)ha{3,}s(n't)?$/, '$1has$2')
+            .replace(/^([a-z]*)wa{3,}s(n't)?$/, '$1was$2')
+            .replace(/^([a-z]*)we{3,}re(n't)?$/, '$1were$2')
+            .replace(/^([a-z]*)ca{3,}n('t)?$/, '$1can$2')
+            .replace(/^([a-z]*)wo{3,}n't$/, "$1won't")
+            .replace(/^([a-z]*)wi{3,}ll$/, '$1will');
+          if (replacement === lower) replacement = '';
         }
         if (!replacement) {
           replacement = lower.replace(/([aeiou])\1{2,}/g, '$1');
@@ -2580,11 +2579,33 @@
       if (lowReply.includes('spicy hot') || lowReply.includes('fried rice')) unlockAchievement('spicy_hot');
       if (lowReply.includes('killer') || lowReply.includes('dart') || forcedAction === 'darts') unlockAchievement('killer_darts');
       if (lowReply.includes('beninging')) unlockAchievement('in_the_beninging');
+
+      // Classified workplace / manager dodging (both user trigger and reply phrasing)
+      if (
+        /\b(which company|what company|where do you work|who do you work for|your employer|company name|what firm|your manager|your boss|your chef)\b/i.test(lowUser)
+        || /\b(classified|top secret|never reveal|cannot reveal|won't reveal|can't reveal).{0,25}(company|workplace|employer|work)\b/i.test(lowReply)
+      ) {
+        unlockAchievement('classified_work');
+      }
+
+      // Diplomatic delegation (user order OR Tajmul politely redirecting a task to someone else)
+      if (
+        isDirectCommandToTajmul(userText)
+        || /\b(better suited|better qualified|best pick|better equipped|more qualified|born for tasks|empower (?:him|her|them)|should (?:handle|lead|do) this|ideal person|great fit for (?:henrik|long|iheb|boss|ullah|nazmul))\b/i.test(lowReply)
+      ) {
+        unlockAchievement('diplomatic_delegate');
+      }
+
       if (/\b(ullah bhai|nazmul bhai|anwar bhai|sweta didi)\b/i.test(replyText)) unlockAchievement('secret_bangladesh_crew');
-      if (/\bboss\b/i.test(replyText) && (lowUser.includes('josefin') || lowReply.includes('josefin') || lowReply.includes('po'))) unlockAchievement('secret_new_boss');
-      if (/\b(fika|kanelbulle|coffee break)\b/i.test(lowUser) || /\bfika\b/i.test(lowReply)) unlockAchievement('secret_fika_break');
-      if (/\b(hej|tjena|tja|lagom|tack|gädda|matlåda|svenska)\b/i.test(lowUser)) unlockAchievement('secret_swedish_vibe');
-      if (/\b(rain|snow|weather|cold|storm)\b/i.test(lowUser)) unlockAchievement('secret_weather_excuse');
+      if (
+        /\bboss\b/i.test(replyText)
+        && (/\bjosefin\b/i.test(lowUser) || /\bjosefin\b/i.test(lowReply) || /\bpo\b/i.test(lowReply) || (/\bboss\b/i.test(lowUser) && !/\byour boss\b/i.test(lowUser)))
+      ) {
+        unlockAchievement('secret_new_boss');
+      }
+      if (/\b(fika|kanelbulle|coffee)\b/i.test(lowUser) || /\b(fika|coffee)\b/i.test(lowReply)) unlockAchievement('secret_fika_break');
+      if (/\b(hej|hejsan|hallå|tjena|tja|tjoho|lagom|tack|gädda|matlåda|svenska|kaffe|kompis|chefen|god morgon|snälla)\b/i.test(lowUser)) unlockAchievement('secret_swedish_vibe');
+      if (/\b(rain|raining|snow|snowing|weather|cold|storm|windy|freezing|väder|regn)\b/i.test(lowUser) || /\b(rain|raining|snow|weather|storm)\b/i.test(lowReply)) unlockAchievement('secret_weather_excuse');
     }
 
     function pickFresh(arr, slot) {
@@ -2757,7 +2778,7 @@
         unlockAchievement('zero_lunchbox');
         unlockAchievement('secret_bangladesh_crew');
         reply = "Hahahaha, Ullah bhai! My number-one lunch partner! Neither of us brings a lunchbox, so we're always heading out to Spicy Hot with Nazmul bhai and Koios.";
-      } else if (/\b(do this|fix this|build this|make me|write this|go do|order you|command you|finish this|do my|deploy this|clean this)\b/i.test(lower)) {
+      } else if (isDirectCommandToTajmul(userText)) {
         mood = 'curious';
         dTrust = 5;
         dParanoia = 5;
@@ -3019,6 +3040,9 @@
       const prevRank = getBondRank(slot.score).title;
       slot.trust = Math.max(0, Math.min(100, slot.trust + dTrust));
       slot.paranoia = Math.max(0, Math.min(100, slot.paranoia + dParanoia));
+      if (prevParanoia >= 80 && slot.paranoia < 80) {
+        unlockAchievement('crisis_averted');
+      }
       slot.score += points;
 
       const newRank = getBondRank(slot.score);
@@ -3263,13 +3287,26 @@ STRICT SPEECH & GRAMMAR RULES:
       const userAskedQuestionOrCmd = isQuestionOrCommand(userText);
       const userMentionedBuildOrPrompt = /\b(web ?app|webapp|game|website|prompt)\b/i.test(userText)
         || /\b(made|built|created|coded)\s+(a|an|my|this)\s+(app|web ?app|game|website|tool|bot|site)\b/i.test(userText);
-      const promptNudge = userMentionedBuildOrPrompt
-        ? ' IMPORTANT: User mentioned building a web app/game/website or a prompt! Get excited and ask "Can you share to me your prompt?" — do NOT delegate or deflect to Henrik or Iheb!'
-        : '';
-      const stateHint = `[State: trust=${slot.trust}%, paranoia=${slot.paranoia}%, carArc=${slot.carArc}, stockArc=${slot.stockArc}, turnsSinceMoney=${slot.turnsSinceMoney}, turnsSincePrayer=${slot.turnsSincePrayer}${memParts.length ? ', ' + memParts.join(', ') : ''}. ${userAskedQuestionOrCmd ? 'User asked a QUESTION or gave a COMMAND/SUGGESTION — DO NOT use ANY stretched words or echo questions this turn!' : 'User made a STATEMENT (if echoing, ONLY use a standalone 2-word echo question ending in "?" at the very start like "You dooo?", "You aaare?", "It iiis?" — NEVER stretch words inside a regular sentence like "You aaare so sure..." or "You reeeally...").'} ${slot.turnsSinceMoney < 5 ? 'Do NOT ask for 50% of money this turn.' : ''} ${slot.carArc !== 'none' ? 'Do NOT ask "do you have a Tesla?" again.' : ''}${promptNudge}]${actionNote}`;
+      const userGaveOrder = !userMentionedBuildOrPrompt && isDirectCommandToTajmul(userText);
+      const userBeninging = /\bin the beginning\b/i.test(userText);
+      const userAskedWhy = /\b(why are you|why do you|why did you)\b/i.test(userText);
+      let extraNudges = '';
+      if (userMentionedBuildOrPrompt) {
+        extraNudges += ' IMPORTANT: User mentioned building a web app/game/website or a prompt! Get excited and ask "Can you share to me your prompt?" — do NOT delegate or deflect to Henrik or Iheb!';
+      } else if (userGaveOrder) {
+        extraNudges += ' IMPORTANT: User gave you a direct task/order! NEVER say no — reply politely and diplomatically suggest that Henrik, Long, Boss, Iheb, or the user is much better suited to handle it!';
+      }
+      if (userBeninging) {
+        extraNudges += ' IMPORTANT: User said "in the beginning" — playfully reply with "in the beninging"!';
+      }
+      if (userAskedWhy) {
+        extraNudges += ' HINT: If it fits naturally, you can playfully admit "Because she wants me to do it!"';
+      }
+      const stateHint = `[State: trust=${slot.trust}%, paranoia=${slot.paranoia}%, carArc=${slot.carArc}, stockArc=${slot.stockArc}, turnsSinceMoney=${slot.turnsSinceMoney}, turnsSincePrayer=${slot.turnsSincePrayer}${memParts.length ? ', ' + memParts.join(', ') : ''}. ${userAskedQuestionOrCmd ? 'User asked a QUESTION or gave a COMMAND/SUGGESTION — DO NOT use ANY stretched words or echo questions this turn!' : 'User made a STATEMENT (if echoing, ONLY use a standalone 2-word echo question ending in "?" at the very start like "You dooo?", "You aaare?", "It iiis?" — NEVER stretch words inside a regular sentence like "You aaare so sure..." or "You reeeally...").'} ${slot.turnsSinceMoney < 5 ? 'Do NOT ask for 50% of money this turn.' : ''} ${slot.carArc !== 'none' ? 'Do NOT ask "do you have a Tesla?" again.' : ''}${extraNudges}]${actionNote}`;
 
-      if (history.length > 0 && history[history.length - 1].role === 'user') {
-        history[history.length - 1].parts[0].text += `\n${stateHint}`;
+      const lastTurn = history[history.length - 1];
+      if (lastTurn && lastTurn.role === 'user') {
+        lastTurn.parts[0].text += `\n${stateHint}`;
       } else {
         history.push({ role: 'user', parts: [{ text: `${userText || 'Hey Tajmul!'}\n${stateHint}` }] });
       }
@@ -3337,12 +3374,9 @@ STRICT SPEECH & GRAMMAR RULES:
         const lowerUser = (userText || '').toLowerCase();
         const lowerReply = replyText.toLowerCase();
 
-        if (/\b(which company|what company|where do you work|your manager|your boss)\b/i.test(lowerUser)) {
+        if (/\b(which company|what company|where do you work|who do you work for|your employer|company name|what firm|your manager|your boss|your chef)\b/i.test(lowerUser)) {
           slot.lastTopic = 'classified';
           unlockAchievement('classified_work');
-        }
-        if (/\b(do this|fix this|build this|make me|write this|go do|order you|command you)\b/i.test(lowerUser)) {
-          unlockAchievement('diplomatic_delegate');
         }
 
         const dTrust = Math.max(-10, Math.min(12, Number(parsed.trustDelta) || 4));
