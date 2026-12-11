@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Tajmul Sim" />
   <meta name="theme-color" content="#0b1220" />
-  <meta name="app-version" content="1.4.6" />
+  <meta name="app-version" content="1.4.7" />
   <title>Tajmul Sim</title>
   <style>
     /* =========================================================================
@@ -269,6 +269,21 @@
       font-size: 12.5px;
       line-height: 1.45;
       color: #e2e8f0;
+    }
+
+    .install-step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      margin-top: 1px;
     }
     @media (max-width: 390px) {
       .topbar {
@@ -1040,6 +1055,26 @@
       background: rgba(245, 158, 11, 0.1);
     }
 
+    .lore-item.secret-locked {
+      border-style: dashed;
+      border-color: rgba(167, 139, 250, 0.32);
+      background: rgba(88, 28, 135, 0.12);
+    }
+
+    .lore-badge-secret {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      background: rgba(167, 139, 250, 0.22);
+      border: 1px solid rgba(167, 139, 250, 0.45);
+      color: #ddd6fe;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      vertical-align: middle;
+    }
+
     .lore-icon {
       width: 36px;
       height: 36px;
@@ -1339,7 +1374,7 @@
           <span class="btn-label">App</span>
         </button>
 
-        <button id="btnUpdate" class="icon-btn" type="button" title="Check for Updates (v1.4.6)" aria-label="Check for Updates">
+        <button id="btnUpdate" class="icon-btn" type="button" title="Check for Updates (v1.4.7)" aria-label="Check for Updates">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
             <polyline points="21 3 21 9 15 9"/>
@@ -1422,8 +1457,13 @@
         <div class="rank-banner">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <strong id="rankTitle" style="font-size:14px; color:#fff;">👋 New Acquaintance</strong>
-            <span id="loreCountText" style="font-size:12px; font-weight:700; color:#93c5fd;">0 / 22</span>
+            <span id="loreCountText" style="font-size:12px; font-weight:700; color:#93c5fd;">0 / 30</span>
           </div>
+          <div class="progress-bar-bg">
+            <div id="loreProgressBar" class="progress-bar-fill" style="width:0%;"></div>
+          </div>
+          <div id="rankSub" style="font-size:11.5px; color:var(--text-secondary);">Chat, play Killer darts, eat Spicy Hot, give Tajmul orders, and hunt all 8 secret Lore moments!</div>
+        </div>
           <div class="progress-bar-bg">
             <div id="loreProgressBar" class="progress-bar-fill" style="width:0%;"></div>
           </div>
@@ -1459,7 +1499,7 @@
       </div>
       <div class="modal-footer">
         <span style="font-size:12px; color:var(--text-secondary);">
-          High Score: <strong id="highScoreDisplay" style="color:#fcd34d;">0</strong> &bull; v<span id="versionDisplay">1.4.6</span>
+          High Score: <strong id="highScoreDisplay" style="color:#fcd34d;">0</strong> &bull; v<span id="versionDisplay">1.4.7</span>
         </span>
         <button class="btn-secondary" type="button" data-close="savesModal">Close</button>
       </div>
@@ -1541,9 +1581,9 @@
 
   <script>
     /* =========================================================================
-       TAJMUL SIM — COMPLETE SELF-CONTAINED WEB GAME ENGINE (v1.4.6)
+       TAJMUL SIM — COMPLETE SELF-CONTAINED WEB GAME ENGINE (v1.4.7)
        ========================================================================= */
-    const APP_VERSION = '1.4.6';
+    const APP_VERSION = '1.4.7';
     const STORAGE_KEY = 'tajmul_sim_store_v1';
     const LEGACY_STORAGE_KEY = 'tajmul_sim_save_v1';
     const AI_CONFIG_KEY = 'tajmul_sim_ai_cfg_v1';
@@ -2002,7 +2042,16 @@
       { id: 'diplomatic_delegate', icon: '🤝', name: 'Diplomatic Delegation', desc: 'Ordered Tajmul to do a task—he politely suggested someone better suited!' },
       { id: 'dont_touch_glasses', icon: '👓', name: 'Don\'t Touch the Glasses', desc: 'Poked Tajmul\'s glasses and spiked his paranoia.' },
       { id: 'max_paranoia', icon: '👀', name: 'Full Paranoia Mode', desc: 'Pushed Tajmul\'s paranoia to 80%+.' },
-      { id: 'paranoia_defused', icon: '🛡️', name: 'Paranoia Defused', desc: 'Calmed Tajmul down from 80%+ paranoia (+45 bonus!).' }
+      { id: 'paranoia_defused', icon: '🛡️', name: 'Paranoia Defused', desc: 'Calmed Tajmul down from 80%+ paranoia (+45 bonus!).' },
+      // 8 Secret Lore Unlocks (Total: 30)
+      { id: 'secret_headpat', icon: '🥰', name: 'Head Pat Whisperer', desc: 'Gave Tajmul a reassuring head pat right on the stage.', secret: true },
+      { id: 'secret_copy_quote', icon: '💬', name: 'Quote Archivist', desc: 'Copied one of Tajmul\'s legendary quotes to your clipboard.', secret: true },
+      { id: 'secret_fika_fuel', icon: '☕', name: 'Fika Fuel', desc: 'Talked about Swedish coffee, kanelbulle, or fika with Tajmul.', secret: true },
+      { id: 'secret_swedish_vibes', icon: '🇸🇪', name: 'Lagom Paranoia', desc: 'Spoke Swedish to Tajmul—he understood every word!', secret: true },
+      { id: 'secret_after_hours', icon: '🌙', name: 'After-Hours Chat', desc: 'Talked about overtime, late nights, or weekend plans with Tajmul.', secret: true },
+      { id: 'secret_max_trust', icon: '💎', name: '100% Inner Circle', desc: 'Reached 100% Trust with Tajmul!', secret: true },
+      { id: 'secret_weather_excuse', icon: '🌧️', name: 'Swedish Weather Excuse', desc: 'Blamed the rain, snow, or cold weather together with Tajmul.', secret: true },
+      { id: 'secret_koios_squad', icon: '🤝', name: 'Full Koios Roll Call', desc: 'Mentioned Josefin, Iheb, or the Koios squad directly!', secret: true }
     ];
 
     const BOND_RANKS = [
@@ -2232,7 +2281,12 @@
         ta.select();
         const ok = document.execCommand('copy');
         document.body.removeChild(ta);
-        showToast(ok ? 'Copied Tajmul\'s quote!' : 'Could not copy text');
+        if (ok) {
+          unlockAchievement('secret_copy_quote');
+          showToast('Copied Tajmul\'s quote!');
+        } else {
+          showToast('Could not copy text');
+        }
       } catch (_) {
         showToast('Could not copy text');
       }
@@ -2275,8 +2329,19 @@
         }
       }
 
-      // Normalize stretched "is iiiit" / "it iiiiis" if used mid-sentence
-      out = out.replace(/\bis\s+i{2,}t\b(?=\s+[A-Za-z0-9])/gi, (m) => (m[0] === 'I' ? 'Is it' : 'is it'));
+      // STRICT RULE: NEVER output "Is iiiit" / "Is iiiiit"!
+      out = out.replace(/\b(is)\s+i{2,}t\b([?!]+)/gi, (m, p1, punct) => (p1[0] === 'I' ? `It iiiis${punct}` : `it iiiis${punct}`));
+      out = out.replace(/\b(is)\s+i{2,}t\b/gi, (m, p1) => (p1[0] === 'I' ? 'Is it' : 'is it'));
+
+      // Fix wrong vowel stretches on auxiliary verbs (e.g., "They areee?" -> "They aaare?", "You haveee?" -> "You haaave?")
+      out = out.replace(/\b(you|they|we)\s+a*re{2,}\b/gi, '$1 aaare');
+      out = out.replace(/\b(you|they|we|i)\s+ha*ve{2,}\b/gi, '$1 haaave');
+
+      // Fix stretched adjectives/participles after "You/They/He/She/It" (e.g., "You woooried?" -> "You aaare?")
+      out = out.replace(/^(You|They|We)\s+(?!(?:aa+re|haa+ve|dii+d|caa+n|wii+ll|woo+uld|sho+uld|wee+re)\b)[a-z]*([aeiou])\2{2,}[a-z]*([?!]+)/i, '$1 aaare$3');
+      out = out.replace(/^(He|She|It)\s+(?!(?:iii+s|haa+s|dii+d|caa+n|wii+ll|waa+s)\b)[a-z]*([aeiou])\2{2,}[a-z]*([?!]+)/i, '$1 iiiis$3');
+
+      // Normalize stretched "it iiiis" if accidentally used mid-sentence
       out = out.replace(/\bit\s+i{2,}s\b(?=\s+[A-Za-z0-9])/gi, (m) => (m[0] === 'I' ? 'It is' : 'it is'));
 
       // Strip ANY trailing "and so on" variants (single or doubled, with/without commas or dots)
@@ -2337,15 +2402,15 @@
       const t = String(userText || '').trim();
       if (!t || isUserQuestion(t)) return '';
       if (/\b(i have|i've)\b/i.test(t)) return 'You haaave?';
-      if (/\b(i am|i'm)\b/i.test(t)) return 'You aaaare?';
+      if (/\b(i am|i'm)\b/i.test(t)) return 'You aaare?';
       if (/\b(i did|i finished|i made|i built|i caught|i bought|i sold|i went)\b/i.test(t)) return 'You diiiid?';
-      if (/\b(i can|i could)\b/i.test(t)) return 'You caaaan?';
-      if (/\b(i will|i'll)\b/i.test(t)) return 'You wiiiill?';
-      if (/\b(your manager|your boss|she is|she's|josefin is)\b/i.test(t)) return 'She iiiiis?';
-      if (/\b(he is|he's|long is|henrik is|ullah is|nazmul is|iheb is)\b/i.test(t)) return 'He iiiiis?';
-      if (/\b(they are|they're|everyone is)\b/i.test(t)) return 'They aaaare?';
-      if (/\b(we are|we're)\b/i.test(t)) return 'We aaaare?';
-      if (/\b(it is|it's|that is|that's)\b/i.test(t)) return 'It iiiiis?';
+      if (/\b(i can|i could)\b/i.test(t)) return 'You caaan?';
+      if (/\b(i will|i'll)\b/i.test(t)) return 'You wiiill?';
+      if (/\b(your manager|your boss|she is|she's|josefin is)\b/i.test(t)) return 'She iiiis?';
+      if (/\b(he is|he's|long is|henrik is|ullah is|nazmul is|iheb is)\b/i.test(t)) return 'He iiiis?';
+      if (/\b(they are|they're|everyone is|stocks are|markets are)\b/i.test(t)) return 'They aaare?';
+      if (/\b(we are|we're)\b/i.test(t)) return 'We aaare?';
+      if (/\b(it is|it's|that is|that's)\b/i.test(t)) return 'It iiiis?';
       return '';
     }
 
@@ -2362,17 +2427,19 @@ CONVERSATION INTELLIGENCE & NATURALNESS:
 PERSONALITY & SPEECH PATTERNS:
 - Cute, warm, laughs often ("Hehehe", "Hahahaha"), occasionally drops a nervous "hihihi" giggle or a playful Family Guy-style "Gigidi!" when it fits.
 - Gets hilariously paranoid about small things (people looking over his shoulder, microphones, cameras, taxes, fine print).
-- SMART STRETCHED ECHO QUESTIONS (STATEMENTS ONLY!):
+- SMART STRETCHED ECHO QUESTIONS (STATEMENTS ONLY — STRICT GRAMMAR!):
   * ONLY use a stretched echo reaction when the user makes a STATEMENT (påstående) — NEVER when the user asks a QUESTION!
-  * Example of WRONG usage: User asks "Can Henrik really fix it?" -> NEVER reply "He iiiiis?!" or "It iiiiis?!", because the user asked a question, not a statement! Just answer their question directly.
-  * Examples of CORRECT usage (only on statements):
-    - User statement: "I have done good work today" -> "You haaave?"
-    - User statement: "Your manager is standing behind you" -> "She iiiiis?!"
-    - User statement: "Long is coming over" -> "He iiiiis?!"
-    - User statement: "I built a new game" -> "You diiiid?"
-    - User statement: "They are watching us" -> "They aaaare?!"
-    - User statement: "It is really fast" -> "It iiiiis?"
-  * NEVER stretch words awkwardly in the middle of a normal sentence; ONLY use a stretched echo as a short standalone reaction to a statement (or ending on "it iiiiis!").
+  * NEVER write "Is iiiit?" or "Is iiiiit?"! Always use "It iiiis?" (or plain "Is it" in normal questions).
+  * ONLY stretch the STRESSED VOWEL of the AUXILIARY VERB (never stretch adjectives like "You woooried?", and NEVER stretch a silent trailing "e" like "They areee?" or "You haveee?").
+  * Exact ALLOWED forms (only on statements):
+    - "I'm worried" / "I am tired" -> "You aaare?" (NOT "You woooried?")
+    - "The stocks are fine" / "They are watching" -> "They aaare?" (NOT "They areee?")
+    - "I have done good work today" -> "You haaave?" (NOT "You haveee?")
+    - "Your manager is standing behind you" -> "She iiiis?!"
+    - "Long is coming over" -> "He iiiis?!"
+    - "I built a new game" -> "You diiiid?"
+    - "It is really fast" -> "It iiiis?"
+  * NEVER stretch words awkwardly in the middle of a normal sentence; ONLY use a stretched echo as a short standalone reaction to a statement.
 - "IN THE BEGINNING" EASTER EGG: Whenever the user says "in the beginning", you MUST playfully mispronounce it as "in the beninging" (like the famous meme, e.g., "In the beninging... hihihi, in the beninging!").
 - POLITICALLY CORRECT DELEGATION (CANNOT SAY NO): If the user commands, orders, or tells Tajmul to do a task (e.g., "Fix this bug", "Write the report", "Get me coffee", "Do this right now"), Tajmul CANNOT say "no" directly! Instead, he agrees warmly and politically correctly while smoothly implying that someone else (like Henrik remotely, Long with his "Be a man!" energy, Josefin, Iheb, Ullah, or even the user themselves) is much better suited and more qualified to handle it!
 - Signature catchphrases:
@@ -2504,7 +2571,7 @@ TAJMUL'S WORLD & COLLEAGUES:
       if (slot.memory?.nvidiaAdvice) memParts.push(`nvidiaAdvice=${slot.memory.nvidiaAdvice}`);
       if (slot.memory?.lastTopic) memParts.push(`lastTopic=${slot.memory.lastTopic}`);
       const userAskedQuestion = isUserQuestion(userText);
-      const stateHint = `[State: trust=${slot.trust}%, paranoia=${slot.paranoia}%, carArc=${slot.carArc}, stockArc=${slot.stockArc}, turnsSinceMoney=${slot.turnsSinceMoney}${memParts.length ? ', ' + memParts.join(', ') : ''}. ${userAskedQuestion ? 'User asked a QUESTION — DO NOT use stretched echo questions like "He iiiiis?", "She iiiiis?", "It iiiiis?", or "You haaave?" this turn!' : 'User made a STATEMENT.'} ${slot.turnsSinceMoney < 5 ? 'Do NOT ask for 50% of money this turn.' : ''} ${slot.carArc !== 'none' ? 'Do NOT ask "do you have a Tesla?" again.' : ''}]`;
+      const stateHint = `[State: trust=${slot.trust}%, paranoia=${slot.paranoia}%, carArc=${slot.carArc}, stockArc=${slot.stockArc}, turnsSinceMoney=${slot.turnsSinceMoney}${memParts.length ? ', ' + memParts.join(', ') : ''}. ${userAskedQuestion ? 'User asked a QUESTION — DO NOT use stretched echo questions like "He iiiis?", "She iiiis?", "It iiiis?", "You aaare?", or "You haaave?" this turn!' : 'User made a STATEMENT (if echoing, ONLY stretch the auxiliary verb vowel like "You aaare?", "They aaare?", "You haaave?", "It iiiis?" — NEVER "Is iiiit?", "They areee?", or "You woooried?").'} ${slot.turnsSinceMoney < 5 ? 'Do NOT ask for 50% of money this turn.' : ''} ${slot.carArc !== 'none' ? 'Do NOT ask "do you have a Tesla?" again.' : ''}]`;
       if (history.length > 0 && history[history.length - 1].role === 'user') {
         history[history.length - 1].parts[0].text += '\n' + stateHint;
       } else {
@@ -2825,7 +2892,7 @@ TAJMUL'S WORLD & COLLEAGUES:
           slot.aiQuickReplies = ['Tell me the company!', 'Okay, what about Spicy Hot?', 'How is NVIDIA doing?'];
           reply = pickFresh([
             "WHOA! Which company I work at?! Hihihi, nice try! That's top secret—my paranoia says NEVER reveal the company name on the internet..and so on.",
-            "Is iiiit?! You're trying to find out where I work?! Hihihi, classified information! Let's just say I hang out with Long, Josefin, Iheb, Ullah, and Nazmul..and so on.",
+            "It iiiis?! You're trying to find out where I work?! Hihihi, classified information! Let's just say I hang out with Long, Josefin, Iheb, Ullah, and Nazmul..and so on.",
             "Shhh! I can't tell you what company I work for—what if someone is reading this chat?! Anyway, have you tried the shrimp egg fried rice at Spicy Hot?"
           ], slot);
         } else if (isCommand && !isNice && !isHello) {
@@ -2848,7 +2915,7 @@ TAJMUL'S WORLD & COLLEAGUES:
           points = 20;
           particle = '👀';
           sound = 'paranoid';
-          const leadEcho = echoQ || 'Is iiiit?!';
+          const leadEcho = echoQ || 'It iiiis?!';
           reply = pickFresh([
             `WAIT A SECOND! ${leadEcho} Why did you say that?! Hihihi... let me check behind my chair right now, I swear someone walked past..and so on.`,
             "Hold on, hold on... are they listening through the microphone? Hihihi, I didn't do anything suspicious..and so on.",
@@ -3377,6 +3444,22 @@ TAJMUL'S WORLD & COLLEAGUES:
         slot.memory.lastTopic = 'company_secret';
         unlockAchievement('classified_work');
       }
+      // Secret Lore triggers (8 hidden secrets)
+      if (/\b(fika|coffee|kaffe|kanelbulle|cinnamon bun|latte|espresso)\b/i.test(clean)) {
+        unlockAchievement('secret_fika_fuel');
+      }
+      if (/\b(hej|tjena|tja|lagom|gubbe|gädda|matlåda|räkor|väder|regn|snö|kaffe|tack|bra|kul|fika)\b/i.test(clean)) {
+        unlockAchievement('secret_swedish_vibes');
+      }
+      if (/\b(overtime|late night|weekend|friday|saturday|sunday|tired|sleep|övertid|helg|trött)\b/i.test(clean)) {
+        unlockAchievement('secret_after_hours');
+      }
+      if (/\b(rain|raining|snow|snowing|weather|cold|freezing|umbrella|regn|regnar|snö|väder|kallt)\b/i.test(clean)) {
+        unlockAchievement('secret_weather_excuse');
+      }
+      if (/\b(josefin|iheb|koios)\b/i.test(clean)) {
+        unlockAchievement('secret_koios_squad');
+      }
       if (Array.isArray(result.unlocks)) {
         result.unlocks.forEach((u) => unlockAchievement(u));
       }
@@ -3392,6 +3475,10 @@ TAJMUL'S WORLD & COLLEAGUES:
 
       slot.trust = Math.max(0, Math.min(100, slot.trust + dTrust));
       slot.paranoia = Math.max(0, Math.min(100, slot.paranoia + dParanoia));
+
+      if (slot.trust >= 100) {
+        unlockAchievement('secret_max_trust');
+      }
 
       if (prevParanoia >= 80 && slot.paranoia < 65) {
         pts += 45;
@@ -3617,7 +3704,7 @@ TAJMUL'S WORLD & COLLEAGUES:
         dotClass = 'curious';
       } else if (slot.mood === 'curious') {
         moodLabel = '🤔 Curious';
-        statusLabel = 'Is iiiit?';
+        statusLabel = 'It iiiis?';
         dotClass = 'curious';
       }
 
@@ -3696,21 +3783,30 @@ TAJMUL'S WORLD & COLLEAGUES:
       list.innerHTML = '';
       LORE_CATALOG.forEach((item) => {
         const unlocked = slot.unlocks.includes(item.id);
+        const isSecret = !!item.secret;
         const card = document.createElement('div');
-        card.className = `lore-item${unlocked ? ' unlocked' : ''}`;
+        card.className = `lore-item${unlocked ? ' unlocked' : (isSecret ? ' secret-locked' : '')}`;
 
         const icon = document.createElement('div');
         icon.className = 'lore-icon';
-        icon.textContent = unlocked ? item.icon : '🔒';
+        icon.textContent = unlocked ? item.icon : (isSecret ? '🔮' : '🔒');
 
         const info = document.createElement('div');
         info.className = 'lore-info';
         const name = document.createElement('div');
         name.className = 'lore-name';
-        name.textContent = unlocked ? item.name : 'Locked Lore';
+        name.textContent = unlocked ? item.name : (isSecret ? 'Secret Lore' : 'Locked Lore');
+        if (isSecret) {
+          const badge = document.createElement('span');
+          badge.className = 'lore-badge-secret';
+          badge.textContent = 'SECRET';
+          name.appendChild(badge);
+        }
         const desc = document.createElement('div');
         desc.className = 'lore-desc';
-        desc.textContent = unlocked ? item.desc : 'Keep chatting with Tajmul to discover this moment!';
+        desc.textContent = unlocked
+          ? item.desc
+          : (isSecret ? 'A hidden secret moment — experiment and explore to uncover it!' : 'Keep chatting with Tajmul to discover this moment!');
 
         info.appendChild(name);
         info.appendChild(desc);
@@ -3898,6 +3994,8 @@ TAJMUL'S WORLD & COLLEAGUES:
         slot.score += 5;
         if (slot.score > appStore.highScore) appStore.highScore = slot.score;
         slot.mood = slot.paranoia >= 50 ? 'paranoid' : 'laughing';
+        unlockAchievement('secret_headpat');
+        if (slot.trust >= 100) unlockAchievement('secret_max_trust');
         SoundFX.playLaugh();
         spawnBurstParticles('😊', 5);
         spawnFloatPopup('+5 ★ Head Pat', '#34d399');
@@ -3912,7 +4010,7 @@ TAJMUL'S WORLD & COLLEAGUES:
         SoundFX.playParanoid();
         spawnBurstParticles('👀', 6);
         spawnFloatPopup('+14% Paranoia', '#fca5a5');
-        showToast('Hey! Don\'t poke my glasses! Is iiiit safe?!');
+        showToast('Hey! Don\'t poke my glasses! Is it safe?!');
       }
       saveStore();
       updateHUD();
