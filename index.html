@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Tajmul Sim" />
   <meta name="theme-color" content="#0b1220" />
-  <meta name="app-version" content="1.6.1" />
+  <meta name="app-version" content="1.6.2" />
   <title>Tajmul Sim</title>
 
   <style>
@@ -1430,7 +1430,7 @@
         <button id="btnMute" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">
           <span id="muteIcon" aria-hidden="true"></span>
         </button>
-        <button id="btnUpdate" class="icon-btn" title="Check for Updates (v1.6.0)" aria-label="Check for Updates">
+        <button id="btnUpdate" class="icon-btn" title="Check for Updates (v1.6.2)" aria-label="Check for Updates">
           <svg viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
             <polyline points="21 3 21 9 15 9"/>
@@ -1526,7 +1526,7 @@
       <div class="modal-body">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px; flex-wrap:wrap;">
           <span style="font-size:12px; color:var(--text-secondary);">
-            High Score: <strong id="highScoreDisplay" style="color:#fcd34d;">0</strong> &bull; v<span id="versionDisplay">1.6.1</span>
+            High Score: <strong id="highScoreDisplay" style="color:#fcd34d;">0</strong> &bull; v<span id="versionDisplay">1.6.2</span>
           </span>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button id="btnClearChat" class="btn-sm danger" type="button">🧹 Clear Chat</button>
@@ -1619,9 +1619,9 @@
 
   <script>
     /* =========================================================================
-       TAJMUL SIM — COMPLETE SELF-CONTAINED WEB GAME ENGINE (v1.6.1)
+       TAJMUL SIM — COMPLETE SELF-CONTAINED WEB GAME ENGINE (v1.6.2)
        ========================================================================= */
-    const APP_VERSION = '1.6.1';
+    const APP_VERSION = '1.6.2';
     const STORAGE_KEY = 'tajmul_sim_store_v1';
     const LEGACY_STORAGE_KEY = 'tajmul_sim_save_v1';
     const AI_CONFIG_KEY = 'tajmul_sim_ai_cfg_v1';
@@ -3493,8 +3493,443 @@ STRICT SPEECH & GRAMMAR RULES:
       paranoidGlanceTimer: 0,
       awayProgress: 0, // 0 = present, 1 = walked off stage to pray
       isPraying: false,
+      sceneEffect: { type: null, timer: 0, duration: 3.2 },
       particles: []
     };
+
+    function triggerSceneAnimation(type, duration = 3.2) {
+      if (!type || anim.isPraying) return;
+      anim.sceneEffect = { type, timer: duration, duration };
+    }
+
+    function detectSceneAnimation(userText, replyText, mood, forcedAction = null) {
+      const u = String(userText || '').toLowerCase();
+      const r = String(replyText || '').toLowerCase();
+      const combined = `${u} ${r}`;
+
+      if (forcedAction === 'nvidia' || /\b(nvidia|nvda|stock|stocks|market|free[\s-]?fall|portfolio|red charts)\b/.test(combined)) {
+        return 'nvidia';
+      }
+      if (forcedAction === 'darts' || /\b(killer darts|darts|dart|bullseye)\b/.test(combined)) {
+        return 'darts';
+      }
+      if (forcedAction === 'lunch' || /\b(spicy hot|fried rice|shrimp|lunchbox)\b/.test(combined)) {
+        return 'lunch';
+      }
+      if (/\b(pike|fishing|gädda|lake|rod|hook)\b/.test(combined)) {
+        return 'fishing';
+      }
+      if (/\b(tesla|test[\s-]?drive|hand over the keys|nice ride|what car|volvo|bmw|audi)\b/.test(combined)) {
+        return 'tesla';
+      }
+      if (/\b(50%|when you die|free money)\b/.test(r)) {
+        return 'money';
+      }
+      if (isDirectCommandToTajmul(userText) || /\b(better suited|better qualified|best pick|empower|born for tasks)\b/.test(r)) {
+        return 'delegate';
+      }
+      if (forcedAction === 'calm' || /\b(coffee|fika|deep breath|much calmer)\b/.test(combined)) {
+        return 'calm';
+      }
+      if (mood === 'extreme_paranoid' || (mood === 'paranoid' && /\b(behind|watching|classified|secret|chair|screen|manager|microphone|spy)\b/.test(combined))) {
+        return 'peek';
+      }
+      return null;
+    }
+
+    function drawSceneEffectBackground(cx, cy, scale, fx, p, env) {
+      if (!fx.type || env <= 0.01) return;
+      ctx.save();
+      ctx.globalAlpha = env;
+
+      if (fx.type === 'nvidia') {
+        // Crashing red stock chart card floating behind Tajmul's right side
+        const cardW = 104 * scale;
+        const cardH = 62 * scale;
+        const cardX = cx + 56 * scale;
+        const cardY = cy - 68 * scale + Math.sin(anim.time * 3) * 3 * scale;
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.72)';
+        ctx.lineWidth = 1.6 * scale;
+        ctx.beginPath();
+        ctx.roundRect(cardX, cardY, cardW, cardH, 10 * scale);
+        ctx.fill();
+        ctx.stroke();
+
+        // Ticker header
+        ctx.fillStyle = '#fca5a5';
+        ctx.font = `800 ${Math.max(8, Math.round(9.5 * scale))}px -apple-system, BlinkMacSystemFont, sans-serif`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('NVDA  ▼ -14.8%', cardX + 8 * scale, cardY + 7 * scale);
+
+        // Animated red crash line
+        const pts = [
+          [0.08, 0.38], [0.24, 0.44], [0.38, 0.34], [0.54, 0.62],
+          [0.68, 0.56], [0.82, 0.80], [0.94, 0.88]
+        ];
+        const drawProg = Math.min(1, p * 2.1);
+        const maxIdx = Math.max(1, Math.floor(drawProg * (pts.length - 1)));
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 2.4 * scale;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        for (let i = 0; i <= maxIdx; i++) {
+          const px = cardX + pts[i][0] * cardW;
+          const py = cardY + pts[i][1] * cardH;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Glowing endpoint dot
+        const lastPt = pts[maxIdx];
+        ctx.fillStyle = '#f87171';
+        ctx.beginPath();
+        ctx.arc(cardX + lastPt[0] * cardW, cardY + lastPt[1] * cardH, 3.2 * scale, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (fx.type === 'tesla') {
+        // Futuristic blue speed streaks zooming behind Tajmul
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.42)';
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 6; i++) {
+          const speed = (anim.time * 280 + i * 75) % (anim.width + 120);
+          const lx = anim.width + 40 - speed;
+          const ly = cy - 75 * scale + i * 28 * scale;
+          const len = (36 + (i % 3) * 18) * scale;
+          ctx.lineWidth = (1.6 + (i % 2)) * scale;
+          ctx.beginPath();
+          ctx.moveTo(lx, ly);
+          ctx.lineTo(lx + len, ly);
+          ctx.stroke();
+        }
+      } else if (fx.type === 'calm') {
+        // Gentle expanding zen rings behind Tajmul
+        for (let i = 0; i < 3; i++) {
+          const ringP = (p * 1.4 + i * 0.33) % 1;
+          const r = (55 + ringP * 85) * scale;
+          ctx.strokeStyle = `rgba(52, 211, 153, ${(1 - ringP) * 0.34})`;
+          ctx.lineWidth = 2 * scale;
+          ctx.beginPath();
+          ctx.arc(cx, cy - 10 * scale, r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      } else if (fx.type === 'peek') {
+        // Subtle red paranoid radar sweep behind Tajmul
+        const sweepR = (64 + ((p * 2.2) % 1) * 72) * scale;
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.35)';
+        ctx.lineWidth = 2 * scale;
+        ctx.beginPath();
+        ctx.arc(cx, cy - 8 * scale, sweepR, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function drawSceneEffectForeground(cx, cy, scale, fx, p, env) {
+      if (!fx.type || env <= 0.01) return;
+      ctx.save();
+      ctx.globalAlpha = env;
+
+      if (fx.type === 'darts') {
+        // Mini dartboard on right side + flying dart hitting bullseye
+        const bx = cx + 96 * scale;
+        const by = cy - 6 * scale;
+        const br = 28 * scale;
+
+        // Board rings
+        const rings = [
+          { r: br, color: '#0f172a' },
+          { r: br * 0.82, color: '#e2e8f0' },
+          { r: br * 0.60, color: '#ef4444' },
+          { r: br * 0.38, color: '#10b981' },
+          { r: br * 0.18, color: '#ef4444' }
+        ];
+        rings.forEach((ring) => {
+          ctx.fillStyle = ring.color;
+          ctx.beginPath();
+          ctx.arc(bx, by, ring.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.lineWidth = 1.5 * scale;
+        ctx.beginPath();
+        ctx.arc(bx, by, br, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Dart flight (0 -> 0.34) then impact wobble
+        const hitT = 0.34;
+        const flightP = Math.min(1, p / hitT);
+        const easeOut = 1 - Math.pow(1 - flightP, 3);
+        const startX = cx - 45 * scale;
+        const startY = cy + 32 * scale;
+        const dx = startX + (bx - startX) * easeOut;
+        const dy = startY + (by - startY) * easeOut - Math.sin(flightP * Math.PI) * 32 * scale;
+        const wobble = flightP >= 1 ? Math.sin((p - hitT) * 55) * Math.max(0, 1 - (p - hitT) * 2.5) * 0.22 : -0.35 * (1 - flightP);
+
+        ctx.save();
+        ctx.translate(dx, dy);
+        ctx.rotate(-0.2 + wobble);
+        // Needle + barrel
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 2.4 * scale;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-22 * scale, -6 * scale);
+        ctx.stroke();
+        // Blue flight fins
+        ctx.fillStyle = '#3b82f6';
+        ctx.beginPath();
+        ctx.moveTo(-18 * scale, -5 * scale);
+        ctx.lineTo(-29 * scale, -14 * scale);
+        ctx.lineTo(-25 * scale, -4 * scale);
+        ctx.lineTo(-29 * scale, 4 * scale);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Impact badge after hit
+        if (p >= hitT) {
+          const pop = Math.min(1, (p - hitT) * 6);
+          ctx.save();
+          ctx.translate(bx, by - br - 10 * scale);
+          ctx.scale(pop, pop);
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.92)';
+          ctx.beginPath();
+          ctx.roundRect(-28 * scale, -10 * scale, 56 * scale, 18 * scale, 9 * scale);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `800 ${Math.max(8, Math.round(9 * scale))}px -apple-system, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('LONG OUT!', 0, -0.5 * scale);
+          ctx.restore();
+        }
+      } else if (fx.type === 'lunch') {
+        // Steaming Spicy Hot shrimp egg fried rice bowl
+        const bx = cx;
+        const by = cy + 44 * scale + Math.sin(anim.time * 4) * 2.5 * scale;
+
+        // Rising steam wisps
+        ctx.strokeStyle = 'rgba(248, 250, 252, 0.55)';
+        ctx.lineWidth = 2 * scale;
+        ctx.lineCap = 'round';
+        for (let i = -1; i <= 1; i++) {
+          const sx = bx + i * 14 * scale;
+          const phase = anim.time * 4 + i * 1.3;
+          ctx.beginPath();
+          ctx.moveTo(sx, by - 14 * scale);
+          ctx.quadraticCurveTo(sx + Math.sin(phase) * 6 * scale, by - 26 * scale, sx - Math.sin(phase) * 4 * scale, by - 38 * scale);
+          ctx.stroke();
+        }
+
+        // Golden fried rice mound
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.ellipse(bx, by - 4 * scale, 30 * scale, 13 * scale, 0, Math.PI, Math.PI * 2);
+        ctx.fill();
+
+        // Pink shrimp curls on top
+        ctx.strokeStyle = '#fb7185';
+        ctx.lineWidth = 4.2 * scale;
+        ctx.lineCap = 'round';
+        [[-11, -10], [2, -13], [13, -9]].forEach(([ox, oy]) => {
+          ctx.beginPath();
+          ctx.arc(bx + ox * scale, by + oy * scale, 4.5 * scale, 0.3, Math.PI * 1.55);
+          ctx.stroke();
+        });
+
+        // Chopsticks
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 2.6 * scale;
+        ctx.beginPath();
+        ctx.moveTo(bx + 6 * scale, by - 10 * scale);
+        ctx.lineTo(bx + 42 * scale, by - 26 * scale);
+        ctx.moveTo(bx + 10 * scale, by - 7 * scale);
+        ctx.lineTo(bx + 44 * scale, by - 18 * scale);
+        ctx.stroke();
+
+        // Dark red Asian restaurant bowl
+        const bowlGrad = ctx.createLinearGradient(bx - 34 * scale, by, bx + 34 * scale, by + 20 * scale);
+        bowlGrad.addColorStop(0, '#dc2626');
+        bowlGrad.addColorStop(1, '#991b1b');
+        ctx.fillStyle = bowlGrad;
+        ctx.beginPath();
+        ctx.moveTo(bx - 34 * scale, by - 4 * scale);
+        ctx.quadraticCurveTo(bx - 28 * scale, by + 22 * scale, bx, by + 22 * scale);
+        ctx.quadraticCurveTo(bx + 28 * scale, by + 22 * scale, bx + 34 * scale, by - 4 * scale);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#fcd34d';
+        ctx.lineWidth = 1.6 * scale;
+        ctx.beginPath();
+        ctx.moveTo(bx - 28 * scale, by + 3 * scale);
+        ctx.lineTo(bx + 28 * scale, by + 3 * scale);
+        ctx.stroke();
+      } else if (fx.type === 'fishing') {
+        // Jumping green pike arcing across lower stage with water ripples
+        const jumpP = (p * 1.35) % 1;
+        const fxX = cx + 82 * scale - jumpP * 164 * scale;
+        const fxY = cy + 52 * scale - Math.sin(jumpP * Math.PI) * 56 * scale;
+        const angle = Math.cos(jumpP * Math.PI) * 0.65;
+
+        // Water ripple rings at launch & splashdown
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+        ctx.lineWidth = 2 * scale;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + 54 * scale, (36 + jumpP * 38) * scale, 8 * scale, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Stylized pike fish
+        ctx.save();
+        ctx.translate(fxX, fxY);
+        ctx.rotate(angle);
+        ctx.fillStyle = '#15803d';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 24 * scale, 8.5 * scale, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Pike tail fin
+        ctx.fillStyle = '#166534';
+        ctx.beginPath();
+        ctx.moveTo(20 * scale, 0);
+        ctx.lineTo(32 * scale, -9 * scale);
+        ctx.lineTo(29 * scale, 0);
+        ctx.lineTo(32 * scale, 9 * scale);
+        ctx.closePath();
+        ctx.fill();
+        // Lighter belly stripe & eye
+        ctx.fillStyle = '#bbf7d0';
+        ctx.beginPath();
+        ctx.ellipse(-2 * scale, 3 * scale, 15 * scale, 3 * scale, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.arc(-14 * scale, -2 * scale, 2.4 * scale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(-14.5 * scale, -2 * scale, 1.2 * scale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else if (fx.type === 'tesla') {
+        // Sleek animated steering wheel in front of Tajmul's chest
+        const wx = cx;
+        const wy = cy + 50 * scale;
+        const wr = 24 * scale;
+        const steerAngle = Math.sin(p * Math.PI * 4) * 0.42;
+
+        ctx.save();
+        ctx.translate(wx, wy);
+        ctx.rotate(steerAngle);
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 5.5 * scale;
+        ctx.beginPath();
+        ctx.arc(0, 0, wr, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 3 * scale;
+        ctx.beginPath();
+        ctx.moveTo(-wr + 3 * scale, 0);
+        ctx.lineTo(wr - 3 * scale, 0);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, wr - 3 * scale);
+        ctx.stroke();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(0, 0, 8 * scale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = `800 ${Math.max(7, Math.round(8.5 * scale))}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('T', 0, 0.5 * scale);
+        ctx.restore();
+      } else if (fx.type === 'money') {
+        // Raining gold coins around Tajmul
+        for (let i = 0; i < 8; i++) {
+          const fallP = (p * 1.45 + i * 0.14) % 1;
+          const mx = cx + ((i % 2 === 0 ? -1 : 1) * (42 + (i * 11) % 62)) * scale + Math.sin(anim.time * 5 + i) * 6 * scale;
+          const my = cy - 82 * scale + fallP * 155 * scale;
+          const spin = Math.max(0.25, Math.abs(Math.cos(anim.time * 7 + i)));
+          ctx.save();
+          ctx.translate(mx, my);
+          ctx.scale(spin, 1);
+          ctx.fillStyle = '#fbbf24';
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 1.5 * scale;
+          ctx.beginPath();
+          ctx.arc(0, 0, 9 * scale, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#78350f';
+          ctx.font = `800 ${Math.max(8, Math.round(9 * scale))}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('$', 0, 0.5 * scale);
+          ctx.restore();
+        }
+      } else if (fx.type === 'delegate') {
+        // Smooth diplomatic delegation arrow sliding to the right
+        const slideX = Math.sin(p * Math.PI * 3) * 6 * scale;
+        const px = cx + 84 * scale + slideX;
+        const py = cy + 20 * scale;
+
+        ctx.fillStyle = 'rgba(30, 41, 69, 0.92)';
+        ctx.strokeStyle = 'rgba(129, 140, 248, 0.72)';
+        ctx.lineWidth = 1.6 * scale;
+        ctx.beginPath();
+        ctx.roundRect(px - 36 * scale, py - 15 * scale, 72 * scale, 30 * scale, 15 * scale);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#e0e7ff';
+        ctx.font = `800 ${Math.max(8, Math.round(10 * scale))}px -apple-system, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('👉 Ask Henrik', px, py);
+      } else if (fx.type === 'calm') {
+        // Warm steaming coffee mug beside Tajmul
+        const mx = cx + 84 * scale;
+        const my = cy + 36 * scale + Math.sin(anim.time * 3.2) * 2.5 * scale;
+
+        // Steam curls
+        ctx.strokeStyle = 'rgba(226, 232, 240, 0.6)';
+        ctx.lineWidth = 1.8 * scale;
+        ctx.lineCap = 'round';
+        for (let i = -1; i <= 1; i += 2) {
+          const sx = mx + i * 6 * scale;
+          ctx.beginPath();
+          ctx.moveTo(sx, my - 15 * scale);
+          ctx.quadraticCurveTo(sx + Math.sin(anim.time * 4 + i) * 5 * scale, my - 26 * scale, sx, my - 35 * scale);
+          ctx.stroke();
+        }
+
+        // Mug handle
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 3 * scale;
+        ctx.beginPath();
+        ctx.arc(mx + 14 * scale, my, 7 * scale, -Math.PI * 0.5, Math.PI * 0.5);
+        ctx.stroke();
+
+        // Mug body
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.roundRect(mx - 14 * scale, my - 12 * scale, 28 * scale, 26 * scale, 6 * scale);
+        ctx.fill();
+
+        // Coffee band
+        ctx.fillStyle = '#92400e';
+        ctx.fillRect(mx - 14 * scale, my - 2 * scale, 28 * scale, 7 * scale);
+      }
+
+      ctx.restore();
+    }
 
     function resizeCanvas() {
       const rect = canvasWrap.getBoundingClientRect();
@@ -3541,6 +3976,11 @@ STRICT SPEECH & GRAMMAR RULES:
       const cx = w * 0.5;
       const cy = h * 0.54;
       const scale = Math.min(w / 320, h / 250) * 1.04;
+
+      const fx = anim.sceneEffect;
+      const hasFx = !anim.isPraying && fx && fx.type && fx.timer > 0;
+      const fxP = hasFx ? Math.max(0, Math.min(1, 1 - fx.timer / fx.duration)) : 0;
+      const fxEnv = hasFx ? Math.min(1, fxP / 0.12) * Math.min(1, (1 - fxP) / 0.18) : 0;
 
       // Dynamic ambient spotlight
       const glow = ctx.createRadialGradient(cx, cy - 10 * scale, 10, cx, cy, 170 * scale);
@@ -3592,20 +4032,28 @@ STRICT SPEECH & GRAMMAR RULES:
         ctx.restore();
       }
 
+      // Draw background scene animation props (behind Tajmul)
+      if (hasFx && anim.awayProgress < 0.5) {
+        drawSceneEffectBackground(cx, cy, scale, fx, fxP, fxEnv);
+      }
+
       // Draw Tajmul if not completely walked off-screen
       if (anim.awayProgress < 0.99) {
         const walkSlideX = anim.awayProgress * (w * 0.65);
         const walkBobY = anim.awayProgress > 0.02 ? Math.abs(Math.sin(anim.time * 12)) * -7 : 0;
         const breathe = Math.sin(anim.time * 2.6) * 2.5;
         const laughBounce = isLaughing ? Math.abs(Math.sin(anim.time * 18)) * -6 : 0;
+        const peekDuckY = (hasFx && fx.type === 'peek') ? Math.sin(Math.min(1, fxP * 1.1) * Math.PI) * 24 : 0;
+        const steerTilt = (hasFx && fx.type === 'tesla') ? Math.sin(fxP * Math.PI * 4) * 0.08 * fxEnv : 0;
         const shakeX = (anim.pokeShake > 0 ? Math.sin(anim.time * 55) * anim.pokeShake * 7 : 0)
           + (isExtreme ? Math.sin(anim.time * 42) * 1.8 : 0);
         const headTilt = (isParanoid ? anim.paranoidGlanceDir * -0.055 : anim.lookX * 0.04)
-          + (isLaughing ? Math.sin(anim.time * 12) * 0.035 : 0);
+          + (isLaughing ? Math.sin(anim.time * 12) * 0.035 : 0)
+          + steerTilt;
 
         ctx.save();
         ctx.globalAlpha = Math.max(0, 1 - anim.awayProgress * 1.15);
-        ctx.translate(cx + shakeX + walkSlideX, cy + (breathe + laughBounce + walkBobY) * scale);
+        ctx.translate(cx + shakeX + walkSlideX, cy + (breathe + laughBounce + walkBobY + peekDuckY) * scale);
         ctx.scale(scale, scale);
 
         // --- NAVY ZIP JACKET & SHOULDERS ---
@@ -3857,7 +4305,13 @@ STRICT SPEECH & GRAMMAR RULES:
         // Glasses
         ctx.strokeStyle = '#111827';
         ctx.lineWidth = 3.4;
-        ctx.fillStyle = isScheming ? 'rgba(52, 211, 153, 0.14)' : 'rgba(255, 255, 255, 0.1)';
+        if (hasFx && fx.type === 'nvidia') {
+          ctx.fillStyle = `rgba(239, 68, 68, ${(0.24 * fxEnv).toFixed(3)})`;
+        } else if (hasFx && fx.type === 'money') {
+          ctx.fillStyle = `rgba(251, 191, 36, ${(0.24 * fxEnv).toFixed(3)})`;
+        } else {
+          ctx.fillStyle = isScheming ? 'rgba(52, 211, 153, 0.14)' : 'rgba(255, 255, 255, 0.1)';
+        }
         ctx.beginPath();
         ctx.roundRect(-41, -26, 36, 24, 6);
         ctx.roundRect(5, -26, 36, 24, 6);
@@ -3956,6 +4410,11 @@ STRICT SPEECH & GRAMMAR RULES:
         ctx.restore(); // end body transform
       }
 
+      // Draw foreground scene animation props (in front of Tajmul)
+      if (hasFx && anim.awayProgress < 0.5) {
+        drawSceneEffectForeground(cx, cy, scale, fx, fxP, fxEnv);
+      }
+
       // Floating emoji particles
       for (let i = anim.particles.length - 1; i >= 0; i--) {
         const p = anim.particles[i];
@@ -4016,6 +4475,10 @@ STRICT SPEECH & GRAMMAR RULES:
 
       if (anim.laughTimer > 0) anim.laughTimer = Math.max(0, anim.laughTimer - dt);
       if (anim.pokeShake > 0) anim.pokeShake = Math.max(0, anim.pokeShake - dt * 2.5);
+      if (anim.sceneEffect && anim.sceneEffect.timer > 0) {
+        anim.sceneEffect.timer = Math.max(0, anim.sceneEffect.timer - dt);
+        if (anim.sceneEffect.timer === 0) anim.sceneEffect.type = null;
+      }
 
       drawTajmul(dt);
       requestAnimationFrame(animateLoop);
@@ -4136,6 +4599,7 @@ STRICT SPEECH & GRAMMAR RULES:
       const slot = getActiveSlot();
       if (!slot || anim.isPraying) return;
       slot.turnsSincePrayer = 0;
+      anim.sceneEffect = { type: null, timer: 0, duration: 3.2 };
       anim.isPraying = true;
       setControlsBusy(true);
       prayerBanner.classList.add('visible');
@@ -4192,6 +4656,7 @@ STRICT SPEECH & GRAMMAR RULES:
         prayerTimeoutId = null;
       }
       anim.isPraying = false;
+      anim.sceneEffect = { type: null, timer: 0, duration: 3.2 };
       prayerBanner.classList.remove('visible');
       isTyping = false;
       removeTypingIndicator();
@@ -4457,6 +4922,11 @@ STRICT SPEECH & GRAMMAR RULES:
       if (result.mood === 'laughing') anim.laughTimer = 1.1;
       spawnParticles(result.particle, result.mood === 'extreme_paranoid' ? 12 : 7);
 
+      const fxType = !result.triggerPrayer
+        ? detectSceneAnimation(text, result.text, result.mood, forcedAction)
+        : null;
+      if (fxType) triggerSceneAnimation(fxType, fxType === 'darts' || fxType === 'nvidia' ? 3.5 : 3.1);
+
       isTyping = false;
       setControlsBusy(false);
 
@@ -4536,6 +5006,7 @@ STRICT SPEECH & GRAMMAR RULES:
         unlockAchievement('glasses_poke');
         if (slot.paranoia >= 80) unlockAchievement('full_paranoia');
         SoundFX.playParanoid();
+        triggerSceneAnimation('peek', 2.4);
         spawnParticles('👀', 6);
         spawnFloatingDelta('+12% Paranoia', 'paranoia', 0, 0);
         showToast('Hey! Why did you poke my glasses?!');
