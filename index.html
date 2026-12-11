@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Tajmul Sim" />
   <meta name="theme-color" content="#0b1220" />
-  <meta name="app-version" content="1.5.7" />
+  <meta name="app-version" content="1.5.8" />
   <title>Tajmul Sim</title>
 
   <style>
@@ -1430,7 +1430,7 @@
         <button id="btnMute" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">
           <span id="muteIcon" aria-hidden="true"></span>
         </button>
-        <button id="btnUpdate" class="icon-btn" title="Check for Updates (v1.5.7)" aria-label="Check for Updates">
+        <button id="btnUpdate" class="icon-btn" title="Check for Updates (v1.5.8)" aria-label="Check for Updates">
           <svg viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
             <polyline points="21 3 21 9 15 9"/>
@@ -1526,7 +1526,7 @@
       <div class="modal-body">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px; flex-wrap:wrap;">
           <span style="font-size:12px; color:var(--text-secondary);">
-            High Score: <strong id="highScoreDisplay" style="color:#fcd34d;">0</strong> &bull; v<span id="versionDisplay">1.5.7</span>
+            High Score: <strong id="highScoreDisplay" style="color:#fcd34d;">0</strong> &bull; v<span id="versionDisplay">1.5.8</span>
           </span>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button id="btnClearChat" class="btn-sm danger" type="button">🧹 Clear Chat</button>
@@ -1619,9 +1619,9 @@
 
   <script>
     /* =========================================================================
-       TAJMUL SIM — COMPLETE SELF-CONTAINED WEB GAME ENGINE (v1.5.7)
+       TAJMUL SIM — COMPLETE SELF-CONTAINED WEB GAME ENGINE (v1.5.8)
        ========================================================================= */
-    const APP_VERSION = '1.5.7';
+    const APP_VERSION = '1.5.8';
     const STORAGE_KEY = 'tajmul_sim_store_v1';
     const LEGACY_STORAGE_KEY = 'tajmul_sim_save_v1';
     const AI_CONFIG_KEY = 'tajmul_sim_ai_cfg_v1';
@@ -2299,27 +2299,40 @@
       if (!t) return false;
       if (/\?$/.test(t)) return true;
       if (/^(who|what|where|when|why|how|can|could|would|will|do|does|did|is|are|was|were|have|has|should|shall|may|might)\b/i.test(t)) return true;
-      if (/^(give|tell|explain|show|do|make|fix|write|build|create|help|send|check|go|stop|start|play|buy|sell|ask|call|bring|answer|be|please|just|let's|lets|come|hurry|don't|dont|try|take|get|grab|walk|run)\b/i.test(t)) return true;
-      if (/,\s*(go|stop|come|do it|hurry|please)\b[!. ]*$/i.test(t)) return true;
+      if (/^(give|tell|explain|show|do|make|fix|write|build|create|help|send|check|go|stop|start|play|buy|sell|ask|call|bring|answer|be|please|just|let's|lets|come|hurry|don't|dont|try|take|get|grab|walk|run|calm|relax|chill|never|wait|listen|look|forget|remember|trust|share|open|close|sit|stand|watch)\b/i.test(t)) return true;
+      if (/,\s*(go|stop|come|do it|hurry|please|relax|calm down)\b[!. ]*$/i.test(t)) return true;
       return false;
     }
 
     function unstretchNormalSentenceWords(text) {
-      return String(text || '').replace(/\b[a-z]*([aeiou])\1{2,}[a-z]*\b/gi, (word) => {
+      return String(text || '').replace(/\b[a-z']*([aeiou])\1{2,}[a-z']*\b/gi, (word) => {
         const lower = word.toLowerCase();
         const isAllCaps = word === word.toUpperCase() && /[A-Z]/.test(word);
         const isCap = !isAllCaps && word[0] === word[0].toUpperCase();
         const map = [
+          [/^a+m$/, 'am'],
           [/^a+re+$/, 'are'],
+          [/^a+re+n't$/, "aren't"],
           [/^ha+ve+$/, 'have'],
+          [/^ha+ve+n't$/, "haven't"],
+          [/^ha+s$/, 'has'],
+          [/^ha+sn't$/, "hasn't"],
           [/^di+d$/, 'did'],
+          [/^di+dn't$/, "didn't"],
           [/^ca+n$/, 'can'],
+          [/^ca+n't$/, "can't"],
           [/^wi+ll$/, 'will'],
+          [/^wo+n't$/, "won't"],
           [/^i+s$/, 'is'],
+          [/^i+sn't$/, "isn't"],
           [/^do+$/, 'do'],
+          [/^do+n't$/, "don't"],
           [/^do+e+s$/, 'does'],
+          [/^do+e+sn't$/, "doesn't"],
           [/^wa+s$/, 'was'],
+          [/^wa+sn't$/, "wasn't"],
           [/^we+re+$/, 'were'],
+          [/^we+re+n't$/, "weren't"],
           [/^re+a+lly$/, 'really'],
           [/^ple+a+se+$/, 'please'],
           [/^so+$/, 'so'],
@@ -2353,25 +2366,86 @@
     function getContextualEchoQuestion(userText) {
       const t = String(userText || '').trim();
       if (!t || isQuestionOrCommand(t)) return '';
+
+      // Avoid awkward echoes for "nobody / no one" statements
+      if (/^(nobody|no one)\b/i.test(t)) return '';
+
+      // 1. NEGATIVE STATEMENTS (check before positive rules!)
+      if (/\b(i didn't|i did not)\b/i.test(t)) return "You diiidn't?";
+      if (/\b(he|long|henrik|ullah|nazmul|anwar|iheb)\s+(didn't|did not)\b/i.test(t)) return "He diiidn't?";
+      if (/\b(she|josefin|sweta|boss|your manager|your boss)\s+(didn't|did not)\b/i.test(t)) return "She diiidn't?";
+      if (/\b(they|we)\s+(didn't|did not)\b/i.test(t)) return "They diiidn't?";
+      if (/\b(it|that)\s+(didn't|did not)\b/i.test(t)) return "It diiidn't?";
+
+      if (/\b(i don't|i do not)\b/i.test(t)) return "You dooon't?";
+      if (/\b(he|long|henrik|ullah|nazmul|anwar|iheb)\s+(doesn't|does not)\b/i.test(t)) return "He doooesn't?";
+      if (/\b(she|josefin|sweta|boss|your manager|your boss)\s+(doesn't|does not)\b/i.test(t)) return "She doooesn't?";
+      if (/\b(they)\s+(don't|do not)\b/i.test(t)) return "They dooon't?";
+      if (/\b(it|that)\s+(doesn't|does not)\b/i.test(t)) return "It doooesn't?";
+
+      if (/\b(i'm not|i am not)\b/i.test(t)) return "You aaaren't?";
+      if (/\b(he isn't|he is not|he's not|(?:long|henrik|ullah|nazmul|anwar|iheb)\s+(?:isn't|is not))\b/i.test(t)) return "He iiisn't?";
+      if (/\b(she isn't|she is not|she's not|(?:josefin|sweta|boss|your manager|your boss)\s+(?:isn't|is not))\b/i.test(t)) return "She iiisn't?";
+      if (/\b(they aren't|they are not|they're not)\b/i.test(t)) return "They aaaren't?";
+      if (/\b(it isn't|it is not|it's not|that isn't|that is not|that's not)\b/i.test(t)) return "It iiisn't?";
+
+      if (/\b(i wasn't|i was not)\b/i.test(t)) return "You weeeren't?";
+      if (/\b(he|long|henrik|ullah|nazmul|anwar|iheb)\s+(wasn't|was not)\b/i.test(t)) return "He waaasn't?";
+      if (/\b(she|josefin|sweta|boss|your manager|your boss)\s+(wasn't|was not)\b/i.test(t)) return "She waaasn't?";
+      if (/\b(it|that)\s+(wasn't|was not)\b/i.test(t)) return "It waaasn't?";
+
+      if (/\b(i can't|i cannot)\b/i.test(t)) return "You caaan't?";
+      if (/\b(he|long|henrik|ullah|nazmul|anwar|iheb)\s+(can't|cannot)\b/i.test(t)) return "He caaan't?";
+      if (/\b(she|josefin|sweta|boss)\s+(can't|cannot)\b/i.test(t)) return "She caaan't?";
+      if (/\b(i won't|i will not)\b/i.test(t)) return "You wooon't?";
+      if (/\b(he|long|henrik|ullah|nazmul|anwar|iheb)\s+(won't|will not)\b/i.test(t)) return "He wooon't?";
+      if (/\b(i haven't|i have not)\b/i.test(t)) return "You haaaven't?";
+      if (/\b(he|long|henrik|ullah|nazmul|anwar|iheb)\s+(hasn't|has not)\b/i.test(t)) return "He haaasn't?";
+      if (/\b(she|josefin|sweta|boss)\s+(hasn't|has not)\b/i.test(t)) return "She haaasn't?";
+
+      // 2. SECOND-PERSON STATEMENTS ("You are...", "You worry too much") -> Tajmul echoes about himself!
+      if (/\b(you are|you're)\b/i.test(t)) return 'I aaam?';
+      if (/\b(you have|you've)\s+(been|done|seen|made|built|had|got|gotten|tried|finished|caught|bought|sold|worked|played|eaten|gone|heard|read|written|found|lost|won)\b/i.test(t)) return 'I haaave?';
+      if (/\b(you)\s+(did|finished|made|built|caught|bought|sold|went|worked|ate|played|saw|tried|heard|said|told|forgot)\b/i.test(t)) return 'I diiid?';
+      if (/\b(you)\s+(worry|like|love|hate|want|need|prefer|enjoy|work|play|eat|drive|know|think|believe|miss|use|watch|read|drink|have|talk|always|never|look|sound|seem)\b/i.test(t)) return 'I dooo?';
+
+      // 3. FIRST-PERSON STATEMENTS ("I ...") -> Tajmul echoes "You ...?"
       if (/\b(i have|i've)\s+(been|done|seen|made|built|had|got|gotten|tried|finished|caught|bought|sold|worked|played|eaten|gone|heard|read|written|found|lost|won)\b/i.test(t)) return 'You haaave?';
       if (/\b(i am|i'm)\b/i.test(t)) return 'You aaare?';
-      if (/\b(i did|i finished|i made|i built|i caught|i bought|i sold|i went|i worked|i ate|i played|i saw|i tried)\b/i.test(t)) return 'You diiid?';
+      if (/\b(i was)\b/i.test(t)) return 'You weeere?';
+      if (/\b(i)\s+(did|finished|made|built|caught|bought|sold|went|worked|ate|played|saw|tried|heard|said|told|got|found|won|lost)\b/i.test(t)) return 'You diiid?';
       if (/\b(i can|i could)\b/i.test(t)) return 'You caaan?';
       if (/\b(i will|i'll)\b/i.test(t)) return 'You wiiill?';
-      if (/\b(i)\s+(like|love|hate|want|need|prefer|enjoy|work|play|eat|drive|know|think|believe|miss|use|watch|read|drink|have)\b/i.test(t)) return 'You dooo?';
-      if (/\b(your manager is|your boss is|she is|she's|josefin is|sweta is)\b/i.test(t)) return 'She iiis?';
+      if (/\b(i)\s+(like|love|hate|want|need|prefer|enjoy|work|play|eat|drive|know|think|believe|miss|use|watch|read|drink|have|worry)\b/i.test(t)) return 'You dooo?';
+
+      // 4. THIRD-PERSON STATEMENTS ("She / He / They / We / It ...")
+      if (/\b(your manager is|your boss is|she is|she's|josefin is|sweta is|boss is)\b/i.test(t)) return 'She iiis?';
+      if (/\b(your manager was|your boss was|she was|josefin was|sweta was|boss was)\b/i.test(t)) return 'She waaas?';
+      if (/\b(she|josefin|sweta|boss|your manager|your boss)\s+(did|heard|saw|said|went|made|bought|sold|caught|told|left|came|asked|sent)\b/i.test(t)) return 'She diiid?';
+      if (/\b(she|josefin|sweta|boss|your manager|your boss)\s+(likes|loves|hates|wants|needs|works|plays|eats|drives|knows|thinks|has|says)\b/i.test(t)) return 'She doooes?';
+
       if (/\b(he is|he's|long is|henrik is|ullah is|nazmul is|anwar is|iheb is)\b/i.test(t)) return 'He iiis?';
-      if (/\b(she|josefin|sweta)\s+(likes|loves|hates|wants|needs|works|plays|eats|drives|knows|thinks|has)\b/i.test(t)) return 'She doooes?';
-      if (/\b(he|long|henrik|ullah|nazmul|anwar|iheb)\s+(likes|loves|hates|wants|needs|works|plays|eats|drives|knows|thinks|has)\b/i.test(t)) return 'He doooes?';
+      if (/\b(he was|long was|henrik was|ullah was|nazmul was|anwar was|iheb was)\b/i.test(t)) return 'He waaas?';
+      if (/\b(he|long|henrik|ullah|nazmul|anwar|iheb)\s+(did|heard|saw|said|went|made|bought|sold|caught|told|left|came|asked|sent)\b/i.test(t)) return 'He diiid?';
+      if (/\b(he|long|henrik|ullah|nazmul|anwar|iheb)\s+(likes|loves|hates|wants|needs|works|plays|eats|drives|knows|thinks|has|says)\b/i.test(t)) return 'He doooes?';
+
       if (/\b(they are|they're|everyone is|stocks are|markets are)\b/i.test(t)) return 'They aaare?';
+      if (/\b(they were|stocks were|markets were)\b/i.test(t)) return 'They weeere?';
+      if (/\b(they)\s+(did|heard|saw|said|went|made|bought|sold|caught|told|left|came)\b/i.test(t)) return 'They diiid?';
       if (/\b(they)\s+(like|love|hate|want|need|work|play|eat|drive|know|think|have)\b/i.test(t)) return 'They dooo?';
+
       if (/\b(we are|we're)\b/i.test(t)) return 'We aaare?';
       if (/\b(it is|it's|that is|that's)\b/i.test(t)) return 'It iiis?';
+      if (/\b(it was|that was)\b/i.test(t)) return 'It waaas?';
+      if (/\b(it|that)\s+(works|looks|sounds|feels|hurts|matters|helps|makes)\b/i.test(t)) return 'It doooes?';
+
       return '';
     }
 
     function applyBangladeshiTitles(text) {
       let out = text;
+      // Only Ullah, Nazmul, and Anwar get "bhai" — NEVER Long, Henrik, Iheb, Josefin, or Boss!
+      out = out.replace(/\b(Long|Henrik|Iheb|Josefin|Boss)\s+bhai\b/gi, '$1');
       out = out.replace(/\b(Ullah|Nazmul|Anwar)\b(?!\s+bhai\b)/gi, (m, name) => {
         const cap = name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
         return `${cap} bhai`;
@@ -2384,7 +2458,7 @@
       let out = String(sentence || '').trim();
       if (!out) return 'Hihihi..and so on.';
 
-      // Always enforce respectful Bangladeshi titles
+      // Always enforce respectful Bangladeshi titles (and remove wrong "Long bhai")
       out = applyBangladeshiTitles(out);
 
       // STRICT RULE: NEVER output "Is iiit" / "Is iiiit"!
@@ -2392,43 +2466,44 @@
       out = out.replace(/\b(is)\s+i{2,}t\b/gi, (m, p1) => (p1[0] === 'I' ? 'Is it' : 'is it'));
 
       // Normalize 4+ stretched vowels down to exactly 3 for consistency
-      out = out.replace(/\b(it|he|she)\s+i{4,}s\b/gi, '$1 iiis');
-      out = out.replace(/\b(you|they|we|i|he|she)\s+di{4,}d\b/gi, '$1 diiid');
-      out = out.replace(/\b(you|they|we)\s+a{4,}re\b/gi, '$1 aaare');
-      out = out.replace(/\b(you|they|we|i)\s+ha{4,}ve\b/gi, '$1 haaave');
-      out = out.replace(/\b(you|they|we|i)\s+do{4,}\b/gi, '$1 dooo');
-      out = out.replace(/\b(he|she|it)\s+do{2,}e{2,}s\b/gi, '$1 doooes');
-      out = out.replace(/\b(he|she|it)\s+do{4,}es\b/gi, '$1 doooes');
+      out = out.replace(/\b(it|he|she)\s+i{4,}s(n't)?\b/gi, '$1 iiis$2');
+      out = out.replace(/\b(you|they|we|i|he|she|it)\s+di{4,}d(n't)?\b/gi, '$1 diiid$2');
+      out = out.replace(/\b(you|they|we)\s+a{4,}re(n't)?\b/gi, '$1 aaare$2');
+      out = out.replace(/\b(i)\s+a{4,}m\b/gi, '$1 aaam');
+      out = out.replace(/\b(you|they|we|i)\s+ha{4,}ve(n't)?\b/gi, '$1 haaave$2');
+      out = out.replace(/\b(he|she|it)\s+ha{4,}s(n't)?\b/gi, '$1 haaas$2');
+      out = out.replace(/\b(you|they|we|i)\s+do{4,}(n't)?\b/gi, '$1 dooo$2');
+      out = out.replace(/\b(he|she|it)\s+do{2,}e{2,}s(n't)?\b/gi, '$1 doooes$2');
+      out = out.replace(/\b(he|she|it)\s+do{4,}es(n't)?\b/gi, '$1 doooes$2');
+      out = out.replace(/\b(he|she|it|i)\s+wa{4,}s(n't)?\b/gi, '$1 waaas$2');
+      out = out.replace(/\b(you|they|we)\s+we{4,}re(n't)?\b/gi, '$1 weeere$2');
+      out = out.replace(/\b(you|they|we|i|he|she)\s+ca{4,}n('t)?\b/gi, '$1 caaan$2');
+      out = out.replace(/\b(you|they|we|i|he|she)\s+wo{4,}n't\b/gi, "$1 wooon't");
 
       // Fix wrong vowel stretches on auxiliary verbs ("They areee?" -> "They aaare?", "You haveee?" -> "You haaave?")
       out = out.replace(/\b(you|they|we)\s+a*re{2,}\b/gi, '$1 aaare');
       out = out.replace(/\b(you|they|we|i)\s+ha*ve{2,}\b/gi, '$1 haaave');
 
       // Fix stretched adjectives/participles in leading echo questions ("You woooried?" -> "You aaare?")
-      out = out.replace(/^(You|They|We)\s+(?!(?:aa+re|haa+ve|dii+d|caa+n|wii+ll|woo+uld|sho+uld|wee+re|dooo)\b)[a-z]*([aeiou])\2{2,}[a-z]*([?!]+)(?=\s|$)/i, '$1 aaare$3');
-      out = out.replace(/^(He|She|It)\s+(?!(?:ii+is|haa+s|dii+d|caa+n|wii+ll|waa+s|doooes)\b)[a-z]*([aeiou])\2{2,}[a-z]*([?!]+)(?=\s|$)/i, '$1 iiis$3');
+      out = out.replace(/^(You|They|We)\s+(?!(?:aaare(?:n't)?|haaave(?:n't)?|diiid(?:n't)?|caaan(?:'t)?|wiiill|wooon't|weeere(?:n't)?|dooo(?:n't)?)\b)[a-z']*([aeiou])\2{2,}[a-z']*([?!]+)(?=\s|$)/i, '$1 aaare$3');
+      out = out.replace(/^(He|She|It)\s+(?!(?:iiis(?:n't)?|haaas(?:n't)?|diiid(?:n't)?|caaan(?:'t)?|wiiill|wooon't|waaas(?:n't)?|doooes(?:n't)?)\b)[a-z']*([aeiou])\2{2,}[a-z']*([?!]+)(?=\s|$)/i, '$1 iiis$3');
 
       // STRICT RULE: Stretched words are ONLY allowed as a standalone 2-word echo question
-      // at the very start of the reply reacting to a user STATEMENT (never inside a normal sentence!)
+      // at the very start of the reply reacting to a matching user STATEMENT (never inside a normal sentence!)
       let leadingEcho = '';
       let bodyText = out;
-      const standaloneEchoMatch = out.match(/^((?:You|They|We|He|She|It)\s+(?:aaare|haaave|diiid|caaan|wiiill|iiis|dooo|doooes)([?!]+))(?:\s+|$)/i);
+      const standaloneEchoMatch = out.match(/^((?:I|You|They|We|He|She|It)\s+(?:aaam|aaare(?:n't)?|haaave(?:n't)?|haaas(?:n't)?|diiid(?:n't)?|caaan(?:'t)?|wiiill|wooon't|iiis(?:n't)?|dooo(?:n't)?|doooes(?:n't)?|waaas(?:n't)?|weeere(?:n't)?)([?!]+))(?:\s+|$)/i);
 
       if (standaloneEchoMatch) {
-        if (isQuestionOrCommand(userText)) {
-          // Strip stretched echo question when user asked a question or issued a command/suggestion
+        const expectedEcho = getContextualEchoQuestion(userText);
+        if (isQuestionOrCommand(userText) || !expectedEcho) {
+          // Strip stretched echo question if user asked a question/command OR if no valid echo matches userText
           bodyText = out.slice(standaloneEchoMatch[0].length).trim();
           if (!bodyText) bodyText = 'Hihihi, good point!';
         } else {
-          leadingEcho = standaloneEchoMatch[1];
           const punct = standaloneEchoMatch[2];
-          const expectedEcho = getContextualEchoQuestion(userText);
-          if (expectedEcho) {
-            const expectedBase = expectedEcho.replace(/[?!]+$/, '');
-            if (leadingEcho.replace(/[?!]+$/, '').toLowerCase() !== expectedBase.toLowerCase()) {
-              leadingEcho = expectedBase + punct;
-            }
-          }
+          const expectedBase = expectedEcho.replace(/[?!]+$/, '');
+          leadingEcho = expectedBase + punct;
           bodyText = out.slice(standaloneEchoMatch[0].length).trim();
         }
       }
@@ -2977,7 +3052,7 @@
     const TAJMUL_SYSTEM_PROMPT = `You are Tajmul in an interactive web game called "Tajmul Sim".
 Personality & Lore:
 - Cute, warm, friendly guy from Bangladesh (do NOT randomly talk about your clothes or jacket unless the user mentions them).
-- Respectful Bangladeshi titles: ALWAYS address Ullah as "Ullah bhai", Nazmul as "Nazmul bhai", Anwar as "Anwar bhai", and Sweta (former PO of Koios) as "Sweta didi".
+- Respectful Bangladeshi titles: ALWAYS address Ullah as "Ullah bhai", Nazmul as "Nazmul bhai", Anwar as "Anwar bhai", and Sweta (former PO of Koios) as "Sweta didi". NEVER call Long, Henrik, or Iheb "bhai" — just call them Long, Henrik, and Iheb!
 - Koios's NEW PO is Josefin — whenever Josefin is mentioned or asked about, address/refer to her respectfully as "Boss" (NEVER write "Boss/Josefin", just say "Boss"!).
 - Sometimes laughs nervously with "hihihi" and occasionally drops a cheeky "Gigidi!" (like Family Guy).
 - Easily gets hilariously paranoid over tiny things (someone behind him, watching his screen), though still sweet and funny.
@@ -2997,13 +3072,15 @@ Personality & Lore:
 
 STRICT SPEECH & GRAMMAR RULES:
 1. Reply directly to what the user actually said FIRST! Keep replies short, witty, and natural (1–3 sentences, in English).
-2. Stretched echo questions ("You dooo?", "You aaare?", "They aaare?", "You haaave?", "You diiid?", "It iiis?", "She iiis?", "He iiis?"):
+2. Stretched echo questions ("He diiidn't?", "You dooo?", "I dooo?", "You aaare?", "They aaare?", "You haaave?", "You diiid?", "It iiis?", "She iiis?", "He iiis?"):
    - ONLY use a stretched word as a STANDALONE 2-WORD ECHO QUESTION at the very start of your reply (immediately followed by "?" or "?!"), reacting to a user STATEMENT!
    - NEVER use stretched vowels inside a normal sentence! (WRONG: "You reeeally want...", "You aaare so sure...", "You dooo want to come...", "Nooo", "Sooo". RIGHT: "You aaare? I'm glad to hear that!")
-   - NEVER use stretched echo questions when the user asks a QUESTION or gives a COMMAND/SUGGESTION (like "Just go get the coffee!", "Let's go together", "Can Henrik fix it?").
+   - NEVER use stretched echo questions when the user asks a QUESTION or gives a COMMAND/SUGGESTION (like "Just go get the coffee!", "Let's go together", "Can Henrik fix it?", "Calm down").
    - NEVER write "Is iiit?" or "Is iiiit?"! Always use "It iiis?" (or plain "Is it" in normal questions).
    - ALWAYS use exactly 3 stretched vowels for consistency, and ONLY stretch the STRESSED VOWEL of the matching AUXILIARY VERB (never stretch adjectives like "You woooried?", and NEVER stretch a silent trailing "e" like "They areee?" or "You haveee?").
-   - Match the grammar of the user's statement accurately:
+   - Match BOTH the subject/pronoun AND positive/negative tense of the user's statement accurately:
+     * Negative statements: "He didn't hear anything" -> "He diiidn't?" (NEVER "You aaare?"!), "I didn't..." -> "You diiidn't?", "I'm not..." -> "You aaaren't?", "Long isn't here" -> "He iiisn't?".
+     * User talking about Tajmul ("You worry too much", "You are paranoid") -> "I dooo?" / "I aaam?".
      * Present-simple action verbs ("I like working", "I love pizza", "I play darts") -> "You dooo?" (NOT "You haaave?"!).
      * Third-person action verbs ("Long likes Tesla") -> "He doooes?" / "She doooes?".
      * "I have done / I've been..." -> "You haaave?".
