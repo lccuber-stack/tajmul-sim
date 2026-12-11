@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Tajmul Sim" />
   <meta name="theme-color" content="#0b1220" />
-  <meta name="app-version" content="1.6.2" />
+  <meta name="app-version" content="1.6.3" />
   <title>Tajmul Sim</title>
 
   <style>
@@ -1430,7 +1430,7 @@
         <button id="btnMute" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">
           <span id="muteIcon" aria-hidden="true"></span>
         </button>
-        <button id="btnUpdate" class="icon-btn" title="Check for Updates (v1.6.2)" aria-label="Check for Updates">
+        <button id="btnUpdate" class="icon-btn" title="Check for Updates (v1.6.3)" aria-label="Check for Updates">
           <svg viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
             <polyline points="21 3 21 9 15 9"/>
@@ -1526,7 +1526,7 @@
       <div class="modal-body">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px; flex-wrap:wrap;">
           <span style="font-size:12px; color:var(--text-secondary);">
-            High Score: <strong id="highScoreDisplay" style="color:#fcd34d;">0</strong> &bull; v<span id="versionDisplay">1.6.2</span>
+            High Score: <strong id="highScoreDisplay" style="color:#fcd34d;">0</strong> &bull; v<span id="versionDisplay">1.6.3</span>
           </span>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button id="btnClearChat" class="btn-sm danger" type="button">🧹 Clear Chat</button>
@@ -1619,9 +1619,9 @@
 
   <script>
     /* =========================================================================
-       TAJMUL SIM — COMPLETE SELF-CONTAINED WEB GAME ENGINE (v1.6.2)
+       TAJMUL SIM — COMPLETE SELF-CONTAINED WEB GAME ENGINE (v1.6.3)
        ========================================================================= */
-    const APP_VERSION = '1.6.2';
+    const APP_VERSION = '1.6.3';
     const STORAGE_KEY = 'tajmul_sim_store_v1';
     const LEGACY_STORAGE_KEY = 'tajmul_sim_save_v1';
     const AI_CONFIG_KEY = 'tajmul_sim_ai_cfg_v1';
@@ -3126,9 +3126,32 @@ STRICT SPEECH & GRAMMAR RULES:
       'gemini-2.5-flash-lite'
     ];
 
+    let activeFetchController = null;
+
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
+      const controller = new AbortController();
+      activeFetchController = controller;
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          throw new Error('Request timed out');
+        }
+        throw err;
+      } finally {
+        clearTimeout(timer);
+        if (activeFetchController === controller) activeFetchController = null;
+      }
+    }
+
     async function discoverFallbackModels(apiKey) {
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+        const res = await fetchWithTimeout(
+          `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`,
+          {},
+          4500
+        );
         if (!res.ok) return [];
         const data = await res.json();
         const models = Array.isArray(data && data.models) ? data.models : [];
@@ -3136,22 +3159,27 @@ STRICT SPEECH & GRAMMAR RULES:
           .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
           .map((m) => String(m.name || '').replace(/^models\//, ''))
           .filter((name) => /gemini/i.test(name) && /flash|lite/i.test(name) && !/embedding|tts|image|audio|vision|aqa/i.test(name))
-          .slice(0, 6);
+          .slice(0, 4);
       } catch (e) {
         return [];
       }
     }
 
-    async function postGeminiPayload(payload) {
+    async function postGeminiPayload(payload, totalBudgetMs = 14000) {
       const apiKey = aiConfig.apiKey || '';
       const hasCustomProxy = aiConfig.proxyUrl && /^https?:\/\//i.test(aiConfig.proxyUrl);
+      const deadline = Date.now() + totalBudgetMs;
 
       if (hasCustomProxy) {
-        const res = await fetch(aiConfig.proxyUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
+        const res = await fetchWithTimeout(
+          aiConfig.proxyUrl,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          },
+          Math.min(11000, totalBudgetMs)
+        );
         if (!res.ok) {
           const errTxt = await res.text().catch(() => '');
           throw new Error(`Proxy HTTP ${res.status}${errTxt ? ': ' + errTxt.slice(0, 60) : ''}`);
@@ -3165,25 +3193,34 @@ STRICT SPEECH & GRAMMAR RULES:
       if (aiConfig.preferredModel) queue.push(aiConfig.preferredModel);
       CANDIDATE_MODELS.forEach((m) => { if (!queue.includes(m)) queue.push(m); });
 
-      let lastErr = 'Connection failed';
+      let lastErr = 'Connection timed out';
       let discovered = false;
 
       for (let i = 0; i < queue.length; i++) {
+        const remaining = deadline - Date.now();
+        if (remaining < 1500) break;
+
         const model = queue[i];
         if (tried.has(model)) continue;
         tried.add(model);
 
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
         let attempt = 0;
-        let delay = 900;
+        let delay = 600;
 
-        while (attempt <= 2) {
+        while (attempt <= 1) {
+          const stepBudget = deadline - Date.now();
+          if (stepBudget < 1500) break;
           try {
-            const res = await fetch(url, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload)
-            });
+            const res = await fetchWithTimeout(
+              url,
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+              },
+              Math.min(9000, stepBudget)
+            );
             if (res.ok) {
               aiActiveModel = model;
               if (aiConfig.preferredModel !== model) {
@@ -3192,7 +3229,7 @@ STRICT SPEECH & GRAMMAR RULES:
               }
               return res.json();
             }
-            if ((res.status === 429 || res.status >= 500) && attempt < 2) {
+            if ((res.status === 429 || res.status >= 500) && attempt < 1 && (deadline - Date.now()) > 2500) {
               attempt += 1;
               await new Promise((r) => setTimeout(r, delay));
               delay *= 2;
@@ -3205,7 +3242,7 @@ STRICT SPEECH & GRAMMAR RULES:
             } catch (e) {}
             lastErr = detail;
 
-            if (res.status === 404 && !discovered && apiKey) {
+            if (res.status === 404 && !discovered && apiKey && (deadline - Date.now()) > 4000) {
               discovered = true;
               const found = await discoverFallbackModels(apiKey);
               found.forEach((m) => { if (!tried.has(m)) queue.push(m); });
@@ -3217,7 +3254,11 @@ STRICT SPEECH & GRAMMAR RULES:
           } catch (err) {
             if (err && /api key/i.test(err.message || '')) throw err;
             lastErr = err && err.message ? err.message : 'Network error';
-            if (attempt < 1) {
+            if (lastErr === 'Request timed out') {
+              // If this model stalled, move straight to the next candidate model
+              break;
+            }
+            if (attempt < 1 && (deadline - Date.now()) > 2500) {
               attempt += 1;
               await new Promise((r) => setTimeout(r, delay));
               delay *= 2;
@@ -3342,7 +3383,7 @@ STRICT SPEECH & GRAMMAR RULES:
       try {
         let data;
         try {
-          data = await postGeminiPayload(payload);
+          data = await postGeminiPayload(payload, 14000);
         } catch (schemaErr) {
           if (/400|schema|json/i.test(String(schemaErr && schemaErr.message || ''))) {
             const relaxedPayload = {
@@ -3353,7 +3394,7 @@ STRICT SPEECH & GRAMMAR RULES:
                 responseMimeType: 'application/json'
               }
             };
-            data = await postGeminiPayload(relaxedPayload);
+            data = await postGeminiPayload(relaxedPayload, 8000);
           } else {
             throw schemaErr;
           }
@@ -4624,6 +4665,7 @@ STRICT SPEECH & GRAMMAR RULES:
           };
           active.paranoia = Math.max(0, active.paranoia - 15);
           active.mood = 'happy';
+          active.aiQuickReplies = null;
           active.messages.push(backMsg);
           if (active.messages.length > 80) active.messages.shift();
           saveStore();
@@ -4647,6 +4689,10 @@ STRICT SPEECH & GRAMMAR RULES:
 
     function cancelPendingReply() {
       replyRequestToken += 1;
+      if (activeFetchController) {
+        try { activeFetchController.abort(); } catch (e) {}
+        activeFetchController = null;
+      }
       if (typingTimeoutId !== null) {
         clearTimeout(typingTimeoutId);
         typingTimeoutId = null;
@@ -4830,10 +4876,19 @@ STRICT SPEECH & GRAMMAR RULES:
       row.className = 'msg-row tajmul';
       row.innerHTML = `
         <div class="msg-meta">Tajmul is thinking...</div>
-        <div class="msg-bubble">
+        <div class="msg-bubble" title="Tap to answer immediately in Classic Mode">
           <div class="typing-dots"><span></span><span></span><span></span></div>
         </div>
       `;
+      const bubble = row.querySelector('.msg-bubble');
+      if (bubble) {
+        bubble.addEventListener('click', () => {
+          if (activeFetchController) {
+            try { activeFetchController.abort(); } catch (e) {}
+            activeFetchController = null;
+          }
+        });
+      }
       chatMessagesEl.appendChild(row);
       scrollChatToBottom();
     }
@@ -4868,72 +4923,93 @@ STRICT SPEECH & GRAMMAR RULES:
       setControlsBusy(true);
       showTypingIndicator();
 
-      const startedAt = performance.now();
-      let result = null;
+      try {
+        const startedAt = performance.now();
+        let result = null;
 
-      if (aiConfig.enabled) {
-        result = await callTajmulAI(text, forcedAction);
-      }
-
-      if (myToken !== replyRequestToken || appStore.activeSlotId !== targetSlotId) {
-        return;
-      }
-
-      if (!result) {
-        const elapsed = performance.now() - startedAt;
-        const minDelay = Math.max(0, 320 - elapsed);
-        if (minDelay > 0) {
-          await new Promise((resolve) => {
-            typingTimeoutId = setTimeout(() => {
-              typingTimeoutId = null;
-              resolve();
-            }, minDelay);
-          });
+        if (aiConfig.enabled) {
+          result = await callTajmulAI(text, forcedAction);
         }
+
         if (myToken !== replyRequestToken || appStore.activeSlotId !== targetSlotId) {
           return;
         }
-        result = generateLocalResponse(text, forcedAction);
-      }
 
-      removeTypingIndicator();
-      const tajMsg = {
-        sender: 'tajmul',
-        text: result.text,
-        mood: result.mood,
-        isAI: !!result.isAI,
-        time: Date.now()
-      };
-      slot.messages.push(tajMsg);
-      if (slot.messages.length > 80) slot.messages.shift();
-      saveStore();
+        if (!result) {
+          const elapsed = performance.now() - startedAt;
+          const minDelay = Math.max(0, 320 - elapsed);
+          if (minDelay > 0) {
+            await new Promise((resolve) => {
+              typingTimeoutId = setTimeout(() => {
+                typingTimeoutId = null;
+                resolve();
+              }, minDelay);
+            });
+          }
+          if (myToken !== replyRequestToken || appStore.activeSlotId !== targetSlotId) {
+            return;
+          }
+          result = generateLocalResponse(text, forcedAction);
+        }
 
-      appendMessageBubble(tajMsg);
-      updateHUD();
+        removeTypingIndicator();
+        const tajMsg = {
+          sender: 'tajmul',
+          text: result.text,
+          mood: result.mood,
+          isAI: !!result.isAI,
+          time: Date.now()
+        };
+        slot.messages.push(tajMsg);
+        if (slot.messages.length > 80) slot.messages.shift();
+        saveStore();
 
-      if (result.deltas) {
-        if (result.deltas.score > 0) spawnFloatingDelta(`+${result.deltas.score} ★`, 'score', 0, 0);
-        if (result.deltas.trust > 0) spawnFloatingDelta(`+${result.deltas.trust}% Trust`, 'trust', -54, 120);
-        if (result.deltas.paranoia >= 8) spawnFloatingDelta(`+${result.deltas.paranoia}% Paranoia`, 'paranoia', 54, 180);
-        else if (result.deltas.paranoia <= -8) spawnFloatingDelta(`${result.deltas.paranoia}% Paranoia`, 'trust', 54, 180);
-      }
+        appendMessageBubble(tajMsg);
+        updateHUD();
 
-      anim.speakingTimer = Math.min(2.8, Math.max(0.9, result.text.length * 0.025));
-      if (result.mood === 'laughing') anim.laughTimer = 1.1;
-      spawnParticles(result.particle, result.mood === 'extreme_paranoid' ? 12 : 7);
+        if (result.deltas) {
+          if (result.deltas.score > 0) spawnFloatingDelta(`+${result.deltas.score} ★`, 'score', 0, 0);
+          if (result.deltas.trust > 0) spawnFloatingDelta(`+${result.deltas.trust}% Trust`, 'trust', -54, 120);
+          if (result.deltas.paranoia >= 8) spawnFloatingDelta(`+${result.deltas.paranoia}% Paranoia`, 'paranoia', 54, 180);
+          else if (result.deltas.paranoia <= -8) spawnFloatingDelta(`${result.deltas.paranoia}% Paranoia`, 'trust', 54, 180);
+        }
 
-      const fxType = !result.triggerPrayer
-        ? detectSceneAnimation(text, result.text, result.mood, forcedAction)
-        : null;
-      if (fxType) triggerSceneAnimation(fxType, fxType === 'darts' || fxType === 'nvidia' ? 3.5 : 3.1);
+        anim.speakingTimer = Math.min(2.8, Math.max(0.9, result.text.length * 0.025));
+        if (result.mood === 'laughing') anim.laughTimer = 1.1;
+        spawnParticles(result.particle, result.mood === 'extreme_paranoid' ? 12 : 7);
 
-      isTyping = false;
-      setControlsBusy(false);
+        const fxType = !result.triggerPrayer
+          ? detectSceneAnimation(text, result.text, result.mood, forcedAction)
+          : null;
+        if (fxType) triggerSceneAnimation(fxType, fxType === 'darts' || fxType === 'nvidia' ? 3.5 : 3.1);
 
-      if (result.triggerPrayer) {
-        setTimeout(() => startPrayerBreak(), 750);
-      } else {
-        resetIdleTimer();
+        if (result.triggerPrayer) {
+          setTimeout(() => startPrayerBreak(), 750);
+        } else {
+          resetIdleTimer();
+        }
+      } catch (err) {
+        console.warn('Reply error recovered:', err);
+        if (myToken === replyRequestToken && appStore.activeSlotId === targetSlotId) {
+          const fallback = generateLocalResponse(text, forcedAction);
+          const tajMsg = {
+            sender: 'tajmul',
+            text: fallback.text,
+            mood: fallback.mood,
+            isAI: false,
+            time: Date.now()
+          };
+          slot.messages.push(tajMsg);
+          saveStore();
+          appendMessageBubble(tajMsg);
+          updateHUD();
+        }
+      } finally {
+        if (myToken === replyRequestToken) {
+          removeTypingIndicator();
+          isTyping = false;
+          setControlsBusy(false);
+        }
       }
     }
 
