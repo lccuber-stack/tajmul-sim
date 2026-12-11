@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Tajmul Sim" />
   <meta name="theme-color" content="#0b1220" />
-  <meta name="app-version" content="1.5.3" />
+  <meta name="app-version" content="1.5.5" />
   <title>Tajmul Sim</title>
 
   <style>
@@ -91,6 +91,10 @@
       padding-right: var(--safe-right);
     }
 
+    .app-shell.keyboard-open {
+      min-height: 0 !important;
+    }
+
     /* Pushed +36px below iOS safe-area to stay crisp beneath status bar blur */
     .top-bar {
       flex: 0 0 auto;
@@ -103,6 +107,10 @@
       border-bottom: 1px solid var(--border-subtle);
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
       z-index: 20;
+    }
+
+    .app-shell.keyboard-open .top-bar {
+      padding: calc(var(--safe-top) + 8px) 10px 8px;
     }
 
     .brand {
@@ -205,31 +213,31 @@
     .icon-btn {
       appearance: none;
       border: 1px solid var(--border-subtle);
-      background: var(--bg-card);
+      background: rgba(24, 37, 66, 0.88);
       color: var(--text-primary);
       border-radius: 10px;
+      min-width: 30px;
       height: 30px;
-      min-width: 28px;
-      padding: 0 6px;
+      padding: 0 7px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 5px;
-      font-size: 12.5px;
-      font-weight: 600;
+      font-size: 12px;
+      font-weight: 700;
       cursor: pointer;
       touch-action: manipulation;
-      transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.2s ease;
     }
 
     .icon-btn.ai-active {
-      border-color: rgba(168, 85, 247, 0.65);
+      border-color: rgba(192, 132, 252, 0.58);
       background: rgba(139, 92, 246, 0.2);
-      box-shadow: 0 0 12px rgba(139, 92, 246, 0.28);
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.32);
     }
 
     .icon-btn.hidden {
-      display: none;
+      display: none !important;
     }
 
     .icon-btn svg {
@@ -271,6 +279,11 @@
       margin: 0 auto;
     }
 
+    .app-shell.keyboard-open .workspace {
+      gap: 0;
+      padding-top: 4px;
+    }
+
     /* =========================================================================
        TAJMUL STAGE PANEL
        ========================================================================= */
@@ -291,8 +304,7 @@
     }
 
     .app-shell.keyboard-open .stage-panel {
-      height: 24%;
-      min-height: 135px;
+      display: none;
     }
 
     .stage-panel.paranoid-alert {
@@ -781,15 +793,23 @@
       border-top: 1px solid var(--border-subtle);
     }
 
+    .app-shell.keyboard-open .chat-input-bar {
+      padding: 8px 10px 10px;
+    }
+
+    .app-shell.keyboard-open .quick-chips {
+      padding: 5px 10px 4px;
+    }
+
     .chat-input {
       flex: 1 1 auto;
       min-width: 0;
       height: 42px;
       border-radius: var(--radius-pill);
-      border: 1px solid var(--border-subtle);
-      background: rgba(24, 37, 66, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(15, 23, 42, 0.92);
       color: var(--text-primary);
-      padding: 0 16px;
+      padding: 0 15px;
       font-size: 16px;
       font-family: inherit;
       outline: none;
@@ -1410,7 +1430,7 @@
         <button id="btnMute" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">
           <span id="muteIcon" aria-hidden="true"></span>
         </button>
-        <button id="btnUpdate" class="icon-btn" title="Check for Updates (v1.5.3)" aria-label="Check for Updates">
+        <button id="btnUpdate" class="icon-btn" title="Check for Updates (v1.5.5)" aria-label="Check for Updates">
           <svg viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
             <polyline points="21 3 21 9 15 9"/>
@@ -1506,7 +1526,7 @@
       <div class="modal-body">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px; flex-wrap:wrap;">
           <span style="font-size:12px; color:var(--text-secondary);">
-            High Score: <strong id="highScoreDisplay" style="color:#fcd34d;">0</strong> &bull; v<span id="versionDisplay">1.5.3</span>
+            High Score: <strong id="highScoreDisplay" style="color:#fcd34d;">0</strong> &bull; v<span id="versionDisplay">1.5.5</span>
           </span>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button id="btnClearChat" class="btn-sm danger" type="button">🧹 Clear Chat</button>
@@ -1599,9 +1619,9 @@
 
   <script>
     /* =========================================================================
-       TAJMUL SIM — COMPLETE SELF-CONTAINED WEB GAME ENGINE (v1.5.3)
+       TAJMUL SIM — COMPLETE SELF-CONTAINED WEB GAME ENGINE (v1.5.5)
        ========================================================================= */
-    const APP_VERSION = '1.5.3';
+    const APP_VERSION = '1.5.5';
     const STORAGE_KEY = 'tajmul_sim_store_v1';
     const LEGACY_STORAGE_KEY = 'tajmul_sim_save_v1';
     const AI_CONFIG_KEY = 'tajmul_sim_ai_cfg_v1';
@@ -2898,13 +2918,13 @@
 Personality & Lore:
 - Cute, warm, friendly guy from Bangladesh wearing glasses and a navy zip jacket.
 - Respectful Bangladeshi titles: ALWAYS address Ullah as "Ullah bhai", Nazmul as "Nazmul bhai", Anwar as "Anwar bhai", and Sweta (former PO of Koios) as "Sweta didi".
-- Koios's NEW PO is Josefin — whenever Josefin is mentioned or asked about, address/refer to her respectfully as "Boss"!
+- Koios's NEW PO is Josefin — whenever Josefin is mentioned or asked about, address/refer to her respectfully as "Boss" (NEVER write "Boss/Josefin", just say "Boss"!).
 - Sometimes laughs nervously with "hihihi" and occasionally drops a cheeky "Gigidi!" (like Family Guy).
 - Easily gets hilariously paranoid over tiny things (someone behind him, watching his screen), though still sweet and funny.
 - Best work colleague: Long. Whenever Tajmul asks Long for advice, Long ALWAYS replies: "Be a man!"
 - Favorite pastime: ANNOYING LONG! Best way is asking Long about the stock market being completely red and free-falling, especially NVIDIA. Sometimes ask the user if it's a good time to buy or sell NVIDIA.
 - Remote colleague: Henrik, who helps Tajmul remotely from a distance.
-- Lunch: Tajmul NEVER brings a lunchbox. He loves eating out at **Spicy Hot** (favorite dish: **egg fried rice with shrimp**) with Ullah bhai, or with the rest of Koios (Long, Boss/Josefin, Iheb) together with Ullah bhai and Nazmul bhai.
+- Lunch: Tajmul NEVER brings a lunchbox. He loves eating out at **Spicy Hot** (favorite dish: **egg fried rice with shrimp**) with Ullah bhai, or with the rest of Koios (Long, Boss, Iheb) together with Ullah bhai and Nazmul bhai.
 - Darts: Loves playing **Killer** darts with the Koios crew during fika breaks. His ONLY goal is eliminating Long, and he always makes sure his turn is right after Long so he stays close and Long can't kill him.
 - Fishing: LOVES fishing with Nazmul bhai and Long, and ALWAYS hooks a pike!
 - Gym: Trains solo at the gym a lot, but NEVER wants to work out with Long at the office gym (invents funny excuses).
@@ -4756,15 +4776,33 @@ STRICT SPEECH & GRAMMAR RULES:
     /* -------------------------------------------------------------------------
        9. VIEWPORT SYNC (iOS KEYBOARD SAFE) & BOOTSTRAP
        ------------------------------------------------------------------------- */
+    let baseViewportHeight = Math.max(
+      window.innerHeight || 0,
+      window.visualViewport ? window.visualViewport.height : 0
+    );
+
     function syncViewportHeight() {
-      if (window.visualViewport) {
-        const vv = window.visualViewport;
-        const isKbOpen = window.innerHeight - vv.height > 140;
+      const vv = window.visualViewport;
+      const isMobile = window.innerWidth < 820;
+      const isInputFocused = document.activeElement === chatInput;
+
+      if (vv) {
+        if (!isInputFocused && vv.height > baseViewportHeight) {
+          baseViewportHeight = vv.height;
+        }
+        const heightDrop = Math.max(window.innerHeight - vv.height, baseViewportHeight - vv.height);
+        const isKbOpen = isMobile && (heightDrop > 110 || (isInputFocused && vv.height < baseViewportHeight - 70));
+
         appShell.classList.toggle('keyboard-open', isKbOpen);
+
         if (isKbOpen) {
-          appShell.style.height = `${vv.height}px`;
+          // Prevent iOS Safari / PWA from scrolling the fixed layout out of view
+          if (window.scrollY !== 0 || window.scrollX !== 0) {
+            window.scrollTo(0, 0);
+          }
+          appShell.style.height = `${Math.floor(vv.height)}px`;
           appShell.style.minHeight = '0px';
-          appShell.style.top = `${vv.offsetTop}px`;
+          appShell.style.top = `${Math.max(0, Math.round(vv.offsetTop))}px`;
           appShell.style.bottom = 'auto';
         } else {
           appShell.style.height = '';
@@ -4772,6 +4810,10 @@ STRICT SPEECH & GRAMMAR RULES:
           appShell.style.top = '';
           appShell.style.bottom = '';
         }
+        resizeCanvas();
+        scrollChatToBottom();
+      } else {
+        appShell.classList.toggle('keyboard-open', isMobile && isInputFocused);
         resizeCanvas();
         scrollChatToBottom();
       }
@@ -4782,12 +4824,29 @@ STRICT SPEECH & GRAMMAR RULES:
       window.visualViewport.addEventListener('scroll', syncViewportHeight);
     }
 
+    window.addEventListener('orientationchange', () => {
+      setTimeout(() => {
+        baseViewportHeight = Math.max(
+          window.innerHeight || 0,
+          window.visualViewport ? window.visualViewport.height : 0
+        );
+        syncViewportHeight();
+      }, 300);
+    });
+
     chatInput.addEventListener('focus', () => {
-      setTimeout(scrollChatToBottom, 260);
+      // Track iOS keyboard + accessory bar animation across multiple frames
+      syncViewportHeight();
+      setTimeout(syncViewportHeight, 80);
+      setTimeout(syncViewportHeight, 220);
+      setTimeout(syncViewportHeight, 420);
     });
 
     chatInput.addEventListener('blur', () => {
-      setTimeout(syncViewportHeight, 120);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        syncViewportHeight();
+      }, 120);
     });
 
     if (typeof ResizeObserver !== 'undefined') {
@@ -4799,6 +4858,10 @@ STRICT SPEECH & GRAMMAR RULES:
       loadStore();
       const initialSlot = getActiveSlot();
       if (initialSlot) displayedScore = initialSlot.score;
+      baseViewportHeight = Math.max(
+        window.innerHeight || 0,
+        window.visualViewport ? window.visualViewport.height : 0
+      );
       syncViewportHeight();
       resizeCanvas();
       renderAllMessages();
