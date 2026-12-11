@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Tajmul Sim" />
   <meta name="theme-color" content="#0b1220" />
-  <meta name="app-version" content="1.5.5" />
+  <meta name="app-version" content="1.5.7" />
   <title>Tajmul Sim</title>
 
   <style>
@@ -1430,7 +1430,7 @@
         <button id="btnMute" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">
           <span id="muteIcon" aria-hidden="true"></span>
         </button>
-        <button id="btnUpdate" class="icon-btn" title="Check for Updates (v1.5.5)" aria-label="Check for Updates">
+        <button id="btnUpdate" class="icon-btn" title="Check for Updates (v1.5.7)" aria-label="Check for Updates">
           <svg viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
             <polyline points="21 3 21 9 15 9"/>
@@ -1526,7 +1526,7 @@
       <div class="modal-body">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px; flex-wrap:wrap;">
           <span style="font-size:12px; color:var(--text-secondary);">
-            High Score: <strong id="highScoreDisplay" style="color:#fcd34d;">0</strong> &bull; v<span id="versionDisplay">1.5.5</span>
+            High Score: <strong id="highScoreDisplay" style="color:#fcd34d;">0</strong> &bull; v<span id="versionDisplay">1.5.7</span>
           </span>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button id="btnClearChat" class="btn-sm danger" type="button">🧹 Clear Chat</button>
@@ -1619,9 +1619,9 @@
 
   <script>
     /* =========================================================================
-       TAJMUL SIM — COMPLETE SELF-CONTAINED WEB GAME ENGINE (v1.5.5)
+       TAJMUL SIM — COMPLETE SELF-CONTAINED WEB GAME ENGINE (v1.5.7)
        ========================================================================= */
-    const APP_VERSION = '1.5.5';
+    const APP_VERSION = '1.5.7';
     const STORAGE_KEY = 'tajmul_sim_store_v1';
     const LEGACY_STORAGE_KEY = 'tajmul_sim_save_v1';
     const AI_CONFIG_KEY = 'tajmul_sim_ai_cfg_v1';
@@ -2299,8 +2299,55 @@
       if (!t) return false;
       if (/\?$/.test(t)) return true;
       if (/^(who|what|where|when|why|how|can|could|would|will|do|does|did|is|are|was|were|have|has|should|shall|may|might)\b/i.test(t)) return true;
-      if (/^(give|tell|explain|show|do|make|fix|write|build|create|help|send|check|go|stop|start|play|buy|sell|ask|call|bring|answer|be|please)\b/i.test(t)) return true;
+      if (/^(give|tell|explain|show|do|make|fix|write|build|create|help|send|check|go|stop|start|play|buy|sell|ask|call|bring|answer|be|please|just|let's|lets|come|hurry|don't|dont|try|take|get|grab|walk|run)\b/i.test(t)) return true;
+      if (/,\s*(go|stop|come|do it|hurry|please)\b[!. ]*$/i.test(t)) return true;
       return false;
+    }
+
+    function unstretchNormalSentenceWords(text) {
+      return String(text || '').replace(/\b[a-z]*([aeiou])\1{2,}[a-z]*\b/gi, (word) => {
+        const lower = word.toLowerCase();
+        const isAllCaps = word === word.toUpperCase() && /[A-Z]/.test(word);
+        const isCap = !isAllCaps && word[0] === word[0].toUpperCase();
+        const map = [
+          [/^a+re+$/, 'are'],
+          [/^ha+ve+$/, 'have'],
+          [/^di+d$/, 'did'],
+          [/^ca+n$/, 'can'],
+          [/^wi+ll$/, 'will'],
+          [/^i+s$/, 'is'],
+          [/^do+$/, 'do'],
+          [/^do+e+s$/, 'does'],
+          [/^wa+s$/, 'was'],
+          [/^we+re+$/, 'were'],
+          [/^re+a+lly$/, 'really'],
+          [/^ple+a+se+$/, 'please'],
+          [/^so+$/, 'so'],
+          [/^no+$/, 'no'],
+          [/^o+h$/, 'oh'],
+          [/^ye+s$/, 'yes'],
+          [/^co+l$/, 'cool'],
+          [/^go+d$/, 'good'],
+          [/^to+$/, 'too'],
+          [/^fre+$/, 'free'],
+          [/^ne+d$/, 'need'],
+          [/^fe+l$/, 'feel'],
+          [/^se+$/, 'see']
+        ];
+        let replacement = '';
+        for (const [re, fixed] of map) {
+          if (re.test(lower)) {
+            replacement = fixed;
+            break;
+          }
+        }
+        if (!replacement) {
+          replacement = lower.replace(/([aeiou])\1{2,}/g, '$1');
+        }
+        if (isAllCaps) return replacement.toUpperCase();
+        if (isCap) return replacement.charAt(0).toUpperCase() + replacement.slice(1);
+        return replacement;
+      });
     }
 
     function getContextualEchoQuestion(userText) {
@@ -2357,31 +2404,38 @@
       out = out.replace(/\b(you|they|we)\s+a*re{2,}\b/gi, '$1 aaare');
       out = out.replace(/\b(you|they|we|i)\s+ha*ve{2,}\b/gi, '$1 haaave');
 
-      // Strip stretched echo questions if user asked a question or issued a command
-      if (isQuestionOrCommand(userText)) {
-        out = out.replace(/^(You|They|We|He|She|It|I)\s+(aa+re|haa+ve|dii+d|caa+n|wii+ll|ii+is|dooo|doooes)[?!]+\s*/i, '');
-        if (!out) out = 'Hihihi, good point!';
-      } else {
-        // Fix mismatched leading echo verb against user statement (e.g. "i like working" -> "You haaave?" becomes "You dooo?")
-        const expectedEcho = getContextualEchoQuestion(userText);
-        if (expectedEcho) {
-          const leadingEchoMatch = out.match(/^(You|They|We|He|She|It)\s+(aaare|haaave|diiid|caaan|wiiill|iiis|dooo|doooes)([?!]+)/i);
-          if (leadingEchoMatch) {
-            const punct = leadingEchoMatch[3];
+      // Fix stretched adjectives/participles in leading echo questions ("You woooried?" -> "You aaare?")
+      out = out.replace(/^(You|They|We)\s+(?!(?:aa+re|haa+ve|dii+d|caa+n|wii+ll|woo+uld|sho+uld|wee+re|dooo)\b)[a-z]*([aeiou])\2{2,}[a-z]*([?!]+)(?=\s|$)/i, '$1 aaare$3');
+      out = out.replace(/^(He|She|It)\s+(?!(?:ii+is|haa+s|dii+d|caa+n|wii+ll|waa+s|doooes)\b)[a-z]*([aeiou])\2{2,}[a-z]*([?!]+)(?=\s|$)/i, '$1 iiis$3');
+
+      // STRICT RULE: Stretched words are ONLY allowed as a standalone 2-word echo question
+      // at the very start of the reply reacting to a user STATEMENT (never inside a normal sentence!)
+      let leadingEcho = '';
+      let bodyText = out;
+      const standaloneEchoMatch = out.match(/^((?:You|They|We|He|She|It)\s+(?:aaare|haaave|diiid|caaan|wiiill|iiis|dooo|doooes)([?!]+))(?:\s+|$)/i);
+
+      if (standaloneEchoMatch) {
+        if (isQuestionOrCommand(userText)) {
+          // Strip stretched echo question when user asked a question or issued a command/suggestion
+          bodyText = out.slice(standaloneEchoMatch[0].length).trim();
+          if (!bodyText) bodyText = 'Hihihi, good point!';
+        } else {
+          leadingEcho = standaloneEchoMatch[1];
+          const punct = standaloneEchoMatch[2];
+          const expectedEcho = getContextualEchoQuestion(userText);
+          if (expectedEcho) {
             const expectedBase = expectedEcho.replace(/[?!]+$/, '');
-            if (leadingEchoMatch[0].replace(/[?!]+$/, '').toLowerCase() !== expectedBase.toLowerCase()) {
-              out = expectedBase + punct + out.slice(leadingEchoMatch[0].length);
+            if (leadingEcho.replace(/[?!]+$/, '').toLowerCase() !== expectedBase.toLowerCase()) {
+              leadingEcho = expectedBase + punct;
             }
           }
+          bodyText = out.slice(standaloneEchoMatch[0].length).trim();
         }
       }
 
-      // Fix stretched adjectives/participles ("You woooried?" -> "You aaare?")
-      out = out.replace(/^(You|They|We)\s+(?!(?:aa+re|haa+ve|dii+d|caa+n|wii+ll|woo+uld|sho+uld|wee+re|dooo)\b)[a-z]*([aeiou])\2{2,}[a-z]*([?!]+)/i, '$1 aaare$3');
-      out = out.replace(/^(He|She|It)\s+(?!(?:ii+is|haa+s|dii+d|caa+n|wii+ll|waa+s|doooes)\b)[a-z]*([aeiou])\2{2,}[a-z]*([?!]+)/i, '$1 iiis$3');
-
-      // Normalize stretched "it iiis" if accidentally used mid-sentence
-      out = out.replace(/\b(it|he|she)\s+i{2,}s\b(?=\s+[A-Za-z0-9])/gi, (m, subj) => `${subj} is`);
+      // Unstretch ANY stretched words inside normal sentences (e.g. "You reeeally want...", "You aaare so sure...", "You dooo want...")
+      bodyText = unstretchNormalSentenceWords(bodyText);
+      out = leadingEcho ? (bodyText ? `${leadingEcho} ${bodyText}` : leadingEcho) : bodyText;
 
       // Strip ANY existing trailing "and so on" variations so we NEVER get "and so on..and so on."
       const hadAndSoOn = /(?:,?\s*\.\.\s*|\s+)and so on[.!?]*$/i.test(out);
@@ -2649,7 +2703,7 @@
           mood = 'scheming';
           slot.carArc = 'asked_test_drive';
           unlockAchievement('tesla_driver');
-          reply = "Oooooh! You actually have a Tesla?! Gigidi! Pleeease can I test-drive it?! Just one quick lap, I promise I won't let Long see!";
+          reply = "Oh! You actually have a Tesla?! Gigidi! Please can I test-drive it?! Just one quick lap, I promise I won't let Long see!";
         } else {
           mood = 'curious';
           slot.carArc = 'asked_what_car';
@@ -2663,7 +2717,7 @@
         dTrust = 7;
         slot.carArc = 'asked_test_drive';
         unlockAchievement('tesla_driver');
-        reply = "Oooooh, nice ride! Sounds super smooth! Hehehe... so, can I test-drive your car? Just five minutes, I promise!";
+        reply = "Oh, nice ride! Sounds super smooth! Hehehe... so, can I test-drive your car? Just five minutes, I promise!";
       } else if (slot.carArc === 'asked_test_drive' && (isYes || isNo)) {
         slot.carArc = 'done';
         points = 25;
@@ -2695,6 +2749,12 @@
           ? "Hahahaha, buy the dip?! It's free money! Wait until I tell Long I'm buying NVIDIA while he's sweating over red charts!"
           : "Hihihi, sell everything?! Oh man, I have to run over and tell Long the whole market is doomed right now!";
       } else {
+        if (slot.stockArc === 'asked_nvidia' && !/\b(nvidia|nvda|stock|stocks|market|buy|sell|dip|red)\b/i.test(lower)) {
+          slot.stockArc = 'none';
+        }
+        if (slot.carArc !== 'none' && slot.carArc !== 'done' && !/\b(tesla|car|drive|volvo|bmw|audi|bike)\b/i.test(lower)) {
+          slot.carArc = 'none';
+        }
         const isParanoidTrigger = /\b(behind you|watching|camera|spy|police|tax|government|hack|track|suspicious|secret|whisper|someone)\b/.test(lower);
         const isGym = /\b(gym|workout|work out|train|training|lift|muscle|exercise|bench|weights|excuse)\b/.test(lower);
         const isNvidia = /\b(nvidia|nvda|stock|stocks|market|red|portfolio|invest|crash|share|shares)\b/.test(lower);
@@ -2768,7 +2828,7 @@
           particle = '🏋️';
           SoundFX.playGymExcuse();
           unlockAchievement('gym_excuse');
-          reply = "Hihihi, I train solo at the gym a LOT! Going to the office gym with Long? Nooo, my left pinky is slightly sore today and he'll just yell 'Be a man!' at me!";
+          reply = "Hihihi, I train solo at the gym a LOT! Going to the office gym with Long? No, my left pinky is slightly sore today and he'll just yell 'Be a man!' at me!";
         } else if (isHenrik) {
           mood = 'happy';
           dTrust = 7;
@@ -2807,7 +2867,7 @@
           particle = '🚗';
           SoundFX.playCarRev();
           slot.carArc = 'asked_tesla';
-          reply = "Oooooh, cars! I keep asking Long to let me test-drive his Tesla! Wait—do YOU have a Tesla? Gigidi!";
+          reply = "Oh, cars! I keep asking Long to let me test-drive his Tesla! Wait—do YOU have a Tesla? Gigidi!";
         } else if (isMoney) {
           mood = 'scheming';
           dTrust = 6;
@@ -2831,7 +2891,7 @@
           particle = '📋';
           SoundFX.playVoiceBlip('curious');
           unlockAchievement('prompt_thief');
-          reply = `${echo ? echo + ' ' : ''}Oooooh! You built a web app or game?! Can you share to me your prompt? I promise I won't copy everything!`;
+          reply = `${echo ? echo + ' ' : ''}Oh! You built a web app or game?! Can you share to me your prompt? I promise I won't copy everything!`;
         } else if (isWhy) {
           mood = 'laughing';
           dTrust = 6;
@@ -2872,7 +2932,7 @@
             reply = `${echo ? echo + ' ' : ''}` + pickFresh([
               "Hehehe, nice! Whenever I tell Long things like that he just says 'Be a man!'",
               "Hihihi, I like how you think! Reminds me of hanging out with Ullah bhai and Nazmul bhai over lunch.",
-              "Oooooh, interesting! Speaking of which, have you checked if NVIDIA is all red today?"
+              "Oh, interesting! Speaking of which, have you checked if NVIDIA is all red today?"
             ], slot);
           }
         }
@@ -2916,7 +2976,7 @@
        ------------------------------------------------------------------------- */
     const TAJMUL_SYSTEM_PROMPT = `You are Tajmul in an interactive web game called "Tajmul Sim".
 Personality & Lore:
-- Cute, warm, friendly guy from Bangladesh wearing glasses and a navy zip jacket.
+- Cute, warm, friendly guy from Bangladesh (do NOT randomly talk about your clothes or jacket unless the user mentions them).
 - Respectful Bangladeshi titles: ALWAYS address Ullah as "Ullah bhai", Nazmul as "Nazmul bhai", Anwar as "Anwar bhai", and Sweta (former PO of Koios) as "Sweta didi".
 - Koios's NEW PO is Josefin — whenever Josefin is mentioned or asked about, address/refer to her respectfully as "Boss" (NEVER write "Boss/Josefin", just say "Boss"!).
 - Sometimes laughs nervously with "hihihi" and occasionally drops a cheeky "Gigidi!" (like Family Guy).
@@ -2938,7 +2998,9 @@ Personality & Lore:
 STRICT SPEECH & GRAMMAR RULES:
 1. Reply directly to what the user actually said FIRST! Keep replies short, witty, and natural (1–3 sentences, in English).
 2. Stretched echo questions ("You dooo?", "You aaare?", "They aaare?", "You haaave?", "You diiid?", "It iiis?", "She iiis?", "He iiis?"):
-   - ONLY use them in reaction to a user STATEMENT — NEVER when the user asks a QUESTION or gives a COMMAND/REQUEST!
+   - ONLY use a stretched word as a STANDALONE 2-WORD ECHO QUESTION at the very start of your reply (immediately followed by "?" or "?!"), reacting to a user STATEMENT!
+   - NEVER use stretched vowels inside a normal sentence! (WRONG: "You reeeally want...", "You aaare so sure...", "You dooo want to come...", "Nooo", "Sooo". RIGHT: "You aaare? I'm glad to hear that!")
+   - NEVER use stretched echo questions when the user asks a QUESTION or gives a COMMAND/SUGGESTION (like "Just go get the coffee!", "Let's go together", "Can Henrik fix it?").
    - NEVER write "Is iiit?" or "Is iiiit?"! Always use "It iiis?" (or plain "Is it" in normal questions).
    - ALWAYS use exactly 3 stretched vowels for consistency, and ONLY stretch the STRESSED VOWEL of the matching AUXILIARY VERB (never stretch adjectives like "You woooried?", and NEVER stretch a silent trailing "e" like "They areee?" or "You haveee?").
    - Match the grammar of the user's statement accurately:
@@ -3118,7 +3180,7 @@ STRICT SPEECH & GRAMMAR RULES:
       if (slot.memory.nvidiaAdvice) memParts.push(`userNvidiaAdvice=${slot.memory.nvidiaAdvice}`);
 
       const userAskedQuestionOrCmd = isQuestionOrCommand(userText);
-      const stateHint = `[State: trust=${slot.trust}%, paranoia=${slot.paranoia}%, carArc=${slot.carArc}, stockArc=${slot.stockArc}, turnsSinceMoney=${slot.turnsSinceMoney}, turnsSincePrayer=${slot.turnsSincePrayer}${memParts.length ? ', ' + memParts.join(', ') : ''}. ${userAskedQuestionOrCmd ? 'User asked a QUESTION or made a REQUEST/COMMAND — DO NOT use stretched echo questions like "He iiis?", "She iiis?", "It iiis?", "You aaare?", "You dooo?", or "You haaave?" this turn!' : 'User made a STATEMENT (if echoing, match the verb accurately with 3 stretched vowels: "I like/love/work..." -> "You dooo?", "I am..." -> "You aaare?", "I have done..." -> "You haaave?", "It is..." -> "It iiis?" — NEVER "Is iiit?", "They areee?", or "You woooried?").'} ${slot.turnsSinceMoney < 5 ? 'Do NOT ask for 50% of money this turn.' : ''} ${slot.carArc !== 'none' ? 'Do NOT ask "do you have a Tesla?" again.' : ''}]${actionNote}`;
+      const stateHint = `[State: trust=${slot.trust}%, paranoia=${slot.paranoia}%, carArc=${slot.carArc}, stockArc=${slot.stockArc}, turnsSinceMoney=${slot.turnsSinceMoney}, turnsSincePrayer=${slot.turnsSincePrayer}${memParts.length ? ', ' + memParts.join(', ') : ''}. ${userAskedQuestionOrCmd ? 'User asked a QUESTION or gave a COMMAND/SUGGESTION — DO NOT use ANY stretched words or echo questions this turn!' : 'User made a STATEMENT (if echoing, ONLY use a standalone 2-word echo question ending in "?" at the very start like "You dooo?", "You aaare?", "It iiis?" — NEVER stretch words inside a regular sentence like "You aaare so sure..." or "You reeeally...").'} ${slot.turnsSinceMoney < 5 ? 'Do NOT ask for 50% of money this turn.' : ''} ${slot.carArc !== 'none' ? 'Do NOT ask "do you have a Tesla?" again.' : ''}]${actionNote}`;
 
       if (history.length > 0 && history[history.length - 1].role === 'user') {
         history[history.length - 1].parts[0].text += `\n${stateHint}`;
@@ -3213,7 +3275,14 @@ STRICT SPEECH & GRAMMAR RULES:
         }
 
         if (slot.carArc === 'asked_test_drive') slot.carArc = 'done';
-        if (slot.stockArc === 'asked_nvidia' && /\b(buy|sell|dip|hold)\b/i.test(lowerUser)) slot.stockArc = 'done';
+        if (slot.stockArc === 'asked_nvidia' && /\b(buy|sell|dip|hold)\b/i.test(lowerUser)) {
+          slot.stockArc = 'done';
+        } else if (slot.stockArc === 'asked_nvidia' && !/\b(nvidia|nvda|stock|stocks|market|red)\b/i.test(lowerUser)) {
+          slot.stockArc = 'none';
+        }
+        if (slot.carArc !== 'none' && slot.carArc !== 'done' && !/\b(tesla|car|drive|volvo|bmw|audi|bike)\b/i.test(lowerUser)) {
+          slot.carArc = 'none';
+        }
         updateArcsAndAchievements(slot, userText, replyText, forcedAction);
 
         if (Array.isArray(parsed.quickReplies) && parsed.quickReplies.length > 0) {
