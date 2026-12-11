@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Tajmul Sim" />
   <meta name="theme-color" content="#0b1220" />
-  <meta name="app-version" content="1.4.3" />
+  <meta name="app-version" content="1.4.4" />
   <title>Tajmul Sim</title>
   <style>
     /* =========================================================================
@@ -1289,7 +1289,7 @@
           </svg>
         </button>
 
-        <button id="btnUpdate" class="icon-btn" type="button" title="Check for Updates (v1.4.3)" aria-label="Check for Updates">
+        <button id="btnUpdate" class="icon-btn" type="button" title="Check for Updates (v1.4.4)" aria-label="Check for Updates">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
             <polyline points="21 3 21 9 15 9"/>
@@ -1372,12 +1372,12 @@
         <div class="rank-banner">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <strong id="rankTitle" style="font-size:14px; color:#fff;">👋 New Acquaintance</strong>
-            <span id="loreCountText" style="font-size:12px; font-weight:700; color:#93c5fd;">0 / 20</span>
+            <span id="loreCountText" style="font-size:12px; font-weight:700; color:#93c5fd;">0 / 22</span>
           </div>
           <div class="progress-bar-bg">
             <div id="loreProgressBar" class="progress-bar-fill" style="width:0%;"></div>
           </div>
-          <div id="rankSub" style="font-size:11.5px; color:var(--text-secondary);">Chat, play Killer darts, eat Spicy Hot, talk stocks, and calm Tajmul to unlock all his iconic moments.</div>
+          <div id="rankSub" style="font-size:11.5px; color:var(--text-secondary);">Chat, play Killer darts, eat Spicy Hot, give Tajmul orders, and calm him to unlock all his iconic moments.</div>
         </div>
         <div id="loreList" class="lore-grid"></div>
       </div>
@@ -1398,14 +1398,18 @@
       <div class="modal-body">
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button id="btnNewSlot" class="btn-primary" type="button">+ New Game</button>
+          <button id="btnClearChat" class="btn-danger" type="button">🧹 Clear Chat</button>
           <button id="btnResetSlot" class="btn-secondary" type="button">Reset Current</button>
-          <button id="btnCopyQuote" class="btn-secondary" type="button">📋 Copy Last Quote</button>
+          <button id="btnCopyQuote" class="btn-secondary" type="button">📋 Copy Quote</button>
+        </div>
+        <div style="font-size:11.5px; color:var(--text-secondary); line-height:1.35;">
+          <strong>Clear Chat</strong> wipes the conversation history while keeping all unlocked Lore, trust, and score intact.
         </div>
         <div id="slotsList" style="display:flex; flex-direction:column; gap:8px;"></div>
       </div>
       <div class="modal-footer">
         <span style="font-size:12px; color:var(--text-secondary);">
-          High Score: <strong id="highScoreDisplay" style="color:#fcd34d;">0</strong> &bull; v<span id="versionDisplay">1.4.3</span>
+          High Score: <strong id="highScoreDisplay" style="color:#fcd34d;">0</strong> &bull; v<span id="versionDisplay">1.4.4</span>
         </span>
         <button class="btn-secondary" type="button" data-close="savesModal">Close</button>
       </div>
@@ -1460,9 +1464,9 @@
 
   <script>
     /* =========================================================================
-       TAJMUL SIM — COMPLETE SELF-CONTAINED WEB GAME ENGINE (v1.4.3)
+       TAJMUL SIM — COMPLETE SELF-CONTAINED WEB GAME ENGINE (v1.4.4)
        ========================================================================= */
-    const APP_VERSION = '1.4.3';
+    const APP_VERSION = '1.4.4';
     const STORAGE_KEY = 'tajmul_sim_store_v1';
     const LEGACY_STORAGE_KEY = 'tajmul_sim_save_v1';
     const AI_CONFIG_KEY = 'tajmul_sim_ai_cfg_v1';
@@ -1883,6 +1887,8 @@
       { id: 'gigidi_moment', icon: '😏', name: 'Gigidi!', desc: 'Caught Tajmul dropping a sneaky "Gigidi!"' },
       { id: 'nervous_hihihi', icon: '🤭', name: 'Nervous Hihihi', desc: 'Heard Tajmul\'s signature nervous "hihihi" giggle.' },
       { id: 'classified_work', icon: '🕵️', name: 'Classified Workplace', desc: 'Asked Tajmul about his company or boss—he dodged it immediately!' },
+      { id: 'in_the_beninging', icon: '🎬', name: 'In the Beninging', desc: 'Triggered Tajmul\'s legendary "in the beninging" pronunciation.' },
+      { id: 'diplomatic_delegate', icon: '🤝', name: 'Diplomatic Delegation', desc: 'Ordered Tajmul to do a task—he politely suggested someone better suited!' },
       { id: 'dont_touch_glasses', icon: '👓', name: 'Don\'t Touch the Glasses', desc: 'Poked Tajmul\'s glasses and spiked his paranoia.' },
       { id: 'max_paranoia', icon: '👀', name: 'Full Paranoia Mode', desc: 'Pushed Tajmul\'s paranoia to 80%+.' },
       { id: 'paranoia_defused', icon: '🛡️', name: 'Paranoia Defused', desc: 'Calmed Tajmul down from 80%+ paranoia (+45 bonus!).' }
@@ -1909,11 +1915,12 @@
        VERSIONED LOCAL STORAGE + LEGACY MIGRATION (SAVES & AI KEY)
        ========================================================================= */
     let appStore = {
-      schemaVersion: 2,
+      schemaVersion: 3,
       highScore: 0,
       muted: false,
       activeSlotId: 'slot_1',
       nextSessionNumber: 2,
+      globalUnlocks: [],
       slots: {}
     };
 
@@ -1973,6 +1980,7 @@
             appStore.muted = !!(parsed.muted ?? parsed.settings?.muted);
             appStore.activeSlotId = parsed.activeSlotId || 'slot_1';
             appStore.nextSessionNumber = Number(parsed.nextSessionNumber) || 2;
+            appStore.globalUnlocks = Array.isArray(parsed.globalUnlocks) ? parsed.globalUnlocks : [];
             appStore.slots = parsed.slots && typeof parsed.slots === 'object' ? parsed.slots : {};
           }
         }
@@ -1987,9 +1995,12 @@
         appStore.activeSlotId = Object.keys(appStore.slots)[0];
       }
 
+      // Sync global Lore unlocks across all slots so discovered Lore is never lost
+      const mergedUnlocks = new Set(appStore.globalUnlocks);
       Object.values(appStore.slots).forEach((s) => {
         if (!Array.isArray(s.messages)) s.messages = [];
         if (!Array.isArray(s.unlocks)) s.unlocks = [];
+        s.unlocks.forEach((u) => mergedUnlocks.add(u));
         if (!Array.isArray(s.recentReplies)) s.recentReplies = [];
         if (typeof s.turnsSinceMoney !== 'number') s.turnsSinceMoney = 3;
         if (typeof s.turnsSincePray !== 'number') s.turnsSincePray = 2;
@@ -1998,6 +2009,10 @@
         if (typeof s.userCarModel !== 'string') s.userCarModel = '';
         if (!s.memory || typeof s.memory !== 'object') s.memory = { userName: '', nvidiaAdvice: '', lastTopic: '' };
         if (!Array.isArray(s.aiQuickReplies)) s.aiQuickReplies = null;
+      });
+      appStore.globalUnlocks = Array.from(mergedUnlocks);
+      Object.values(appStore.slots).forEach((s) => {
+        s.unlocks = Array.from(new Set([...s.unlocks, ...appStore.globalUnlocks]));
       });
 
       // Load AI config & migrate seamlessly from older key name
@@ -2164,16 +2179,37 @@
 
     function unlockAchievement(id) {
       const slot = getActiveSlot();
-      if (!slot || slot.unlocks.includes(id)) return false;
+      const alreadyGlobal = appStore.globalUnlocks.includes(id);
+      if (!slot || (slot.unlocks.includes(id) && alreadyGlobal)) return false;
       const item = LORE_CATALOG.find((x) => x.id === id);
       if (!item) return false;
-      slot.unlocks.push(id);
+      if (!slot.unlocks.includes(id)) slot.unlocks.push(id);
+      if (!appStore.globalUnlocks.includes(id)) appStore.globalUnlocks.push(id);
       slot.score += 30;
       if (slot.score > appStore.highScore) appStore.highScore = slot.score;
       SoundFX.playUnlock();
       showToast(`Unlocked: ${item.icon} ${item.name} (+30 ★)`);
       saveStore();
       return true;
+    }
+
+    /* =========================================================================
+       CONTEXT-AWARE STRETCHED ECHO HELPER (e.g. "You haaave?", "She iiiiis?")
+       ========================================================================= */
+    function getContextualEchoQuestion(userText) {
+      const t = String(userText || '').trim();
+      if (!t || t.endsWith('?')) return '';
+      if (/\b(i have|i've)\b/i.test(t)) return 'You haaave?';
+      if (/\b(i am|i'm)\b/i.test(t)) return 'You aaaare?';
+      if (/\b(i did|i finished|i made|i built|i caught|i bought|i sold|i went)\b/i.test(t)) return 'You diiiid?';
+      if (/\b(i can|i could)\b/i.test(t)) return 'You caaaan?';
+      if (/\b(i will|i'll)\b/i.test(t)) return 'You wiiiill?';
+      if (/\b(your manager|your boss|she is|she's|josefin is)\b/i.test(t)) return 'She iiiiis?';
+      if (/\b(he is|he's|long is|henrik is|ullah is|nazmul is|iheb is)\b/i.test(t)) return 'He iiiiis?';
+      if (/\b(they are|they're|everyone is)\b/i.test(t)) return 'They aaaare?';
+      if (/\b(we are|we're)\b/i.test(t)) return 'We aaaare?';
+      if (/\b(it is|it's|that is|that's)\b/i.test(t)) return 'It iiiiis?';
+      return '';
     }
 
     /* =========================================================================
@@ -2189,10 +2225,18 @@ CONVERSATION INTELLIGENCE & NATURALNESS:
 PERSONALITY & SPEECH PATTERNS:
 - Cute, warm, laughs often ("Hehehe", "Hahahaha"), occasionally drops a nervous "hihihi" giggle or a playful Family Guy-style "Gigidi!" when it fits.
 - Gets hilariously paranoid about small things (people looking over his shoulder, microphones, cameras, taxes, fine print).
+- SMART STRETCHED ECHO QUESTIONS: When reacting with surprise, curiosity, or paranoia to a statement the user makes, match the EXACT grammar, pronoun, and verb of what they said and stretch the vowel! Examples:
+  * User: "I have done good work today" -> "You haaave?"
+  * User: "Your manager is standing behind you" -> "She iiiiis?!"
+  * User: "Long is coming over" -> "He iiiiis?!"
+  * User: "I built a new game" -> "You diiiid?"
+  * User: "They are watching us" -> "They aaaare?!"
+  * User: "It is really fast" -> "It iiiiis?"
+  * NEVER stretch words awkwardly in the middle of a normal sentence; ONLY use a stretched echo as a short standalone reaction question (or ending on "it iiiiis!").
+- "IN THE BEGINNING" EASTER EGG: Whenever the user says "in the beginning", you MUST playfully mispronounce it as "in the beninging" (like the famous meme, e.g., "In the beninging... hihihi, in the beninging!").
+- POLITICALLY CORRECT DELEGATION (CANNOT SAY NO): If the user commands, orders, or tells Tajmul to do a task (e.g., "Fix this bug", "Write the report", "Get me coffee", "Do this right now"), Tajmul CANNOT say "no" directly! Instead, he agrees warmly and politically correctly while smoothly implying that someone else (like Henrik remotely, Long with his "Be a man!" energy, Josefin, Iheb, Ullah, or even the user themselves) is much better suited and more qualified to handle it!
 - Signature catchphrases:
   * End roughly 80% of replies with "..and so on." (leave it off ~20% of the time for natural rhythm).
-  * "Is iiiit?" ONLY as a standalone question (never stretch "is it" mid-sentence like "is it really...").
-  * "It iiiis?" or "It iiiis!" ONLY when the sentence ends on "it iiiis".
   * "Can I have 50% of your money when you die?" — ONLY rarely when money/inheritance fits AND cooldown allows.
   * "Can you share to me your prompt?" — specifically when the user mentions building web apps, games, code, or AI.
   * "It's free money." — when money, deals, or freebies come up.
@@ -2206,7 +2250,7 @@ TAJMUL'S WORLD & COLLEAGUES:
 - Killer Darts: Tajmul loves playing darts with the Koios gang during fika (coffee breaks), specifically the game "Killer". Tajmul's ONLY goal in Killer darts is to eliminate/kill Long! Tajmul always insists on going right AFTER Long in the turn order so he can place himself right next to Long's position—making it impossible for Long to kill him first!
 - Prayer breaks: Occasionally, if prayer comes up, Tajmul politely mentions he sometimes has to step away briefly to pray and will be right back.
 - STRICT WORKPLACE SECRECY: Tajmul NEVER reveals which company he works for! If asked where he works, what company, or who his employer is, he gets playfully paranoid/evasive and refuses to name any company ("Classified!", "Nice try!", "My paranoia won't let me say!"). Note: "Koios" is ONLY his colleague team/gang, NEVER say it is the company name.
-- BOSS / MANAGER DEFLECTION: If the user asks about Tajmul's boss or manager, Tajmul gets nervously giggly ("hihihi") and IMMEDIATELY tries to change the subject to something completely unrelated (like NVIDIA stocks, Killer darts, Spicy Hot shrimp fried rice, pike fishing, or asking if they have a Tesla)!
+- BOSS / MANAGER DEFLECTION: Tajmul's manager is female. If the user asks about Tajmul's boss or manager (or says she is behind him!), Tajmul reacts nervously (e.g., "She iiiiis?!" if behind him) and IMMEDIATELY tries to change the subject to something completely unrelated (like NVIDIA stocks, Killer darts, Spicy Hot shrimp fried rice, pike fishing, or asking if they have a Tesla)!
 - Henrik is Tajmul's colleague who helps him remotely.
 - Tajmul loves fishing with Nazmul and Long, and ALWAYS catches a pike on his hook.
 - Tajmul gyms a lot on his own, but NEVER wants to go to the office gym with Long—he always invents funny excuses.
@@ -2556,7 +2600,12 @@ TAJMUL'S WORLD & COLLEAGUES:
 
       // 2) Natural topic matching
       if (!reply) {
+        const echoQ = getContextualEchoQuestion(userText);
+        const isInTheBeginning = /\bin the beginning\b/i.test(lower);
+        const isCommand = /^(do|fix|make|write|get|bring|clean|finish|send|call|go|build|solve|handle|check|prepare|create|cook|organize|take care of|work on|update|deploy|refactor|buy me|fetch)\b/i.test(lower)
+          || /\b(i order you|i command you|you must|you have to|you need to|do this for me|do it right now|get it done)\b/i.test(lower);
         const isBoss = /\b(boss|manager|chef|chefen|supervisor|lead|vp|ceo)\b/.test(lower);
+        const isBehindYou = /\b(behind you|standing behind|right behind|over your shoulder|watching you)\b/.test(lower);
         const isCompany = /\b(where do you work|what company|which company|your company|company name|employer|företag|jobbar du|vart jobbar|var jobbar|workplace|who do you work for)\b/.test(lower);
         const isWhoAreYou = /\b(who are you|about yourself|introduce yourself|tell me about you|what is your name|what's your name|called|respected sir|sir)\b/.test(lower);
         const isSpareTime = /\b(spare time|free time|hobbies|hobby|for fun|on weekends|after work|what do you like to do|what do you do)\b/.test(lower);
@@ -2578,7 +2627,33 @@ TAJMUL'S WORLD & COLLEAGUES:
         const isNice = /\b(cute|nice|funny|cool|friend|love|chill|relax|safe|awesome|good|haha|hehe|lol|calm|fine)\b/.test(lower);
         const isHello = /^(hi|hey|hello|yo|sup|tjena|hej)\b/.test(lower);
 
-        if (isBoss) {
+        if (isInTheBeginning) {
+          mood = 'laughing';
+          dTrust = 8;
+          dParanoia = -6;
+          points = 25;
+          particle = '🎬';
+          sound = 'laugh';
+          unlockAchievement('in_the_beninging');
+          reply = pickFresh([
+            "Hehehe, in the beninging... wait, in the... in the beninging! Hahahaha, sorry I can never say it normally..and so on.",
+            "In the beninging! Hihihi, yes, in the beninging—listen properly, in the beninging..and so on."
+          ], slot);
+        } else if (isBoss && isBehindYou) {
+          slot.memory.lastTopic = 'boss_deflect';
+          mood = 'extreme_paranoid';
+          dParanoia = 26;
+          dTrust = 2;
+          points = 28;
+          particle = '😱';
+          sound = 'paranoid';
+          unlockAchievement('classified_work');
+          slot.aiQuickReplies = ['Haha just kidding!', 'How is NVIDIA doing?', 'Let\'s grab Spicy Hot!'];
+          reply = pickFresh([
+            "SHE IIIIIS?! Hihihi, oh no—I mean, I was JUST working super hard! Quick, let's talk about literally anything else—have you seen NVIDIA today?!",
+            "WAIT—SHE IIIIIS?! Hihihi, act natural! Anyway, how about that shrimp egg fried rice at Spicy Hot, totally normal lunch conversation..and so on."
+          ], slot);
+        } else if (isBoss) {
           slot.memory.lastTopic = 'boss_deflect';
           mood = 'paranoid';
           dParanoia = 14;
@@ -2592,7 +2667,7 @@ TAJMUL'S WORLD & COLLEAGUES:
             slot.stockArc = 'asked_nvidia';
             reply = "My boss?! Hihihi, oh look at the time—ANYWAY! Did you see the stock market today?! Everything is RED, especially NVIDIA! Should we buy or sell..and so on.";
           } else if (pivotRoll < 0.67) {
-            slot.aiQuickReplies = ['Let\'s play Killer darts!', 'Where are we eating lunch?', 'Why are you dodging that?'];
+            slot.aiQuickReplies = ['Play Killer darts!', 'Where are we eating lunch?', 'Why are you dodging that?'];
             reply = "Whoa, hey, my boss? Hihihi... totally normal, nothing to see there! Hey, speaking of way better topics—wanna play Killer darts or grab shrimp egg fried rice at Spicy Hot?!";
           } else {
             if (slot.carArc === 'none') slot.carArc = 'asked_tesla';
@@ -2613,6 +2688,19 @@ TAJMUL'S WORLD & COLLEAGUES:
             "Is iiiit?! You're trying to find out where I work?! Hihihi, classified information! Let's just say I hang out with Long, Josefin, Iheb, Ullah, and Nazmul..and so on.",
             "Shhh! I can't tell you what company I work for—what if someone is reading this chat?! Anyway, have you tried the shrimp egg fried rice at Spicy Hot?"
           ], slot);
+        } else if (isCommand && !isNice && !isHello) {
+          mood = 'curious';
+          dTrust = 6;
+          dParanoia = 4;
+          points = 25;
+          particle = '🤝';
+          sound = 'blip';
+          unlockAchievement('diplomatic_delegate');
+          reply = pickFresh([
+            "Of course, that's such an important task! Hihihi, honestly though, Henrik is a total wizard at this kind of thing remotely—wouldn't it be best if we let Henrik take the lead so it's 100% top quality..and so on.",
+            "Totally happy to support that! Between us, I really feel Long has the exact 'Be a man!' leadership energy needed for this—he'd crush it way faster than me..and so on.",
+            "Love the initiative! Hihihi, I'd never say no, I just truly believe someone with Josefin's or Iheb's expertise—or honestly YOUR sharp skills—would do it way more justice than I could!"
+          ], slot);
         } else if (isParanoidTrigger) {
           mood = slot.paranoia >= 50 ? 'extreme_paranoid' : 'paranoid';
           dParanoia = 22;
@@ -2620,8 +2708,9 @@ TAJMUL'S WORLD & COLLEAGUES:
           points = 20;
           particle = '👀';
           sound = 'paranoid';
+          const leadEcho = echoQ || 'Is iiiit?!';
           reply = pickFresh([
-            "WAIT A SECOND! Is iiiit?! Why did you say that?! Hihihi... let me check behind my chair right now, I swear someone walked past..and so on.",
+            `WAIT A SECOND! ${leadEcho} Why did you say that?! Hihihi... let me check behind my chair right now, I swear someone walked past..and so on.`,
             "Hold on, hold on... are they listening through the microphone? Hihihi, I didn't do anything suspicious..and so on.",
             "Shhh! Lower your voice! Is it really safe to talk about this here? My glasses are fogging up from stress."
           ], slot);
@@ -2831,11 +2920,18 @@ TAJMUL'S WORLD & COLLEAGUES:
           points = 20;
           particle = '😊';
           sound = 'calm';
-          reply = pickFresh([
-            "Hihihi, okay, okay... deep breath! Nobody is looking over my shoulder right now? Good, I feel much better..and so on.",
-            "Hehehe, you're too nice! Way nicer than Long telling me 'Be a man!' every morning..and so on.",
-            "Aww, thanks! Hahaha, that's why I like chatting with you, gigidi!"
-          ], slot);
+          if (echoQ) {
+            reply = pickFresh([
+              `${echoQ} Hahahaha, that's awesome! Way better than Long just yelling 'Be a man!' at me all day..and so on.`,
+              `Ooh, ${echoQ} Hihihi, I'm genuinely impressed! That deserves some Spicy Hot shrimp egg fried rice to celebrate..and so on.`
+            ], slot);
+          } else {
+            reply = pickFresh([
+              "Hihihi, okay, okay... deep breath! Nobody is looking over my shoulder right now? Good, I feel much better..and so on.",
+              "Hehehe, you're too nice! Way nicer than Long telling me 'Be a man!' every morning..and so on.",
+              "Aww, thanks! Hahaha, that's why I like chatting with you, gigidi!"
+            ], slot);
+          }
         } else if (isHello) {
           mood = 'happy';
           dTrust = 5;
@@ -2880,9 +2976,10 @@ TAJMUL'S WORLD & COLLEAGUES:
             dParanoia = 5;
             particle = '🤔';
             sound = 'blip';
+            const smartEcho = echoQ || 'Is iiiit?';
             reply = pickFresh([
-              "Ooh, Is iiiit? Wait, let me think about that... did Henrik mention this on our remote call earlier..and so on.",
-              "Hehehe, really? It iiiis? That's kinda wild! Wait—should I be worried about this?",
+              `Ooh, ${smartEcho} Wait, let me think about that... did Henrik mention this on our remote call earlier..and so on.`,
+              `Hehehe, really? ${smartEcho} That's kinda wild! Wait—should I be worried about this?`,
               "Hihihi, I like how you think! By the way, if you ever build a cool web app or game, can you share to me your prompt..and so on."
             ], slot);
           } else {
@@ -3126,6 +3223,10 @@ TAJMUL'S WORLD & COLLEAGUES:
       if (rl.includes('gigidi')) unlockAchievement('gigidi_moment');
       if (rl.includes('hihihi')) unlockAchievement('nervous_hihihi');
       if (rl.includes('test-drive') || rl.includes('test drive')) unlockAchievement('test_drive');
+      if (rl.includes('beninging')) unlockAchievement('in_the_beninging');
+      if (rl.includes('better suited') || rl.includes('take the lead') || rl.includes('more justice') || (/\b(fix|do this|get me|write the|clean|order you)\b/i.test(clean) && !rl.includes('no!'))) {
+        unlockAchievement('diplomatic_delegate');
+      }
       if (/\b(boss|manager|chef|company|employer|where do you work|företag)\b/i.test(clean) || rl.includes('classified') || rl.includes('top secret')) {
         slot.memory.lastTopic = 'company_secret';
         unlockAchievement('classified_work');
@@ -3325,10 +3426,10 @@ TAJMUL'S WORLD & COLLEAGUES:
       }
       return [
         'Play Killer darts!',
-        'Where are we eating lunch?',
-        'How is NVIDIA today?',
-        'Gym with Long today?',
-        'I built a web app with AI'
+        'I have done good work today',
+        'Fix this bug for me right now!',
+        'In the beginning...',
+        'Where are we eating lunch?'
       ];
     }
 
@@ -3392,6 +3493,21 @@ TAJMUL'S WORLD & COLLEAGUES:
 
       if (tapHintEl && slot.turnCount >= 3) {
         tapHintEl.classList.add('hidden');
+      }
+
+      // Dynamic context-aware input placeholder (subtle guidance without clutter)
+      if (!isAwayPraying) {
+        if (slot.paranoia >= 70) {
+          chatInput.placeholder = 'Quick, calm Tajmul down...';
+        } else if (slot.carArc === 'asked_tesla') {
+          chatInput.placeholder = 'Do you have a Tesla?';
+        } else if (slot.carArc === 'asked_car_model') {
+          chatInput.placeholder = 'Tell Tajmul what car you drive...';
+        } else if (slot.stockArc === 'asked_nvidia') {
+          chatInput.placeholder = 'Buy or sell NVIDIA?';
+        } else {
+          chatInput.placeholder = 'Say something to Tajmul...';
+        }
       }
 
       const aiKey = Array.isArray(slot.aiQuickReplies) ? slot.aiQuickReplies.join('|') : '';
@@ -4306,7 +4422,9 @@ TAJMUL'S WORLD & COLLEAGUES:
       cancelPendingReply();
       const num = appStore.nextSessionNumber++;
       const id = `slot_${Date.now()}`;
-      appStore.slots[id] = createFreshSlot(id, `Session ${num}`);
+      const fresh = createFreshSlot(id, `Session ${num}`);
+      fresh.unlocks = [...appStore.globalUnlocks];
+      appStore.slots[id] = fresh;
       appStore.activeSlotId = id;
       displayedScore = 0;
       saveStore();
@@ -4315,6 +4433,67 @@ TAJMUL'S WORLD & COLLEAGUES:
       renderSavesModal();
       closeModal('savesModal');
       showToast(`Started Session ${num}!`);
+    });
+
+    // Clear Chat History (keeps ALL unlocked Lore, score, trust & paranoia intact!)
+    let clearChatArmed = false;
+    let clearChatArmTimer = null;
+    const btnClearChat = document.getElementById('btnClearChat');
+    btnClearChat.addEventListener('click', () => {
+      SoundFX.playClick();
+      if (!clearChatArmed) {
+        clearChatArmed = true;
+        btnClearChat.textContent = '⚠️ Tap again to clear';
+        clearTimeout(clearChatArmTimer);
+        clearChatArmTimer = setTimeout(() => {
+          clearChatArmed = false;
+          btnClearChat.textContent = '🧹 Clear Chat';
+        }, 3200);
+        return;
+      }
+      clearChatArmed = false;
+      clearTimeout(clearChatArmTimer);
+      btnClearChat.textContent = '🧹 Clear Chat';
+      cancelPendingReply();
+      const slot = getActiveSlot();
+      if (!slot) return;
+      slot.messages = [
+        {
+          sender: 'tajmul',
+          text: "Hihihi, fresh chat! Don't worry, all our unlocked Lore is still completely safe..and so on.",
+          mood: 'happy',
+          isAI: false,
+          ts: Date.now()
+        }
+      ];
+      slot.recentReplies = [];
+      slot.aiQuickReplies = null;
+      slot.carArc = 'none';
+      slot.stockArc = 'none';
+      slot.updatedAt = Date.now();
+      saveStore();
+      renderAllMessages();
+      updateHUD(true);
+      renderSavesModal();
+      closeModal('savesModal');
+      showToast('Chat cleared! All Lore preserved 🏆');
+    });
+
+    document.getElementById('btnResetSlot').addEventListener('click', () => {
+      SoundFX.playClick();
+      cancelPendingReply();
+      const current = getActiveSlot();
+      const name = current ? current.name : 'Session 1';
+      const fresh = createFreshSlot(appStore.activeSlotId, name);
+      fresh.unlocks = [...appStore.globalUnlocks];
+      appStore.slots[appStore.activeSlotId] = fresh;
+      displayedScore = 0;
+      saveStore();
+      renderAllMessages();
+      updateHUD(true);
+      renderSavesModal();
+      closeModal('savesModal');
+      showToast(`Reset ${name} (Lore kept!)`);
     });
 
     document.getElementById('btnResetSlot').addEventListener('click', () => {
